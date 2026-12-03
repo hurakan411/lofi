@@ -52,6 +52,16 @@ final class FocusTimerNotifications: NSObject, ObservableObject, UNUserNotificat
             }
         }
     }
+    func clearTimerNotifications() {
+        update(session: nil)
+        Task {
+            let delivered = await center.deliveredNotifications()
+            center.removeDeliveredNotifications(withIdentifiers: delivered.map(\.request.identifier).filter {
+                $0.hasPrefix("lofi.timer.")
+            })
+        }
+    }
+
     func playBoundaryCue(vibrate: Bool, audio: SoundscapePlayer) {
         if vibrate {
             AudioServicesPlayAlertSound(kSystemSoundID_Vibrate)

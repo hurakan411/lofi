@@ -37,12 +37,70 @@ final class SpectrumTests: XCTestCase {
 
     func testAllAppSoundAssetsCanParticipateInTheSpectrum() throws {
         let bundle = Bundle(for: FocusStore.self)
-        for name in SoundKind.allCases.map(\.rawValue) + ["timer-chime"] {
-            let url = try XCTUnwrap(bundle.url(forResource: name, withExtension: "wav"))
-            let source = try XCTUnwrap(SpectrumAudioSource(url: url), name)
-            XCTAssertFalse(source.samples.isEmpty, name)
-            XCTAssertGreaterThan(source.sampleRate, 0, name)
+        let sounds = try SoundKind.allCases.map { try XCTUnwrap($0.resourceURL(in: bundle), $0.rawValue) }
+        let chime = try XCTUnwrap(bundle.url(forResource: "timer-chime", withExtension: "wav"))
+        for url in sounds + [chime] {
+            let source = try XCTUnwrap(SpectrumAudioSource(url: url), url.lastPathComponent)
+            XCTAssertFalse(source.samples.isEmpty, url.lastPathComponent)
+            XCTAssertGreaterThan(source.sampleRate, 0, url.lastPathComponent)
         }
+    }
+
+    @MainActor func testRooftopSoundEffectsUnlockInRankOrder() throws {
+        let sequence: [SoundKind] = [.rooftopLantern, .pages, .rooftopLeaves, .rooftopCar, .rooftopTrain]
+        let audio = SoundscapePlayer()
+        defer { audio.stopAll() }
+        var mix = SoundMix()
+        mix.enabled[SoundKind.music.rawValue] = false
+
+        XCTAssertEqual(FocusWorld.rooftop.sounds, [.music] + sequence)
+        for rank in 1...5 {
+            try audio.update(mix: mix, rank: rank, world: .rooftop)
+            let unlocked = Set(sequence.prefix(rank)).subtracting([.rooftopTrain])
+            XCTAssertEqual(audio.playingSounds, unlocked)
+            if rank >= 2 {
+                audio.updateRooftopTime(3.4)
+                XCTAssertFalse(audio.playingSounds.contains(.pages))
+                audio.updateRooftopTime(6.2)
+                XCTAssertTrue(audio.playingSounds.contains(.pages))
+            }
+        }
+        audio.updateRooftopTime(29.9)
+        XCTAssertFalse(audio.playingSounds.contains(.rooftopTrain))
+        audio.updateRooftopTime(0.5)
+        XCTAssertTrue(audio.playingSounds.contains(.rooftopTrain))
+        audio.updateRooftopTime(7.4)
+        XCTAssertTrue(audio.playingSounds.contains(.rooftopTrain))
+        audio.updateRooftopTime(8.4)
+        XCTAssertFalse(audio.playingSounds.contains(.rooftopTrain))
+        audio.updateRooftopTime(30.5)
+        XCTAssertTrue(audio.playingSounds.contains(.rooftopTrain))
+        audio.updateRooftopTime(nil)
+        XCTAssertFalse(audio.playingSounds.contains(.rooftopTrain))
+        try audio.update(mix: mix, rank: 1, world: .rooftop)
+        XCTAssertEqual(audio.playingSounds, [.rooftopLantern])
+    }
+
+    @MainActor func testCollectionListIsSilentBeforeAndAfterDetail() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = FocusStore(persistenceURL: url, startTimer: false)
+        defer { store.audio.stopAll() }
+
+        store.syncAudio()
+        XCTAssertTrue(store.audio.playingSounds.contains(.rooftopLantern))
+        store.setCollectionListVisible(true)
+        store.syncAudio()
+        XCTAssertTrue(store.audio.playingSounds.isEmpty)
+
+        store.previewCollectionAudio(rank: 1, world: .shrine)
+        XCTAssertTrue(store.audio.playingSounds.contains(.water))
+        XCTAssertFalse(store.audio.playingSounds.contains(.rooftopLantern))
+        store.endCollectionAudioPreview()
+        store.syncAudio()
+        XCTAssertTrue(store.audio.playingSounds.isEmpty)
+
+        store.setCollectionListVisible(false)
+        XCTAssertTrue(store.audio.playingSounds.contains(.rooftopLantern))
     }
 
     @MainActor func testAmbienceAndChimeMoveSpectrumWithMusicOffAndSilenceClearsIt() async throws {
@@ -52,8 +110,8 @@ final class SpectrumTests: XCTestCase {
         defer { audio.setSpectrumActive(false); try? audio.update(mix: silent, rank: 3) }
         audio.setSpectrumActive(true)
         var ambience = silent
-        ambience.enabled[SoundKind.wind.rawValue] = true
-        ambience.volumes[SoundKind.wind.rawValue] = 0.5
+        ambience.enabled[SoundKind.rooftopLeaves.rawValue] = true
+        ambience.volumes[SoundKind.rooftopLeaves.rawValue] = 0.5
         try audio.update(mix: ambience, rank: 3)
         try await Task.sleep(for: .milliseconds(450))
         audio.refreshSpectrum()

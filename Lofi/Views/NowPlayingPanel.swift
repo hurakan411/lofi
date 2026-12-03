@@ -8,12 +8,13 @@ struct NowPlayingPanel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let hitArea = NowPlayingHitArea(isPlaying: audio.isAudioPlaying)
         Button(action: onSettings) {
             ZStack(alignment: .trailing) {
                 if audio.isAudioPlaying {
                     Canvas { context, size in
                         let center = CGPoint(x: size.width, y: size.height/2)
-                        let radius: CGFloat = 86
+                        let radius = NowPlayingHitArea.radius
                         let levels = audio.spectrum
                         let count = levels.count
                         for index in 0..<count {
@@ -50,11 +51,11 @@ struct NowPlayingPanel: View {
                         HStack(spacing: 7) {
                             Image(systemName: "speaker.slash.fill")
                                 .font(.system(size: 13, weight: .medium))
-                            Text("音を調整")
+                            Text(L10n.text("音を調整"))
                                 .font(.system(size: 13, weight: .semibold))
                         }
                         .foregroundStyle(Palette.text)
-                        Text("すべての音がオフ")
+                        Text(L10n.text("すべての音がオフ"))
                             .font(.system(size: 10, weight: .medium))
                             .foregroundStyle(Palette.text.opacity(0.70))
                     }
@@ -66,17 +67,35 @@ struct NowPlayingPanel: View {
             .frame(width: audio.isAudioPlaying ? 190 : nil,
                    height: audio.isAudioPlaying ? 272 : nil, alignment: .trailing)
             .clipped()
-            .contentShape(RoundedRectangle(cornerRadius: audio.isAudioPlaying ? 0 : 18))
+            .contentShape(.interaction, hitArea)
+            .guideAnchor(.workSound, soundControl: hitArea)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(audio.isAudioPlaying ? "\(audio.playbackTitle)、再生中" : "音を調整、すべての音がオフ")
-        .accessibilityHint("タップしてBGMと環境音の設定を開きます")
+        .accessibilityLabel(audio.isAudioPlaying ? L10n.text("{0}、再生中", audio.playbackTitle) : L10n.text("音を調整、すべての音がオフ"))
+        .accessibilityHint(L10n.text("タップしてBGMと環境音の設定を開きます"))
         .accessibilityIdentifier("soundSettings")
         .padding(.trailing, audio.isAudioPlaying ? 0 : 10)
         .onAppear { audio.setSpectrumActive(isActive && !reduceMotion) }
         .onChange(of: isActive) { _, active in audio.setSpectrumActive(active && !reduceMotion) }
         .onChange(of: reduceMotion) { _, reduced in audio.setSpectrumActive(isActive && !reduced) }
         .onDisappear { audio.setSpectrumActive(false) }
+    }
+}
+
+/// Keep the animated outer bars decorative; only the inner half-disc opens the mixer.
+struct NowPlayingHitArea: Shape {
+    static let radius: CGFloat = 86
+    var isPlaying: Bool
+
+    func path(in rect: CGRect) -> Path {
+        guard isPlaying else { return Path(roundedRect: rect, cornerRadius: 18) }
+        let center = CGPoint(x: rect.maxX, y: rect.midY)
+        var path = Path()
+        path.move(to: CGPoint(x: center.x, y: center.y - Self.radius))
+        path.addArc(center: center, radius: Self.radius,
+                    startAngle: .degrees(-90), endAngle: .degrees(-270), clockwise: true)
+        path.closeSubpath()
+        return path
     }
 }

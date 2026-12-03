@@ -1,0 +1,48 @@
+{
+  "world": "閉館後の水族館",
+  "rank": 1,
+  "version": 2,
+  "output": "rank-1-aquarium-v2.gif",
+  "renderer": "scripts/animate_aquarium_rank1.swift",
+  "sourceWorld": "../rank-5-v6/rank-5-aquarium-v6.gif",
+  "canvas": [
+    576,
+    1120
+  ],
+  "fps": 20,
+  "frames": 800,
+  "durationSeconds": 40,
+  "exportStartSeconds": 4,
+  "reveal": "左下の人間、机、ランプ、椅子とごく近い壁・床だけを表示。その他は不透明な純黒。",
+  "boundary": "元の全体絵の座標を保ち、楕円形の境界をなめらかにぼかす。ズーム・トリミング・再配置なし。",
+  "motion": [
+    "短い不規則な筆記と休止",
+    "20秒ごとにカップを取り、コーヒーを飲んで机へ戻す",
+    "筆を止めてページをめくる",
+    "時々手を止めて視線を上げる",
+    "ランプの緩やかで不規則な明滅"
+  ],
+  "concealed": [
+    "奥の大水槽と全ての魚",
+    "左右の小水槽",
+    "右下の濾過設備",
+    "遠い通路と水面反射"
+  ],
+  "generationMode": "既存のランク5の画像素材とSwiftのアニメーション処理を再利用。新規の画像生成は行わず、描画後に黒いマスクを適用。",
+  "reference": "output/concepts/rooftop/stages/rank-1.png",
+  "revision": "コーヒー休憩とページめくり時の置いたペンを、カップから離れたノート手前の机上へ移動。その他の絵・動き・タイミング・マスクは保持。",
+  "restingPenCoordinates": {
+    "start": [
+      176,
+      1522
+    ],
+    "end": [
+      203,
+      1518
+    ],
+    "coordinateSpace": [
+      899,
+      1750
+    ]
+  }
+}

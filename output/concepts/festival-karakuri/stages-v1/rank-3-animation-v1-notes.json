@@ -1,0 +1,27 @@
+{
+  "rank": 3,
+  "tool": "built-in image_gen + Swift CoreGraphics animation",
+  "base": "rank-3-world-v2-cloth.png",
+  "cleanplate": "rank-3-world-v2-cleanplate.png",
+  "basePrompt": "Use case: precise-object-edit. Edit IMAGE 1 (rank 3 miniature music pavilion) ONLY in two small areas, keeping exact 1024x1536 composition, terrain, mature pavilion, noren cloth, lantern, gong and support frame, trees, stone path, no extra buildings and pure black background, exact refined pixel-painterly lo-fi style and warm muted colors.\n1 Add a modest worn indigo linen cloth draped on TOP and BACK-RIGHT SIDE of the large main taiko, like the continuity cloth in IMAGE 2. It rests below the noren behind the front drumhead, does not cover ivory face, does not cover tiny automaton, and has a short intact loose hem on right barrel.\n2 Adjust ONLY BOTH ARMS/HANDS/HELD STICKS of the little fox-mask WOODEN automaton to a mechanically plausible ready-to-drum pose similar to the one in IMAGE 2: both hands hold separate slender wooden drumsticks raised diagonally up-right above the SMALL drum directly to its right, elbows bent and shoulders attached. Both sticks must be long enough to reach the small drum's top when forearms swing down. Keep the tiny automaton's EXACT small size (about 100 pixels tall on this canvas), original head, mask, body, feet, clothing, position and character identity. Do not enlarge it, do not change expression or turn into real human. Clear separate arms and sticks with no crossing, duplicate limbs or floating sticks. IMAGE 2 is a pose and cloth reference only; do not copy its architecture or world size. All other pixels as unchanged as possible, no new props or writing.",
+  "cleanplatePrompt": "Use case: precise-object-edit. Make an EXACTLY REGISTERED animation background clean plate of this 1024x1536 image. Preserve original fine pixel-painterly style, all terrain, stone steps, roof and wooden support posts, lighting, small fox-mask automaton body/head/legs/feet, all drums and props. Remove ONLY these moving parts and reconstruct what is behind:\n- Both INDIGO NOREN hanging curtain panels under front eave, keeping hanging rod and hooks; restore dark pavilion interior behind.\n- Center thin hanging cord and its golden tassel between noren panels.\n- Small hanging paper lantern body and short suspension below fixed bracket.\n- Cloth resting on top/right of the big taiko, restoring brown drum barrel.\n- Both ARMS, HANDS and HELD STICKS of tiny fox-mask wooden automaton. Leave exact original head, mask, torso and legs. Restore neat torso/shoulder joints and background behind arms with no duplicate old sticks.\n- Round brass GONG DISC and its suspension loop, keeping wood support frame. Also remove the angled striker stick/round mallet leaning to right of the gong frame, leaving the wooden frame/feet.\n- Living trees and leafy shrubs behind pavilion, at top and upper-right, bush along left base and lower-right, plus tall front fern tufts. Restore black void behind leaves above island, and continuing earth/stone where needed. Keep the roof entirely intact, including loose red leaves lying ON tiles. Keep low ground moss, flowers, tiny ground cover, rocks and original fallen leaves.\nAll other detail and exact positions unchanged. No additions, no recoloring, no new text or figures. This is registered animation backing, not a different illustration.",
+  "renderer": "scripts/animate_festival_rank3.swift",
+  "output": "rank-3-animation-v1.gif",
+  "width": 640,
+  "height": 960,
+  "fps": 25,
+  "frames": 400,
+  "loopSeconds": 16,
+  "audio": false,
+  "motion": [
+    "Independent pinned waving of two noren panels; emblems move with cloth",
+    "Central cord and tassel swing from fixed attachment",
+    "Lantern sways with gentle local light variation",
+    "Indigo cloth on main taiko gently ripples",
+    "Small wooden fox-mask drummer's rigid arms and held sticks strike small taiko, head/torso/feet fixed",
+    "Hanging gong sways on its loop, stand-mounted striker moves occasionally",
+    "Trees and ferns sway with separate phases, roots and architectural roof/posts fixed"
+  ],
+  "notes": "Original stick areas cleared with expanded backing masks before arm animation; no moving wheel.",
+  "matting": "Complete source silhouettes against black backing preserve dim leaves and fine branches; architectural roof and posts stay fixed."
+}

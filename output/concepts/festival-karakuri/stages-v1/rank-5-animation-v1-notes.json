@@ -1,0 +1,380 @@
+{
+  "output": "rank-5-animation-v1-residents.gif",
+  "script": "scripts/animate_festival_rank5.swift",
+  "base": "rank-5-world-v4-residents-base.png",
+  "atlas": "rank-5-fox-residents-atlas-v1.png",
+  "method": "Built-in image_gen base/cleanplate/transparent sprite atlas; native Swift rendering",
+  "duration": 32,
+  "fps": 25,
+  "frames": 800,
+  "patterns": [
+    {
+      "id": 1,
+      "start": 0.0,
+      "duration": 7.0,
+      "costume": 0,
+      "height": 59.0,
+      "mode": 0,
+      "pair": false,
+      "route": [
+        [
+          338.0,
+          1142.0
+        ],
+        [
+          372.0,
+          1104.0
+        ],
+        [
+          418.0,
+          1064.0
+        ]
+      ],
+      "label": "参道を上る"
+    },
+    {
+      "id": 2,
+      "start": 2.0,
+      "duration": 6.0,
+      "costume": 1,
+      "height": 57.0,
+      "mode": 0,
+      "pair": false,
+      "route": [
+        [
+          472.0,
+          1034.0
+        ],
+        [
+          426.0,
+          1068.0
+        ],
+        [
+          385.0,
+          1100.0
+        ]
+      ],
+      "label": "参道を下る"
+    },
+    {
+      "id": 3,
+      "start": 4.0,
+      "duration": 6.0,
+      "costume": 2,
+      "height": 61.0,
+      "mode": 4,
+      "pair": false,
+      "route": [
+        [
+          369.0,
+          1190.0
+        ],
+        [
+          434.0,
+          1197.0
+        ],
+        [
+          495.0,
+          1193.0
+        ]
+      ],
+      "label": "広場をゆっくり横切る"
+    },
+    {
+      "id": 4,
+      "start": 6.0,
+      "duration": 7.0,
+      "costume": 3,
+      "height": 59.0,
+      "mode": 2,
+      "pair": false,
+      "route": [
+        [
+          464.0,
+          1186.0
+        ],
+        [
+          506.0,
+          1198.0
+        ],
+        [
+          533.0,
+          1209.0
+        ]
+      ],
+      "label": "茶屋に寄って一息"
+    },
+    {
+      "id": 5,
+      "start": 8.0,
+      "duration": 6.0,
+      "costume": 4,
+      "height": 59.0,
+      "mode": 0,
+      "pair": false,
+      "route": [
+        [
+          576.0,
+          1220.0
+        ],
+        [
+          534.0,
+          1222.0
+        ],
+        [
+          493.0,
+          1212.0
+        ]
+      ],
+      "label": "茶屋から帰る"
+    },
+    {
+      "id": 6,
+      "start": 10.0,
+      "duration": 7.0,
+      "costume": 1,
+      "height": 56.0,
+      "mode": 1,
+      "pair": true,
+      "route": [
+        [
+          366.0,
+          1088.0
+        ],
+        [
+          397.0,
+          1063.0
+        ]
+      ],
+      "label": "参道で立ち話"
+    },
+    {
+      "id": 7,
+      "start": 12.0,
+      "duration": 6.0,
+      "costume": 0,
+      "height": 53.0,
+      "mode": 2,
+      "pair": false,
+      "route": [
+        [
+          468.0,
+          970.0
+        ],
+        [
+          507.0,
+          939.0
+        ],
+        [
+          534.0,
+          915.0
+        ]
+      ],
+      "label": "石段で足を止める"
+    },
+    {
+      "id": 8,
+      "start": 14.0,
+      "duration": 7.0,
+      "costume": 2,
+      "height": 43.0,
+      "mode": 0,
+      "pair": false,
+      "route": [
+        [
+          674.0,
+          606.0
+        ],
+        [
+          688.0,
+          578.0
+        ],
+        [
+          709.0,
+          551.0
+        ],
+        [
+          727.0,
+          528.0
+        ]
+      ],
+      "label": "奥の社へ上る"
+    },
+    {
+      "id": 9,
+      "start": 16.0,
+      "duration": 7.0,
+      "costume": 4,
+      "height": 43.0,
+      "mode": 0,
+      "pair": false,
+      "route": [
+        [
+          728.0,
+          530.0
+        ],
+        [
+          711.0,
+          550.0
+        ],
+        [
+          691.0,
+          578.0
+        ]
+      ],
+      "label": "参拝帰りに石段を下る"
+    },
+    {
+      "id": 10,
+      "start": 18.0,
+      "duration": 7.0,
+      "costume": 3,
+      "height": 43.0,
+      "mode": 3,
+      "pair": false,
+      "route": [
+        [
+          712.0,
+          531.0
+        ],
+        [
+          731.0,
+          510.0
+        ]
+      ],
+      "label": "社の前で会釈"
+    },
+    {
+      "id": 11,
+      "start": 20.0,
+      "duration": 6.0,
+      "costume": 1,
+      "height": 48.0,
+      "mode": 0,
+      "pair": false,
+      "route": [
+        [
+          934.0,
+          746.0
+        ],
+        [
+          915.0,
+          777.0
+        ],
+        [
+          887.0,
+          803.0
+        ]
+      ],
+      "label": "回廊の外を歩く"
+    },
+    {
+      "id": 12,
+      "start": 22.0,
+      "duration": 6.0,
+      "costume": 0,
+      "height": 49.0,
+      "mode": 5,
+      "pair": false,
+      "route": [
+        [
+          643.0,
+          972.0
+        ],
+        [
+          694.0,
+          959.0
+        ],
+        [
+          742.0,
+          970.0
+        ],
+        [
+          791.0,
+          1005.0
+        ]
+      ],
+      "label": "橋を渡る"
+    },
+    {
+      "id": 13,
+      "start": 24.0,
+      "duration": 7.0,
+      "costume": 2,
+      "height": 52.0,
+      "mode": 1,
+      "pair": true,
+      "route": [
+        [
+          484.0,
+          908.0
+        ],
+        [
+          508.0,
+          883.0
+        ]
+      ],
+      "label": "囃子を聞きながら立ち話"
+    },
+    {
+      "id": 14,
+      "start": 26.0,
+      "duration": 6.0,
+      "costume": 4,
+      "height": 51.0,
+      "mode": 4,
+      "pair": false,
+      "route": [
+        [
+          894.0,
+          998.0
+        ],
+        [
+          888.0,
+          1034.0
+        ],
+        [
+          868.0,
+          1062.0
+        ]
+      ],
+      "label": "右手の小道を散歩"
+    },
+    {
+      "id": 15,
+      "start": 28.0,
+      "duration": 6.0,
+      "costume": 3,
+      "height": 44.0,
+      "mode": 2,
+      "pair": false,
+      "route": [
+        [
+          692.0,
+          591.0
+        ],
+        [
+          684.0,
+          611.0
+        ],
+        [
+          675.0,
+          631.0
+        ]
+      ],
+      "label": "灯籠のそばで立ち止まる"
+    }
+  ],
+  "maximumSimultaneousVisitors": 5,
+  "sourceCostumes": 5,
+  "sourcePosesPerCostume": 6,
+  "fadeInSeconds": 0.75,
+  "fadeOutSeconds": 0.9,
+  "audio": "Silent preview GIF; sound not yet produced",
+  "motion": [
+    "All rank4 kettle/steam/curtain/shide/fox-tail/drumming/leaf-cluster/independent-lamp animations retained",
+    "Upper shrine bell and shide sway",
+    "Large tree canopies sway in individual clusters; trunks fixed",
+    "15 independently scheduled encounters, depth sorted, bridge foreground railing occludes walkers"
+  ]
+}

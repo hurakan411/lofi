@@ -1,0 +1,21 @@
+{
+  "bytes" : 38766451,
+  "changedPixelsByRegion" : {
+    "floorCaustics" : 3045,
+    "jellyfish" : 1962,
+    "mainTank" : 26206,
+    "pump" : 121,
+    "smallTank" : 2690,
+    "writing" : 187
+  },
+  "coffeeIntervalSeconds" : 20,
+  "durationSeconds" : 39.999999999999865,
+  "frames" : 800,
+  "independentFish" : 42,
+  "loopSeamMeanDifference" : 0.46929485987103176,
+  "normalFrameMeanDifference" : 0.47526661706349205,
+  "rayTurnDrawings" : 12,
+  "rayTurnsPerLoop" : 2,
+  "rearFishSpecies" : 6,
+  "shoalFish" : 388
+}

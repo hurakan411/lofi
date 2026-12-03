@@ -1,0 +1,24 @@
+{
+  "imageEditTool": "built-in image_gen",
+  "reference": "rank-2-world-v1.png",
+  "basePrompt": "Use case: precise-object-edit. This is rank 2 of a quiet growing night-festival miniature. Edit this exact 1024x1536 image, preserve EVERYTHING: camera, black background, terrain, wooden frame, lantern, main drum, tiny fox-mask automaton drummer and small drum, wooden wheel, all vegetation and layout. Add ONLY a small worn faded INDIGO LINEN cloth draped naturally over the TOP of the large drum and down its RIGHT barrel side, as the continuity of rank 1. Cloth must stay behind the wooden frame, not hang on overhead beams or cover the lantern or tiny drummer, keep ivory drumhead fully visible. Upper part rests on barrel, a short loose intact frayed hem can flutter on the right. Quiet muted cloth, refined softly clustered pixel-painterly lo-fi style matching the entire picture, no bright blue. Keep puppet EXACTLY unchanged, full limbs connected, small original size, same sticks and pose. No extra objects, buildings, characters, no text. Do not enlarge or smooth anything.",
+  "cleanplatePrompt": "Use case: precise-object-edit. Prepare an exact registered 1024x1536 clean plate for animating this illustration. Remove ONLY these moving elements and fill their backgrounds seamlessly:\n1 The indigo cloth on the big drum; restore original brown barrel and black gap behind it.\n2 The hanging lantern BODY and its wire/short hanging link below the beam, leaving the timber beam attachment fixed.\n3 The round wooden wheel under the big drum, its spokes and rim ONLY; preserve its stand, frame posts, and fixed central axle cap. Fill with dark timber/background behind the wheel.\n4 BOTH ARMS AND BOTH DRUMSTICKS of the tiny fox-mask automaton at the right of the big drum: erase from shoulder sleeves outward through hands and sticks. Keep its mask, head, torso, waistcloth, legs, feet, and the small drum EXACTLY unchanged. Reconstruct its intact little torso and background behind arms without any remaining duplicate hands or sticks.\n5 Leafy bushes, slender grass and ferns that can sway: vegetation behind and to left of the frame and at top, the small shrub at upper right terrace, low bush at far left island edge, and the two fern tufts at front left and front center. Keep moss and low ground cover.\nEverything else pixel aligned and unchanged: black background, terrain, steps, lighting, object sizes, stone, fine painterly pixel texture. Do NOT redesign the tiny puppet, add figures, move any architecture, remove small drum, or change colors. No text.",
+  "base": "rank-2-world-v2-cloth.png",
+  "cleanplate": "rank-2-world-v2-cleanplate.png",
+  "renderer": "scripts/animate_festival_rank2.swift",
+  "output": "rank-2-animation-v1.gif",
+  "width": 640,
+  "height": 960,
+  "fps": 25,
+  "frames": 400,
+  "loopSeconds": 16,
+  "audio": false,
+  "motion": [
+    "Fox-mask mechanical drummer: shoulder-pivoted rigid arms and held sticks alternate on the small taiko; fixed head, torso and feet",
+    "Lantern gently swings from fixed beam attachment with modest independent light variation",
+    "Wooden drive wheel rotates in its projected ellipse while central bearing stays fixed",
+    "Indigo cloth free hem ripples while upper folds stay anchored",
+    "Multiple shrubs and ferns sway at distinct phases with roots pinned"
+  ],
+  "notes": "No self-playing floating drumsticks. GIF is silent; sound will be separate."
+}

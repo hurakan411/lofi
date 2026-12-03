@@ -1,0 +1,8 @@
+{
+  "mode": "built-in image_gen",
+  "intent": "localized style-transfer",
+  "editTarget": "writing-pose-static-v1.png",
+  "styleReference": "/tmp/codex-remote-attachments/01a1f8a5-2f4a-76a0-b6b5-727886961329/7672FB76-0352-4A7D-B5FA-43FE1F5DD839/1-写真1.jpg",
+  "output": "writing-pose-pixel-v2.png",
+  "scope": "Single static pose; character pixel-art rendering, no animation or app asset replacement"
+}

@@ -1,0 +1,28 @@
+{
+  "rank": 1,
+  "base": "rank-1-world-v2-small-clean.png",
+  "imageEditTool": "built-in image_gen",
+  "imagePrompt": "rank-1-world-v2-prompt.json",
+  "renderer": "scripts/animate_festival_rank1.swift",
+  "output": "rank-1-animation-v1-small.gif",
+  "width": 512,
+  "height": 768,
+  "fps": 25,
+  "frames": 300,
+  "loopSeconds": 12,
+  "infiniteLoop": true,
+  "audio": false,
+  "drumScale": 0.8,
+  "motion": [
+    "Two rigid wooden drumsticks alternate with smooth backswing, contact and rebound",
+    "Nine sparse strikes over twelve seconds, including short repeated beats",
+    "Localized drumhead vibration, no warping of drum rim, cradle or ground",
+    "A few low dust flecks rise and settle after each beat"
+  ],
+  "verification": {
+    "frameCount": 300,
+    "durationSeconds": 12,
+    "lastFrameDecoded": true,
+    "identicalLoopSeam": true
+  }
+}

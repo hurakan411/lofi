@@ -1,0 +1,14 @@
+{
+  "changedSourcePixelsAtLargestStroke" : 7844,
+  "closeupBytes" : 1721365,
+  "durationSeconds" : 8,
+  "firstFrameMatchesApprovedStill" : true,
+  "fixedBackgroundOutsideHandOcclusion" : true,
+  "fixedHeadTorsoLegs" : true,
+  "fixedLeftHand" : true,
+  "fps" : 20,
+  "frames" : 160,
+  "loop" : true,
+  "newPersonPoses" : 0,
+  "rankOneBytes" : 1085813
+}

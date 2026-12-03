@@ -1,0 +1,16 @@
+{
+  "revision": 3,
+  "output": "rank-3-animation-v3-wind-lights.gif",
+  "script": "scripts/animate_festival_rank3_v3.swift",
+  "method": "Native Swift deterministic animation; built-in image_gen for local clean plate",
+  "cleanPlatePrompt": "Use case: precise-object-edit. Animation clean plate, same exact1024x1536 image and ALL other pixels/geometry/lighting unchanged.\nRemove ONLY these FOUR elements and plausibly reconstruct what is behind each:\n1. The flute fox's curved orange and cream TAIL on its RIGHT side, x480..510,y784..822. Keep the fox head, flute, paws, coat, feet and all adjacent post intact. Behind tail restore the dark pavilion wooden background.\n2. The THREE separate hanging ivory zigzag paper shide on the small lower-left vermilion torii entrance. Their approximate boxes: left x155..172 y1045..1088, middle x183..200 y1052..1099, right x209..225 y1049..1092. Remove each paper strip entirely, restore the shadowed foliage/path behind. Keep sacred rope and both vermilion posts intact.\nDo not remove lanterns, curtains, trees or ANY other object. No new objects. Exact no-shift animation clean plate, not a redesigned scene.",
+  "changes": [
+    "Fixed trunks and independently moving small foliage clusters",
+    "Three independently swaying shide, rope pinned",
+    "Four lanterns with separate irregular flicker curves",
+    "Flute fox tail bends from fixed root"
+  ],
+  "duration": 16,
+  "fps": 25,
+  "frames": 400
+}

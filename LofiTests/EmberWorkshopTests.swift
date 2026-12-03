@@ -30,7 +30,7 @@ final class EmberWorkshopTests: XCTestCase {
 
     @MainActor func testIndependentGrowthAudioGatingAndPersistence() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("state.json")
-        let store = FocusStore(persistenceURL: url, startTimer: false)
+        let store = FocusStore(persistenceURL: url, startTimer: false, debugUnlockAllRanks: true)
         XCTAssertTrue(store.useWorld(.emberWorkshop))
         store.setConfirmation(.everySession)
         let start = Date(timeIntervalSince1970: 1000)
@@ -40,16 +40,18 @@ final class EmberWorkshopTests: XCTestCase {
                 XCTAssertEqual(store.isSoundUnlocked(sound), index < rank)
             }
             guard rank < 5 else { break }
+            let schedule = WorldGrowthSchedule.laterWorld
+            let duration = schedule.threshold(for: rank + 1) - schedule.threshold(for: rank)
             store.start(at: start)
             XCTAssertFalse(store.useWorld(.shellHarbor))
-            store.requestFinish(at: start.addingTimeInterval(1500))
-            store.commit(deducting: 0, at: start.addingTimeInterval(1500))
+            store.requestFinish(at: start.addingTimeInterval(duration))
+            store.commit(deducting: 0, at: start.addingTimeInterval(duration))
             XCTAssertEqual(store.result?.world, .emberWorkshop)
             XCTAssertNil(store.result?.world.story)
         }
         XCTAssertNil(store.collectionEntries.first { $0.world == .emberWorkshop }?.story)
         for world in [FocusWorld.rooftop, .shrine, .shellHarbor] {
-            XCTAssertEqual(store.data.progress(for: world).rank, 1)
+            XCTAssertEqual(store.data.rank(for: world), 1)
         }
         store.setVolume(0.27, for: .clockwork)
         store.showRank(3)

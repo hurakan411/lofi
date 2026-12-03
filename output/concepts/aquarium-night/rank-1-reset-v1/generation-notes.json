@@ -1,0 +1,22 @@
+{
+  "mode": "built-in image_gen",
+  "intent": "precise-object-edit",
+  "purpose": "Rank 1 writing-pose static rebuild for anatomy review; no animation or app integration",
+  "input": "reference-desk.png",
+  "source": "../rank-1-v1/preview-0.png",
+  "reviewCrop": {
+    "x": 0,
+    "y": 820,
+    "width": 264,
+    "height": 300
+  },
+  "invariants": [
+    "Same scene composition and relative person size",
+    "Normal sleeve and arm volume",
+    "Far left arm behind torso; left hand on left page",
+    "Right hand writes on the right page",
+    "Mug separate from hand",
+    "One coherent still figure, no limb composites"
+  ],
+  "output": "writing-pose-static-v1.png"
+}

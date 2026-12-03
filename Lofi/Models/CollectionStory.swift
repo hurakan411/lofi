@@ -18,8 +18,68 @@ struct CollectionStory: Equatable {
         return chapters.first { $0.rank == rank }
     }
 
-    static let shrine = CollectionStory(world: .shrine, title: "もうひとつだけ", chapters: [
-        .init(rank: 1, title: "ひとつだけ", text: """
+    static var aquarium: CollectionStory { CollectionStory(world: .aquarium, title: L10n.text("夜勤のもうひとり"), chapters: [
+        .init(rank: 1, title: L10n.text("終わるまで、そこにいるの？"), text: L10n.text("story.aquarium.1.body", fallback: """
+        ノートに一行書くたび、足元で羽がぱたぱた動く。
+
+        「まだ終わらないよ」
+
+        女性が声をかけても、ペンギンは見上げたまま。机のサンプル瓶から、小さな気泡がひとつ上がった。
+
+        今夜の点検記録は、まだ書き始めたばかりだった。
+        """)),
+        .init(rank: 2, title: L10n.text("ポンプの返事"), text: L10n.text("story.aquarium.2.body", fallback: """
+        濾過ポンプの低い音が、いつもの調子で続いている。
+
+        女性は耳を澄まし、ノートに丸をつけた。その瞬間、ペンギンが羽を広げる。
+
+        「そこは異常なし、ってこと？」
+
+        もう一度、ぱたぱた。
+
+        女性は笑って、次の項目へペンを進めた。
+        """)),
+        .init(rank: 3, title: L10n.text("小さな見落とし"), text: L10n.text("story.aquarium.3.body", fallback: """
+        小水槽の魚たちは、今日もよく泳いでいる。水は澄んでいて、気泡も途切れない。
+
+        女性が「異常なし」と書きかけたところで、ペンギンが大きく羽を動かした。
+
+        「……あ、水温を書くの忘れてた」
+
+        数字を埋めると、羽の動きがおさまった。
+
+        偶然だろうけれど、少しだけ助かった。
+        """)),
+        .init(rank: 4, title: L10n.text("空いたままの欄"), text: L10n.text("story.aquarium.4.body", fallback: """
+        クラゲはゆっくり傘を動かし、通路には水の光が揺れている。
+
+        点検の欄は、ほとんど埋まった。それでもペンギンは帰らない。
+
+        女性はノートを見直した。記入漏れはない。残っているのは、最後の署名だけ。
+
+        「……もしかして、名前も書いてほしいの？」
+
+        足元で、今夜いちばん大きく羽が開いた。
+        """)),
+        .init(rank: 5, title: L10n.text("担当者、二名"), text: L10n.text("story.aquarium.5.body", fallback: """
+        大水槽では、魚群がほどけては集まり、その間をエイが悠々と泳いでいた。
+
+        女性は最後の確認を終え、担当者の欄に自分の名前を書く。その隣に、小さく「ペンギン」と書き足した。
+
+        ぱたぱたしていた羽が、ようやくおさまる。
+
+        「明日も来る？」
+
+        ペンギンは、また女性を見上げた。
+
+        女性は備考欄に、一行だけ加えた。
+
+        『もう一名、明日も出勤の予定。』
+        """))
+    ]) }
+
+    static var shrine: CollectionStory { CollectionStory(world: .shrine, title: L10n.text("もうひとつだけ"), chapters: [
+        .init(rank: 1, title: L10n.text("ひとつだけ"), text: L10n.text("story.shrine.1.body", fallback: """
         水の落ちる音が、一定の間隔で続いている。
         赤い葉が一枚、水面をゆっくり回った。
 
@@ -29,8 +89,8 @@ struct CollectionStory: Equatable {
         少し間を置いて、別の声が答える。
 
         「ひとつなら。順番に、どうぞ」
-        """),
-        .init(rank: 2, title: "小さな申請", text: """
+        """)),
+        .init(rank: 2, title: L10n.text("小さな申請"), text: L10n.text("story.shrine.2.body", fallback: """
         狐の面の女の子は、申請書を帳面に写していた。
         ここでの仕事は、神様たちのお願いを受け付けることだ。
 
@@ -44,8 +104,8 @@ struct CollectionStory: Equatable {
         みんな、ずいぶん遠慮深い。
 
         そう思って、また筆を取った。
-        """),
-        .init(rank: 3, title: "通るところ", text: """
+        """)),
+        .init(rank: 3, title: L10n.text("通るところ"), text: L10n.text("story.shrine.3.body", fallback: """
         次の申請には、お願いがひとつ書き足されていた。
         『お社へ行ける道も、お願いします』
 
@@ -57,8 +117,8 @@ struct CollectionStory: Equatable {
 
         道を使うのは、神様だけではなさそうだ。
         女の子は、道幅の欄を少し広く書き直した。
-        """),
-        .init(rank: 4, title: "入口もひとつ", text: """
+        """)),
+        .init(rank: 4, title: L10n.text("入口もひとつ"), text: L10n.text("story.shrine.4.body", fallback: """
         道の次は、入口の相談だった。
         『自分のお社がどこか、わかるようにしたいのです』
 
@@ -72,8 +132,8 @@ struct CollectionStory: Equatable {
         ほっとしたところへ、新しい申請書が届いた。
 
         『うちにも、同じものをひとつ』
-        """),
-        .init(rank: 5, title: "帳面の続き", text: """
+        """)),
+        .init(rank: 5, title: L10n.text("帳面の続き"), text: L10n.text("story.shrine.5.body", fallback: """
         女の子は、帳面から顔を上げた。
 
         お社。鳥居。その上にも、お社。
@@ -92,18 +152,18 @@ struct CollectionStory: Equatable {
         今日は、先に確認しておこう。
 
         「全部でいくつですか」
-        """)
-    ])
+        """))
+    ]) }
 
-    static let rooftop = CollectionStory(title: "夜にちょうどいい広告", chapters: [
-        .init(rank: 1, title: "もう一案", text: """
+    static var rooftop: CollectionStory { CollectionStory(title: L10n.text("夜にちょうどいい広告"), chapters: [
+        .init(rank: 1, title: L10n.text("もう一案"), text: L10n.text("story.rooftop.1.body", fallback: """
         灯りがついた。
 
         「もう少し、目を引く感じでお願いします」
 
         届いた修正依頼を思い出して、彼女はため息をついた。今日、三度目の修正だった。
-        """),
-        .init(rank: 2, title: "派手にすれば？", text: """
+        """)),
+        .init(rank: 2, title: L10n.text("派手にすれば？"), text: L10n.text("story.rooftop.2.body", fallback: """
         空中ディスプレイで、制作中の広告を動かす。
 
         色を増やす。文字を大きくする。点滅も速くする。
@@ -112,8 +172,8 @@ struct CollectionStory: Equatable {
         でも、十秒見ているだけで疲れた。
 
         彼女は、追加したものを一つずつ消した。
-        """),
-        .init(rank: 3, title: "眺めていられる動き", text: """
+        """)),
+        .init(rank: 3, title: L10n.text("眺めていられる動き"), text: L10n.text("story.rooftop.3.body", fallback: """
         考えがまとまらず、椅子にもたれる。
 
         鉢植えの葉が、風に揺れていた。
@@ -121,8 +181,8 @@ struct CollectionStory: Equatable {
 
         彼女は画面に向き直り、図形が回る速さを落とした。
         少し動いて、少し休む。それだけにしてみた。
-        """),
-        .init(rank: 4, title: "誰かの窓の向こう", text: """
+        """)),
+        .init(rank: 4, title: L10n.text("誰かの窓の向こう"), text: L10n.text("story.rooftop.4.body", fallback: """
         広告の明るさを決めかねて、外を見る。
 
         向かいには、まだ起きている人の窓。
@@ -132,8 +192,8 @@ struct CollectionStory: Equatable {
 
         彼女は白い光を弱めた。
         夜中に目に入っても、まぶしくないくらいまで。
-        """),
-        .init(rank: 5, title: "街に出してみる", text: """
+        """)),
+        .init(rank: 5, title: L10n.text("街に出してみる"), text: L10n.text("story.rooftop.5.body", fallback: """
         完成案を、実際の看板で試す時間になった。
 
         遠くの大きな看板に、二つの四角が浮かぶ。
@@ -147,8 +207,8 @@ struct CollectionStory: Equatable {
         「これ、つい見ちゃいますね。これでお願いします」
 
         彼女はようやく、作業ファイルに「完成」と名前をつけた。
-        """)
-    ])
+        """))
+    ]) }
 }
 
 extension CollectionEntry {

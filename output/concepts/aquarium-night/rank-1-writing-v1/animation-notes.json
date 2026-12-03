@@ -1,0 +1,17 @@
+{
+  "mode": "Built-in image_gen for the local clean plate; native Swift for GIF animation",
+  "input": "../rank-1-reset-v1/writing-pose-pixel-v2.png",
+  "backgroundPlate": "hand-background-plate.png",
+  "prompt": "Use case: precise-object-edit, animation clean background plate.\nEDIT TARGET is the approved pixel-art aquarium keeper writing at her desk.\nProduce an otherwise identical image at the identical composition and dimensions. Remove ONLY the woman's NEAR RIGHT bare forearm, right writing hand, and the black pen she holds. This is a technical clean plate for animating the SAME approved original hand over a fixed background. The removal starts just beyond the rolled right sleeve cuff and ends at the writing hand over the right notebook page. Restore the small portions of wooden desktop and notebook/paper normally hidden underneath that bare forearm and hand. The rolled navy sleeve cuff stays exactly intact and empty at its opening. Reconstruct simple matching cream paper with faint existing lines/text and matching amber desktop pixels.\nPreserve absolutely EVERYTHING else unchanged: the whole navy shirt, back, head, black hair bun, seated body, trousers, chair, legs and boots, the FAR LEFT hand that still rests on the LEFT notebook page, the notebook's position, cream mug at the right of the notebook, lamp, tools, drawers, cloth, crates, blue wall and opaque black surroundings. Do not remove or move the left hand. Do not change the person's body or chair. No new pose, no extra limbs, no coffee movement, no background shift, no new objects. Preserve exact painterly pixel clusters and existing warm/cool palette. No whole-image restyling or blur. Only a local background restoration under the right bare forearm, right hand and pen.",
+  "method": "Animate the approved connected right hand, distal forearm and pen by small continuous displacements. Restore only occluded background pixels under that layer. Keep the rest of the original figure and scene fixed; use no alternate generated character poses.",
+  "sourcePixelMotion": "Approximately 6 pixels of writing travel with short pauses and a return, anchored at the sleeve cuff",
+  "durationSeconds": 8,
+  "fps": 20,
+  "frames": 160,
+  "outputs": [
+    "writing-only-closeup-v1.gif",
+    "rank-1-writing-only-v1.gif"
+  ],
+  "scope": "Writing-only checkpoint. No new coffee or page-turn action. Not yet installed in the iOS app.",
+  "generator": "../../../../scripts/animate_aquarium_rank1_writing.swift"
+}

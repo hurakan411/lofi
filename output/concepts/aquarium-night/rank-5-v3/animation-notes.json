@@ -1,0 +1,28 @@
+{
+  "world": "閉館後の水族館",
+  "rank": 5,
+  "version": 3,
+  "output": "rank-5-aquarium-v3.gif",
+  "canvas": [576, 1120],
+  "fps": 20,
+  "frames": 800,
+  "durationSeconds": 40,
+  "exportStartSeconds": 15,
+  "audioIncluded": false,
+  "renderer": "scripts/animate_aquarium_rank5_v3.swift",
+  "reusedMotionAssets": "../rank-5-v2/",
+  "changes": {
+    "ray": "横幅の圧縮・反転・円周軌道を撤去。体形と縮尺を保ち、水面から離れた深さを左から右へ通過。胸びれの8ポーズを補間し、頭と前部の質量は固定。",
+    "fish": "大水槽は59匹の小魚と27匹の色魚が独立した一方向の経路を泳ぐ。個体ごとの位相・方向・水深・単調三次曲線による加減速。画面外の折り返しだけで周回は見せない。",
+    "floor": "鮮やかな青い模様を背景から除去。床タイルを移動させず、拡散した青い照り返しだけを小さく変化させる。",
+    "keeper": "一定周期の全身往復を撤去。筆記は不均等な間隔の短いストロークと休止。18〜26秒は筆を止め、置いて、ページをめくり、筆を取って戻る。35〜39.2秒は一度だけ水槽へ視線を上げる。",
+    "pump": "露出したフライホイール、歯車、ピストンを撤去。密閉式の電動濾過ポンプ、保護グリル、配管、透明な流量管に変更。",
+    "glass": "全ての大水槽の動物を水域・前景マスク内に描画。エイの経路は上部の明確な水域に限定。",
+    "style": "ユーザーの屋上画像を絵柄の参照とし、微細なドットの輪郭・陰影・ハイライトを背景へ適用。水族館の青と小さな暖色灯を保持。"
+  },
+  "generationMode": "built-in image_gen for raster edits; native Swift deterministic animation",
+  "promptSet": {
+    "cleanPlate": "Preserve exact aquarium layout and all furniture. Replace lower-right exposed clockwork with a credible enclosed aquarium centrifugal pump, protective motor grille and connected plumbing. Remove vivid floor caustics, preserve matte wet tiles and dim diffuse blue ambient reflection. Keep keeper upper body absent and tanks empty for compositing.",
+    "styleTransfer": "Image 1 is aquarium edit target; Image 2 is user's pixel-art rooftop style reference only. Apply tiny square painterly color clusters, stepped contours and highlights, restrained dithering. Preserve aquarium geometry, colors, realistic pump and matte floor. No city elements, neon, text, characters or fish added."
+  }
+}

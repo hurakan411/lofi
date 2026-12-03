@@ -12,17 +12,18 @@ struct CollectionPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageHeading(title: "コレクション")
+                PageHeading(title: L10n.text("コレクション"), guideTarget: .collectionHeading)
                     .padding(.bottom, PageLayout.sectionSpacing)
 
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 26) {
                     ForEach(store.collectionEntries) { entry in
+                        let previewRank = entry.world.map { store.unlockedRank(for: $0) } ?? entry.rank
                         Button { onOpen(entry) } label: {
                             VStack(alignment: .leading, spacing: 11) {
                                 GeometryReader { geometry in
-                                    let native = entry.artworkSize()
+                                    let native = entry.artworkSize(at: previewRank)
                                     let scale = max(geometry.size.width / native.width, geometry.size.height / native.height)
-                                    CollectionArtwork(entry: entry)
+                                    CollectionArtwork(entry: entry, rank: previewRank)
                                         .frame(width: native.width * scale, height: native.height * scale)
                                         .frame(width: geometry.size.width, height: geometry.size.height,
                                                alignment: !entry.isSample ? .bottom : .center)
@@ -30,6 +31,18 @@ struct CollectionPage: View {
                                 }
                                 .aspectRatio(0.76, contentMode: .fit)
                                 .clipShape(RoundedRectangle(cornerRadius: 10))
+                                .overlay(alignment: .topLeading) {
+                                    if entry.isNew {
+                                        Text("NEW")
+                                            .font(.system(size: 9, weight: .bold, design: .rounded))
+                                            .tracking(0.6)
+                                            .foregroundStyle(Palette.background)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 5)
+                                            .background(Palette.accent, in: Capsule())
+                                            .padding(8)
+                                    }
+                                }
 
                                 VStack(alignment: .leading, spacing: 7) {
                                     Text(entry.title)
@@ -40,12 +53,12 @@ struct CollectionPage: View {
                                         Text("\(entry.rank)/5").monospacedDigit()
                                         if entry.rank < 5 {
                                             Circle().frame(width: 2, height: 2)
-                                            Text("育成中")
+                                            Text(L10n.text("育成中"))
                                         }
                                         if entry.story != nil {
                                             Spacer(minLength: 0)
                                             Image(systemName: "book.closed")
-                                                .accessibilityLabel("物語あり")
+                                                .accessibilityLabel(L10n.text("物語あり"))
                                         }
                                     }
                                     .font(.system(size: 10, weight: .regular))
@@ -56,8 +69,13 @@ struct CollectionPage: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(entry.title)、\(entry.rank)/5、\(entry.story == nil ? "" : "物語あり、")詳細を開く")
+                        .accessibilityLabel(L10n.text("{0}、{1}/5、{2}詳細を開く", entry.title, entry.rank, entry.story == nil ? "" : L10n.text("物語あり、")))
                         .accessibilityIdentifier("collection_\(entry.id)")
+                        .background {
+                            if entry.id == store.collectionEntries.first?.id {
+                                GuideAnchorWriter(target: .collectionFirstWorld)
+                            }
+                        }
                     }
                 }
             }
@@ -74,15 +92,17 @@ private struct CollectionArtwork: View {
     var rank: Int? = nil
     var transitionDuration: TimeInterval = 0
     var isActive = true
+    var onPresentedTime: ((String, TimeInterval?) -> Void)? = nil
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         switch entry.artwork {
-        case .rooftop, .shrine, .shellHarbor, .emberWorkshop:
+        case .rooftop, .shrine, .shellHarbor, .emberWorkshop, .festival, .aquarium:
             AnimatedGIFView(resource: (entry.world ?? .rooftop).resource(for: rank ?? entry.rank),
                             isPlaying: isActive && scenePhase == .active, reduceMotion: reduceMotion,
-                            transitionDuration: transitionDuration)
+                            transitionDuration: transitionDuration,
+                            onPresentedTime: entry.world == .rooftop ? onPresentedTime : nil)
         case .animation(let resource, _):
             AnimatedGIFView(resource: resource, isPlaying: isActive && scenePhase == .active, reduceMotion: reduceMotion)
         case .image(let resource, _):
@@ -148,8 +168,8 @@ struct CollectionRankRail: View {
                     .disabled(rank > lastRank)
                     .position(point(top + CGFloat(rank - 1) * step))
                     .accessibilityLabel(rank <= lastRank
-                        ? (accessibilityPrefix == "story" ? "第\(rank)話を表示" : "ランク\(rank)を表示")
-                        : "ランク\(rank)で解禁")
+                        ? (accessibilityPrefix == "story" ? L10n.text("第{0}話を表示", rank) : L10n.text("ランク{0}を表示", rank))
+                        : L10n.text("ランク{0}で解禁", rank))
                     .accessibilityAddTraits(rank == selectedRank ? .isSelected : [])
                     .accessibilityIdentifier("\(accessibilityPrefix)Rank_\(rank)")
                 }
@@ -181,7 +201,7 @@ struct CollectionRankRail: View {
                     }
             )
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(accessibilityPrefix == "story" ? "話の選択" : "ランク選択")
+            .accessibilityLabel(accessibilityPrefix == "story" ? L10n.text("話の選択") : L10n.text("ランク選択"))
             .accessibilityValue("\(selectedRank)/5")
             .accessibilityAdjustableAction { direction in
                 switch direction {
@@ -202,12 +222,18 @@ struct CollectionDetailSheet: View {
     let onUse: () -> Void
     @State private var selectedRank = 1
     @State private var modal: CollectionDetailModal?
+    @State private var guide: GuidePresentation?
+    @State private var isDetailGuideReady: Bool
 
-    init(store: FocusStore, entry: CollectionEntry, onUse: @escaping () -> Void) {
+    init(store: FocusStore, entry: CollectionEntry, guide: GuidePresentation? = nil,
+         onUse: @escaping () -> Void) {
         self.store = store
         self.entry = entry
         self.onUse = onUse
-        _selectedRank = State(initialValue: entry.world.map { store.displayedRank(for: $0) } ?? entry.rank)
+        let rank = entry.world.map { store.displayedRank(for: $0) } ?? entry.rank
+        _selectedRank = State(initialValue: rank)
+        _guide = State(initialValue: guide)
+        _isDetailGuideReady = State(initialValue: guide == nil)
     }
 
     var body: some View {
@@ -242,6 +268,15 @@ struct CollectionDetailSheet: View {
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .foregroundStyle(Palette.text)
+        .screenGuide(modal == nil ? guide : nil, isShowingAnimation: !isDetailGuideReady,
+                     onAdvance: advanceGuide, onSkip: finishGuide)
+        .interactiveDismissDisabled(guide != nil)
+        .task {
+            guard guide != nil, !isDetailGuideReady else { return }
+            do { try await Task.sleep(for: .milliseconds(450)) }
+            catch { return }
+            isDetailGuideReady = true
+        }
         .onAppear {
             if let world = entry.world { store.previewCollectionAudio(rank: selectedRank, world: world) }
             else { store.silenceCollectionAudio() }
@@ -268,11 +303,12 @@ struct CollectionDetailSheet: View {
 
     private var title: some View {
         HStack(alignment: .center, spacing: 12) {
-            Text(entry.title)
+            Text(entry.world?.name(at: selectedRank) ?? entry.title)
                 .font(.system(size: 24, weight: .medium))
                 .lineLimit(2).minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+                .guideAnchor(.detailTitle)
                 .padding(.bottom, 10)
                 .overlay(alignment: .bottom) {
                     Rectangle().fill(Palette.accent.opacity(0.55)).frame(height: 1)
@@ -286,8 +322,9 @@ struct CollectionDetailSheet: View {
                     .background(Palette.elevated, in: Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("音響設定")
+            .accessibilityLabel(L10n.text("音響設定"))
             .accessibilityIdentifier("collectionSoundSettings")
+            .guideAnchor(.detailSound)
         }
     }
 
@@ -296,14 +333,20 @@ struct CollectionDetailSheet: View {
         HStack(spacing: 16) {
             if !entry.isSample {
                 CollectionRankRail(selectedRank: $selectedRank, unlockedRank: entry.rank)
+                    .guideAnchor(.detailRanks)
             }
             GeometryReader { geometry in
                 let native = entry.artworkSize(at: selectedRank)
                 let scale = max(0, min(geometry.size.width / native.width, geometry.size.height / native.height))
                 CollectionArtwork(entry: entry, rank: selectedRank, transitionDuration: 0.8,
-                                  isActive: modal != .story)
+                                  isActive: modal != .story, onPresentedTime: { resource, time in
+                    guard store.collectionAudioWorld == .rooftop, let rank = store.collectionAudioRank,
+                          resource == FocusWorld.rooftop.resource(for: rank) else { return }
+                    store.audio.updateRooftopTime(time)
+                })
                     .frame(width: native.width * scale, height: native.height * scale)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .guideAnchor(.detailPreview)
                     .frame(width: geometry.size.width, height: geometry.size.height)
             }
         }
@@ -314,21 +357,22 @@ struct CollectionDetailSheet: View {
     private func controls(compact: Bool) -> some View {
         VStack(alignment: .leading, spacing: compact ? 10 : 14) {
             if entry.isSample {
-                Text("デバッグ用のサンプル")
+                Text(L10n.text("デバッグ用のサンプル"))
                     .font(.system(size: 12)).foregroundStyle(Palette.muted)
             } else {
                 if let story = entry.story,
                    let chapter = story.chapter(at: selectedRank, unlockedRank: entry.rank) {
                     storyButton(chapter: chapter, compact: compact)
                 }
-                Button("この世界で作業する") {
+                Button(L10n.text("この世界で作業する")) {
                     if let world = entry.world, store.useWorld(world, rank: selectedRank) { onUse() }
                 }
                 .buttonStyle(PrimaryButtonStyle(height: compact ? 48 : 56))
                 .disabled(entry.world.map { !store.canUseWorld($0) } ?? true)
                 .accessibilityIdentifier("useCollectionScene")
+                .guideAnchor(.detailUse)
                 if let world = entry.world, !store.canUseWorld(world) {
-                    Text("作業を終了すると、この世界に切り替えられます")
+                    Text(L10n.text("作業を終了すると、この世界に切り替えられます"))
                         .font(.system(size: 12)).foregroundStyle(Palette.muted)
                 }
             }
@@ -343,7 +387,7 @@ struct CollectionDetailSheet: View {
                     .font(.system(size: 22, weight: .light))
                     .foregroundStyle(Palette.accent)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("物語を読む")
+                    Text(L10n.text("物語を読む"))
                         .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(Palette.text)
                     Text("\(chapter.rank)/5 · \(chapter.title)")
@@ -364,5 +408,22 @@ struct CollectionDetailSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("readCollectionStory")
+        .guideAnchor(.detailStory)
+    }
+
+    private func advanceGuide() {
+        guard var current = guide else { return }
+        if current.index == current.steps.count - 1 {
+            finishGuide()
+        } else {
+            current.index += 1
+            guide = current
+        }
+    }
+
+    private func finishGuide() {
+        guard let guide else { return }
+        if !guide.isReplay { store.completeGuide(guide.storageKey) }
+        self.guide = nil
     }
 }

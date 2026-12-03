@@ -1,0 +1,27 @@
+{
+  "rank": 4,
+  "image": "rank-4-world-v2-teahouse.png",
+  "cleanPlate": "rank-4-world-v2-cleanplate.png",
+  "output": "rank-4-animation-v1.gif",
+  "script": "scripts/animate_festival_rank4.swift",
+  "method": "Built-in image_gen for raster art and clean plate; deterministic native Swift animation",
+  "growth": [
+    "Front-right tea stall with bench and kettle",
+    "Rear-right covered passage with lanterns",
+    "Taller trees; upper shrine reserved for rank5"
+  ],
+  "animation": [
+    "Drummer with fixed feet",
+    "Fox flute playing and tail swaying",
+    "Pavilion noren, cloth, tassel, lantern swaying",
+    "Three independently pinned shide",
+    "Leaf clusters moving independently, trunks static",
+    "Six lights flickering independently",
+    "Tea-stall split noren fluttering",
+    "Continuous curling steam from kettle spout"
+  ],
+  "audio": "Silent GIF preview",
+  "fps": 25,
+  "frames": 400,
+  "duration": 16
+}

@@ -16,10 +16,14 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
     private var chimeSource: SpectrumAudioSource?
     private var configured = false
     private var playbackAllowed = true
+    private var rooftopRank: Int?
+    private var rooftopTime: TimeInterval?
+    private var keyboardVolume: Float = 0
+    private var trainVolume: Float = 0
     private var interruptions: NSObjectProtocol?
 
     var playbackTitle: String {
-        isMusicPlaying ? trackTitle : (players.values.contains { $0.isPlaying && $0.volume > 0 } ? "環境音" : "お知らせ")
+        isMusicPlaying ? trackTitle : (players.values.contains { $0.isPlaying && $0.volume > 0 } ? L10n.text("環境音") : L10n.text("お知らせ"))
     }
 
     override init() {
@@ -52,28 +56,82 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
     func update(mix: SoundMix, rank: Int, world: FocusWorld = .rooftop) throws {
         guard playbackAllowed else { return }
         try configureIfNeeded()
+        let nextRooftopRank = world == .rooftop ? rank : nil
+        if rooftopRank != nextRooftopRank {
+            rooftopTime = nil
+            players[.rooftopTrain]?.stop()
+        }
+        rooftopRank = nextRooftopRank
         for sound in SoundKind.allCases {
             let shouldPlay = world.sounds.contains(sound) && rank >= world.unlockRank(for: sound) && (mix.enabled[sound.rawValue] ?? true)
             if shouldPlay {
-                if players[sound] == nil {
-                    guard let url = Bundle.main.url(forResource: sound.rawValue, withExtension: "wav") else {
-                        throw CocoaError(.fileNoSuchFile)
-                    }
+                guard let url = sound.resourceURL(for: world) else {
+                    throw CocoaError(.fileNoSuchFile)
+                }
+                if players[sound]?.url != url {
+                    players[sound]?.stop()
                     let player = try AVAudioPlayer(contentsOf: url)
-                    player.numberOfLoops = -1
+                    player.numberOfLoops = sound == .rooftopTrain ? 0 : -1
+                    player.volume = 0
                     player.prepareToPlay()
                     players[sound] = player
                     sources[sound] = SpectrumAudioSource(url: url)
                 }
                 let player = players[sound]!
-                player.setVolume(Float(mix.volumes[sound.rawValue] ?? 0.4), fadeDuration: 0.35)
+                let volume = Float(mix.volumes[sound.rawValue] ?? 0.4)
+                if sound == .pages { keyboardVolume = volume; continue }
+                if sound == .rooftopTrain { trainVolume = volume; continue }
+                player.setVolume(volume, fadeDuration: 0.35)
                 if !player.isPlaying { player.play() }
             } else {
+                if sound == .pages { keyboardVolume = 0 }
+                if sound == .rooftopTrain { trainVolume = 0 }
                 players[sound]?.stop()
                 players[sound]?.volume = 0
             }
         }
+        applyRooftopTiming()
         updateSpectrumPlayback()
+    }
+
+    func updateRooftopTime(_ time: TimeInterval?) {
+        guard playbackAllowed, rooftopRank != nil else { return }
+        rooftopTime = time
+        applyRooftopTiming()
+    }
+
+    private func applyRooftopTiming() {
+        let milliseconds = rooftopTime.map { Int(($0 * 1_000).rounded()) }
+        if let keyboard = players[.pages] {
+            // Ranks 2–5 share the same twenty-second foreground animation.
+            let stretch = milliseconds.map { (3_400..<6_200).contains($0 % 20_000) } ?? false
+            if keyboardVolume > 0, !stretch {
+                if keyboard.volume != keyboardVolume { keyboard.volume = keyboardVolume }
+                if !keyboard.isPlaying { keyboard.play() }
+            } else {
+                if keyboard.isPlaying { keyboard.pause() }
+                keyboard.volume = 0
+            }
+        }
+        guard let train = players[.rooftopTrain] else { return }
+        // The train is visible from 0.95 to 6.4 seconds. Its sound starts offscreen
+        // and fades out for two seconds after the last car disappears.
+        let audiblePass = 0..<8_400
+        guard rooftopRank == 5, trainVolume > 0,
+              let phase = milliseconds.map({ $0 % 30_000 }), audiblePass.contains(phase) else {
+            if train.isPlaying { train.stop() }
+            train.volume = 0
+            return
+        }
+        let elapsed = Double(phase - audiblePass.lowerBound) / 1_000
+        let duration = Double(audiblePass.count) / 1_000
+        let fade = max(0, min(1, elapsed / 1.8, (duration - elapsed) / 2.0))
+        train.volume = trainVolume * Float(0.5 - 0.5 * cos(.pi * fade))
+        if !train.isPlaying {
+            // Use the center of the pass-by recording to match the shorter animation.
+            train.currentTime = max(0, (train.duration - duration) / 2) + elapsed
+            train.play()
+        }
     }
 
     func setPlaybackAllowed(_ allowed: Bool) {
@@ -84,13 +142,19 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
 
     /// End the previous screen's playback before another screen takes ownership.
     func stopAll() {
+        chime?.stop()
+        stopSceneSounds()
+    }
+
+    func stopSceneSounds() {
+        rooftopRank = nil
+        rooftopTime = nil
         for player in players.values {
             player.stop()
             player.volume = 0
         }
         players.removeAll()
         sources.removeAll()
-        chime?.stop()
         refreshSpectrum()
     }
 
@@ -133,7 +197,8 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
         for (sound, player) in players where player.isPlaying && player.volume > 0 {
             anyPlaying = true
             if spectrumActive, (!musicPlaying || sound == .music), let source = sources[sound] {
-                inputs.append(.init(source: source, time: player.currentTime, volume: player.volume))
+                inputs.append(.init(source: source, time: player.currentTime, volume: player.volume,
+                                    loops: sound != .rooftopTrain))
             }
         }
         if let chime, chime.isPlaying, chime.volume > 0 {

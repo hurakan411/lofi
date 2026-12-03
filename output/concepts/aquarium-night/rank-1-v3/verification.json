@@ -1,0 +1,17 @@
+{
+  "bytes" : 5828081,
+  "changedPixelsByRegion" : {
+    "deskLamp" : 522,
+    "writing" : 240
+  },
+  "coffeeIntervalSeconds" : 20,
+  "durationSeconds" : 39.999999999999865,
+  "featheredBlackMask" : true,
+  "fixedTorso" : true,
+  "frames" : 800,
+  "leftHandPinned" : true,
+  "loopSeamMeanDifference" : 0.00051192026289682542,
+  "normalFrameMeanDifference" : 0.0047650049603174607,
+  "rank" : 1,
+  "revealed" : "lower-left keeper and desk only"
+}

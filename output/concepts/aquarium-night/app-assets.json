@@ -1,0 +1,62 @@
+[
+  {
+    "rank": 1,
+    "source": "output/concepts/aquarium-night/rank-1-v5/rank-1-aquarium-v5.gif",
+    "resource": "Lofi/Resources/Scenes/aquarium-night-rank-1.gif",
+    "sha256": "f1e0e7c12137306e189e20aab9f84dc18300672ed0147b3cb0a51590936972d1",
+    "frames": 800,
+    "seconds": 40,
+    "size": [
+      576,
+      1120
+    ]
+  },
+  {
+    "rank": 2,
+    "source": "output/concepts/aquarium-night/rank-2-v2/rank-2-aquarium-v2.gif",
+    "resource": "Lofi/Resources/Scenes/aquarium-night-rank-2.gif",
+    "sha256": "ea67ba14331cca452bb07ef51ffb846d9bb5fa35b3a7ffb48c978f75a1271c0b",
+    "frames": 800,
+    "seconds": 40,
+    "size": [
+      576,
+      1120
+    ]
+  },
+  {
+    "rank": 3,
+    "source": "output/concepts/aquarium-night/rank-3-v1/rank-3-aquarium-v1.gif",
+    "resource": "Lofi/Resources/Scenes/aquarium-night-rank-3.gif",
+    "sha256": "0d65c5f4fd64dd9d0eff287c6667f662ef7f8b8ac6963a3402b7681f50583942",
+    "frames": 800,
+    "seconds": 40,
+    "size": [
+      576,
+      1120
+    ]
+  },
+  {
+    "rank": 4,
+    "source": "output/concepts/aquarium-night/rank-4-v1/rank-4-aquarium-v1.gif",
+    "resource": "Lofi/Resources/Scenes/aquarium-night-rank-4.gif",
+    "sha256": "046443942c62daff1270c62c7fe80611225f8c181175c046e8f9365cb0e3ea54",
+    "frames": 800,
+    "seconds": 40,
+    "size": [
+      576,
+      1120
+    ]
+  },
+  {
+    "rank": 5,
+    "source": "output/concepts/aquarium-night/rank-5-v8/rank-5-aquarium-v8.gif",
+    "resource": "Lofi/Resources/Scenes/aquarium-night-rank-5.gif",
+    "sha256": "60e8480ff880ae89c89386bac51d52c00be143aa7610bca65d370f171049071e",
+    "frames": 800,
+    "seconds": 40,
+    "size": [
+      576,
+      1120
+    ]
+  }
+]

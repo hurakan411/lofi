@@ -5,6 +5,7 @@ struct SceneViewport: View {
     let rank: Int
     let isPlaying: Bool
     let onBackgroundTap: () -> Void
+    var onPresentedTime: ((String, TimeInterval?) -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var zoom: CGFloat = 1
     @State private var pinchStart: CGFloat?
@@ -20,7 +21,8 @@ struct SceneViewport: View {
             let offset = bounded(pan, art: artSize, viewport: size)
             ZStack {
                 (world.usesLightCanvas ? Color.white : Color.black)
-                AnimatedGIFView(resource: world.resource(for: rank), isPlaying: isPlaying, reduceMotion: reduceMotion)
+                AnimatedGIFView(resource: world.resource(for: rank), isPlaying: isPlaying, reduceMotion: reduceMotion,
+                                onPresentedTime: world == .rooftop ? onPresentedTime : nil)
                     .frame(width: artSize.width, height: artSize.height)
                     .position(x: size.width / 2 + offset.width, y: size.height / 2 + offset.height)
             }
@@ -50,9 +52,9 @@ struct SceneViewport: View {
             .accessibilityLabel(world.accessibilityDescription(rank: rank))
         }
         .accessibilityRepresentation {
-            Button("世界の操作を表示・非表示", action: onBackgroundTap)
-                .accessibilityHint("背景をタップして操作を表示。ピンチで拡大し、拡大中はドラッグで見渡せます。")
-                .accessibilityAction(named: "世界全体を表示") { resetZoom() }
+            Button(L10n.text("世界の操作を表示・非表示"), action: onBackgroundTap)
+                .accessibilityHint(L10n.text("背景をタップして操作を表示。ピンチで拡大し、拡大中はドラッグで見渡せます。"))
+                .accessibilityAction(named: L10n.text("世界全体を表示")) { resetZoom() }
         }
     }
     private func resetZoom() {

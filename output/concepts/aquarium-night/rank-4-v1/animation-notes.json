@@ -1,0 +1,39 @@
+{
+  "bytes" : 14031827,
+  "canvas" : [
+    576,
+    1120
+  ],
+  "deltaEncoding" : "Use a verified unused palette slot chosen per frame, with opaque fallback for transparent unchanged pixels within changed rectangles.",
+  "durationSeconds" : 40,
+  "fps" : 20,
+  "frames" : 800,
+  "mode" : "Native Swift masking of the approved GIF; no new image generation.",
+  "motion" : [
+    "approved writing-only hand motion",
+    "coffee steam",
+    "irregular lamp light",
+    "loose hair tips",
+    "sample bottle bubbles",
+    "penguin flippers, torso and head",
+    "filtration flow-tube bubbles and indicator light",
+    "left aquarium fish and bubbles",
+    "right jellyfish pulsation and drifting",
+    "corridor water reflections"
+  ],
+  "output" : "rank-4-aquarium-v1.gif",
+  "preserved" : [
+    "master-frame timing",
+    "master canvas coordinates",
+    "master global palette",
+    "master RGB colors with one rare blue-gray shade merged: [63,116,146] to [68,116,148] (5806 pixels across 800 frames)",
+    "corrected desk shadow",
+    "penguin body motion"
+  ],
+  "rank" : 4,
+  "renderer" : "scripts\/export_aquarium_rank4_v1.swift",
+  "reveal" : "Lower-left keeper, desk, lamp, chair, sample bottle and penguin, plus lower-right enclosed filtration pump, flow tube, pipes and storage shelving. Reveal the right jellyfish tank and the whole corridor, connecting all foreground areas. The rear giant tank remains concealed above a softly feathered boundary. The remaining world is pure opaque black, with softly feathered boundaries.",
+  "sourceMaster" : "..\/rank-5-v8\/rank-5-aquarium-v8.gif",
+  "version" : 1,
+  "world" : "閉館後の水族館"
+}

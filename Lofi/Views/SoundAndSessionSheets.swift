@@ -27,7 +27,7 @@ struct SoundsSheet: View {
 
     private var heading: some View {
         HStack {
-            Text("この場所の音")
+            Text(L10n.text("この場所の音"))
                 .font(.system(size: 21, weight: .medium))
                 .accessibilityAddTraits(.isHeader)
             Spacer()
@@ -41,7 +41,7 @@ struct SoundsSheet: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("閉じる")
+            .accessibilityLabel(L10n.text("閉じる"))
         }
     }
 
@@ -50,7 +50,7 @@ struct SoundsSheet: View {
             HStack(spacing: 12) {
                 soundButton(.music)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("BGM").font(.system(size: 15, weight: .medium))
+                    Text(L10n.text("BGM")).font(.system(size: 15, weight: .medium))
                     Text(store.audio.trackTitle)
                         .font(.system(size: 13))
                         .foregroundStyle(Palette.text.opacity(0.50))
@@ -66,7 +66,7 @@ struct SoundsSheet: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(store.soundEnabled(.music) ? "BGMを停止" : "BGMを再生")
+                .accessibilityLabel(store.soundEnabled(.music) ? L10n.text("BGMを停止") : L10n.text("BGMを再生"))
                 .accessibilityIdentifier("toggleMusic")
             }
             HStack(spacing: 12) {
@@ -80,7 +80,7 @@ struct SoundsSheet: View {
         let unlocked = store.isSoundUnlocked(sound)
         return HStack(spacing: 8) {
             soundButton(sound)
-            Text(unlocked ? sound.title : "未解禁")
+            Text(unlocked ? sound.title : L10n.text("未解禁"))
                 .font(.system(size: 13))
                 .foregroundStyle(Palette.text.opacity(unlocked ? 0.9 : 0.30))
                 .lineLimit(1).minimumScaleFactor(0.85)
@@ -103,8 +103,8 @@ struct SoundsSheet: View {
         }
         .buttonStyle(.plain)
         .disabled(!unlocked)
-        .accessibilityLabel(unlocked ? "\(sound.title)のオン・オフ" : "ランク\(store.audioWorld.unlockRank(for: sound))で見つかる音")
-        .accessibilityValue(unlocked ? (enabled ? "オン" : "オフ") : "未解禁")
+        .accessibilityLabel(unlocked ? L10n.text("{0}のオン・オフ", sound.title) : L10n.text("ランク{0}で見つかる音", store.audioWorld.unlockRank(for: sound)))
+        .accessibilityValue(unlocked ? (enabled ? L10n.text("オン") : L10n.text("オフ")) : L10n.text("未解禁"))
         .accessibilityIdentifier("toggleSound_\(sound.rawValue)")
     }
 
@@ -116,7 +116,7 @@ struct SoundsSheet: View {
                            set: { store.setVolume($0, for: sound) }),
             isEnabled: unlocked,
             isActive: enabled,
-            label: unlocked ? "\(sound.title)の音量" : "未解禁の音量"
+            label: unlocked ? L10n.text("{0}の音量", sound.title) : L10n.text("未解禁の音量")
         )
         .accessibilityIdentifier("soundVolume_\(sound.rawValue)")
     }
@@ -208,7 +208,7 @@ private struct SoundVolumeRuler: View {
         .frame(height: 44)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
-        .accessibilityValue("\(Int(value * 100))パーセント")
+        .accessibilityValue(L10n.text("{0}パーセント", Int(value * 100)))
         .accessibilityAdjustableAction { direction in
             guard isEnabled else { return }
             switch direction {
@@ -223,7 +223,6 @@ private struct SoundVolumeRuler: View {
 
 struct ReviewSheet: View {
     @ObservedObject var store: FocusStore
-    @State private var deductSeconds: Double = 0
     #if DEBUG
     @State private var debugMinutes = ""
     @State private var debugSeconds = ""
@@ -232,75 +231,94 @@ struct ReviewSheet: View {
               minutes >= 0, (0...59).contains(seconds), minutes < Int.max / 240 else { return nil }
         return Double(minutes) * 60 + Double(seconds)
     }
-    #endif
     private var maximum: Double { max(0, floor(store.elapsed)) }
-    private var shortSession: Bool { maximum < 60 }
+    #endif
     var body: some View {
+        Group {
+            if let pending = store.data.pendingWorkCompletion {
+                retryContent(pending)
+            } else {
+                reviewContent
+            }
+        }
+        .foregroundStyle(Palette.text)
+        .interactiveDismissDisabled()
+    }
+
+    private func retryContent(_ pending: PendingWorkCompletion) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(L10n.text("今回の作業を保存できませんでした"))
+                    .font(.title3.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Text(TimeText.preciseDuration(pending.creditedSeconds))
+                    .font(.title.monospacedDigit())
+                    .accessibilityLabel(L10n.text("記録予定の作業時間"))
+                    .accessibilityValue(TimeText.preciseDuration(pending.creditedSeconds))
+                Text(L10n.text("作業時間はそのままです。端末の空き容量を確認し、この画面から保存を再試行してください。"))
+                    .foregroundStyle(Palette.muted)
+                Button(L10n.text("保存を再試行")) { store.retrySavingWork() }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .accessibilityIdentifier("retrySavingWork")
+            }
+            .padding(24)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private var reviewContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 HStack {
-                    Text("作業時間を確認").font(.system(size: 21, weight: .medium))
+                    Text(L10n.text("作業結果")).font(.system(size: 21, weight: .medium))
                     Spacer()
                     if store.canResume {
-                        Button("作業に戻る") { store.resume() }.font(.system(size: 12)).foregroundStyle(Palette.muted)
+                        Button(L10n.text("作業に戻る")) { store.resume() }.font(.system(size: 12)).foregroundStyle(Palette.muted)
                     }
                 }
                 VStack(spacing: 8) {
                     Text(TimeText.clock(store.elapsed)).font(.system(size: 44, weight: .regular, design: .rounded)).monospacedDigit()
                     if store.sessionMode == .pomodoro {
-                        Text("休憩時間を除いた作業時間です").font(.system(size: 12)).foregroundStyle(Palette.muted)
+                        Text(L10n.text("休憩時間を除いた作業時間です")).font(.system(size: 12)).foregroundStyle(Palette.muted)
                     }
-                    Text("この時間、作業できていましたか？").font(.system(size: 13)).foregroundStyle(Palette.muted)
+                    #if DEBUG
+                    Text(L10n.text("Debug版では、記録時間を入力して結果を確認できます。"))
+                        .font(.system(size: 13)).foregroundStyle(Palette.muted)
+                    #endif
                 }.frame(maxWidth: .infinity).padding(.vertical, 8)
                 #if DEBUG
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("DEBUG · 反映する作業時間").font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.accent)
+                    Text(L10n.text("DEBUG · 記録する時間")).font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.accent)
                     HStack {
-                        TextField("分", text: $debugMinutes)
+                        TextField(L10n.text("分"), text: $debugMinutes)
                             .keyboardType(.numberPad).textFieldStyle(.roundedBorder)
-                            .accessibilityLabel("反映する作業時間の分").accessibilityIdentifier("debugMinutes")
-                        Text("分")
-                        TextField("秒", text: $debugSeconds)
+                            .accessibilityLabel(L10n.text("記録時間の分")).accessibilityIdentifier("debugMinutes")
+                        Text(L10n.text("分"))
+                        TextField(L10n.text("秒"), text: $debugSeconds)
                             .keyboardType(.numberPad).textFieldStyle(.roundedBorder)
-                            .accessibilityLabel("反映する作業時間の秒").accessibilityIdentifier("debugSeconds")
-                        Text("秒")
+                            .accessibilityLabel(L10n.text("反映する作業時間の秒")).accessibilityIdentifier("debugSeconds")
+                        Text(L10n.text("秒"))
                     }
-                    Text("計測時間を超える値も入力できます。記録と育成の両方に反映します。")
+                    Text(L10n.text("入力した時間で記録と育成を確認できます。"))
                         .font(.system(size: 12)).foregroundStyle(Palette.muted)
                     if debugDuration == nil {
-                        Text("分は0以上の整数、秒は0〜59で入力してください。")
+                        Text(L10n.text("分は0以上の整数、秒は0〜59で入力してください。"))
                             .font(.system(size: 12)).foregroundStyle(.orange)
                     }
                 }.padding(18).background(Palette.elevated, in: RoundedRectangle(cornerRadius: 18))
-                Button("作業した時間を反映") {
+                Button(L10n.text("この時間で記録")) {
                     if let seconds = debugDuration { store.commitDebugTime(seconds: seconds) }
                 }
                 .buttonStyle(PrimaryButtonStyle()).disabled(debugDuration == nil)
                 .accessibilityIdentifier("confirmTime")
                 #else
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text("作業していなかった時間").font(.system(size: 13))
-                        Spacer()
-                        Text(TimeText.duration(deductSeconds)).font(.system(size: 13)).monospacedDigit().foregroundStyle(Palette.accent)
-                    }
-                    Slider(value: $deductSeconds, in: 0...max(1, maximum), step: shortSession ? 1 : 60)
-                        .tint(Palette.accent).accessibilityLabel("作業していなかった時間")
-                    HStack {
-                        Text("反映する時間").foregroundStyle(Palette.muted)
-                        Spacer()
-                        Text(TimeText.duration(maximum - min(maximum, deductSeconds)))
-                    }.font(.system(size: 12))
-                }.padding(18).background(Palette.elevated, in: RoundedRectangle(cornerRadius: 18))
-                Button("作業した時間を反映") { store.commit(deducting: min(maximum, deductSeconds)) }
+                Button(L10n.text("作業を記録")) { store.commit(deducting: 0) }
                     .buttonStyle(PrimaryButtonStyle()).accessibilityIdentifier("confirmTime")
                 #endif
-                Button("今回は記録しない") { store.discardSession() }
+                Button(L10n.text("今回は記録しない")) { store.discardSession() }
                     .font(.system(size: 13)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity).frame(minHeight: 44)
             }.padding(24)
         }
-        .foregroundStyle(Palette.text)
-        .interactiveDismissDisabled()
         #if DEBUG
         .onAppear {
             let seconds = Int(maximum)
@@ -315,12 +333,13 @@ struct ResultSheet: View {
     @ObservedObject var store: FocusStore
     let onHeightChange: (CGFloat) -> Void
     let close: () -> Void
+    let openCollection: () -> Void
     @State private var showingStory = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("お疲れ様でした")
+                Text(L10n.text("お疲れ様でした"))
                     .font(.system(size: 25, weight: .medium, design: .serif))
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, 12)
@@ -333,19 +352,39 @@ struct ResultSheet: View {
                         Text(message)
                             .font(.system(size: 19, weight: .medium, design: .serif))
                             .multilineTextAlignment(.center)
+                        if result.completed {
+                            if !result.newlyUnlockedWorlds.isEmpty {
+                                Text(result.newlyUnlockedWorlds.map { $0.name(at: 1) }.joined(separator: L10n.text("・")))
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundStyle(Palette.text.opacity(0.76))
+                                    .multilineTextAlignment(.center)
+                            }
+                            Button(action: openCollection) {
+                                HStack(spacing: 8) {
+                                    Text(result.newlyUnlockedWorlds.isEmpty ? L10n.text("コレクションを見る") : L10n.text("コレクションで次の世界を選ぶ"))
+                                    Image(systemName: "arrow.right")
+                                }
+                                .font(.system(size: 14, weight: .semibold))
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                            }
+                            .buttonStyle(PrimaryButtonStyle(height: 50))
+                            .accessibilityIdentifier("resultOpenCollection")
+                        }
                         if result.newRank < 5 && result.creditedSeconds > 0 {
-                            Text("次の進化まであと\(Int(ceil(RooftopWorld.remaining(for: result.growthSeconds, rank: result.newRank) / 60)))分")
+                            Text(L10n.text("次の進化まであと{0}分", Int(ceil(result.growthSchedule.remaining(for: result.growthSeconds, rank: result.newRank) / 60))))
                                 .font(.system(size: 12))
                                 .foregroundStyle(Palette.text.opacity(0.72))
                         }
                         if result.evolved && result.world.story != nil {
                             Button { showingStory = true } label: {
-                                Text("物語の続きを見る")
-                                    .font(.system(size: 13, weight: .medium))
-                                    .underline(pattern: .solid, color: Palette.accent.opacity(0.65))
-                                    .frame(minHeight: 44)
+                                HStack(spacing: 8) {
+                                    Image(systemName: "book.closed")
+                                    Text(L10n.text("物語の続きを読む"))
+                                }
+                                .font(.system(size: 14, weight: .semibold))
+                                .frame(maxWidth: .infinity, minHeight: 48)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PrimaryButtonStyle(height: 50))
                             .accessibilityIdentifier("resultStory")
                         }
                     }
@@ -353,7 +392,7 @@ struct ResultSheet: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 4)
                 HStack {
-                    Text("今回の作業").font(.system(size: 14))
+                    Text(L10n.text("今回の作業")).font(.system(size: 14))
                     Spacer()
                     Text(TimeText.preciseDuration(store.result?.creditedSeconds ?? 0))
                         .font(.system(size: 22, weight: .medium, design: .serif))
@@ -364,7 +403,7 @@ struct ResultSheet: View {
                 .padding(.vertical, 12)
                 .overlay(alignment: .top) { rule }
                 .overlay(alignment: .bottom) { rule }
-                Button("閉じる", action: close)
+                Button(L10n.text("閉じる"), action: close)
                     .buttonStyle(PrimaryButtonStyle(height: 52))
                     .accessibilityIdentifier("closeResult")
             }
@@ -398,10 +437,13 @@ struct ResultSheet: View {
     }
     private var message: String {
         guard let result = store.result else { return "" }
-        if result.creditedSeconds == 0 { return "今回は記録に反映しませんでした。" }
-        if result.completed { return "この世界が完成しました" }
-        if result.previousRank == 5 { return "この世界で、またひとつ積み重ねました" }
-        return result.evolved ? "世界に、新しい変化が生まれました" : "世界が、少し育ちました"
+        if result.creditedSeconds == 0 { return L10n.text("今回は記録に反映しませんでした。") }
+        if result.completed && !result.newlyUnlockedWorlds.isEmpty {
+            return L10n.text("世界が完成し、新しい世界が{0}つ解禁されました", result.newlyUnlockedWorlds.count)
+        }
+        if result.completed { return L10n.text("この世界が完成しました。コレクションを見てみましょう") }
+        if result.previousRank == 5 { return L10n.text("この世界で、またひとつ積み重ねました") }
+        return result.evolved ? L10n.text("世界に、新しい変化が生まれました") : L10n.text("世界が、少し育ちました")
     }
 }
 
@@ -421,7 +463,7 @@ private struct ResultGrowthProgress: View {
     init(result: SessionResult) {
         self.result = result
         _activeRank = State(initialValue: result.previousRank)
-        _progress = State(initialValue: RooftopWorld.progress(for: result.previousGrowthSeconds, rank: result.previousRank))
+        _progress = State(initialValue: result.growthSchedule.progress(for: result.previousGrowthSeconds, rank: result.previousRank))
     }
 
     var body: some View {
@@ -435,7 +477,7 @@ private struct ResultGrowthProgress: View {
                 ForEach(1...5, id: \.self) { rank in
                     ZStack {
                         if rank == activeRank && rank < 5 {
-                            let existing = RooftopWorld.progress(for: result.previousGrowthSeconds, rank: rank)
+                            let existing = result.growthSchedule.progress(for: result.previousGrowthSeconds, rank: rank)
                             Circle().strokeBorder(Palette.text.opacity(0.24), lineWidth: 2)
                             Circle().trim(from: 0, to: existing)
                                 .stroke(Palette.text.opacity(0.58), style: StrokeStyle(lineWidth: 2.8, lineCap: .round))
@@ -463,15 +505,15 @@ private struct ResultGrowthProgress: View {
                 .font(.system(size: 15, weight: .semibold)).monospacedDigit()
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("世界の成長")
-        .accessibilityValue(result.evolved ? "ランク\(result.previousRank)から\(result.newRank)に成長" : "ランク\(result.newRank)、今回\(TimeText.duration(result.creditedSeconds))を反映")
+        .accessibilityLabel(L10n.text("世界の成長"))
+        .accessibilityValue(result.evolved ? L10n.text("ランク{0}から{1}に成長", result.previousRank, result.newRank) : L10n.text("ランク{0}、今回{1}を反映", result.newRank, TimeText.duration(result.creditedSeconds)))
         .task(id: reduceMotion) { await animateGrowth() }
     }
 
     @MainActor private func animateGrowth() async {
         guard !reduceMotion, !result.growthSteps.isEmpty else {
             activeRank = result.newRank
-            progress = RooftopWorld.progress(for: result.growthSeconds, rank: result.newRank)
+            progress = result.growthSchedule.progress(for: result.growthSeconds, rank: result.newRank)
             return
         }
         do {
@@ -491,7 +533,7 @@ private struct ResultGrowthProgress: View {
             try Task.checkCancellation()
             withAnimation(.easeInOut(duration: 0.3)) {
                 activeRank = result.newRank
-                progress = RooftopWorld.progress(for: result.growthSeconds, rank: result.newRank)
+                progress = result.growthSchedule.progress(for: result.growthSeconds, rank: result.newRank)
             }
         } catch {
             // Dismissal or a motion-setting change cancels the old sequence.
@@ -504,12 +546,12 @@ struct CheckInSheet: View {
     var body: some View {
         VStack(spacing: 22) {
             Image(systemName: "sparkle").font(.system(size: 25)).foregroundStyle(Palette.accent).padding(.top, 22)
-            Text("作業、できていますか？").font(.system(size: 22, weight: .medium))
-            Text("\(TimeText.duration(store.elapsed))が経ちました。\nひと息ついて、今の調子を確認しましょう。")
+            Text(L10n.text("作業、できていますか？")).font(.system(size: 22, weight: .medium))
+            Text(L10n.text("{0}が経ちました。\nひと息ついて、今の調子を確認しましょう。", TimeText.duration(store.elapsed)))
                 .font(.system(size: 13)).lineSpacing(6).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
             Spacer(minLength: 0)
-            Button("このまま続ける") { store.acknowledgeCheckIn(takeBreak: false) }.buttonStyle(PrimaryButtonStyle())
-            Button("少し休憩する") { store.acknowledgeCheckIn(takeBreak: true) }
+            Button(L10n.text("このまま続ける")) { store.acknowledgeCheckIn(takeBreak: false) }.buttonStyle(PrimaryButtonStyle())
+            Button(L10n.text("少し休憩する")) { store.acknowledgeCheckIn(takeBreak: true) }
                 .foregroundStyle(Palette.muted).frame(minHeight: 44)
         }.foregroundStyle(Palette.text).padding(26).interactiveDismissDisabled()
     }

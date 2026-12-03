@@ -1,0 +1,46 @@
+{
+  "world": "閉館後の水族館",
+  "rank": 1,
+  "version": 3,
+  "output": "rank-1-aquarium-v3.gif",
+  "renderer": "scripts/animate_aquarium_rank1_rig.swift",
+  "canvas": [
+    576,
+    1120
+  ],
+  "fps": 20,
+  "frames": 800,
+  "durationSeconds": 40,
+  "exportStartSeconds": 4,
+  "generationMode": "built-in image_gen for separate limb/hand/mug raster parts; native Swift joint-based animation and fixed-layer compositing",
+  "fixedBody": "既に承認されたkeeper-0.rgbaから顔・髪・ジャケットを再利用。胴体と服は単一画像で固定し、全身ポーズ間の光学フロー補間を廃止。腰の下の椅子・脚は背景から動かさない。",
+  "rightArm": "同じ上腕・前腕の画像を肘と手首の関節で接続。部品の長さを保って筆記、ペンの置き直し、カップへの到達、飲む、戻す、ページめくりを行う。",
+  "leftHand": {
+    "behavior": "左肩・左肘・左手首と掌を全て固定。ノートの左ページの縁に掌を添えたままにする。",
+    "wristIn899x1750": [
+      137,
+      1475
+    ]
+  },
+  "coffeeIntervalSeconds": 20,
+  "penRestingPosition": [
+    [
+      176,
+      1522
+    ],
+    [
+      203,
+      1518
+    ]
+  ],
+  "reveal": "人と机周りのみ。以前の楕円形の黒いぼかしマスク、画角と座標を保持。",
+  "rasterAssets": [
+    "keeper-rig-atlas.png",
+    "keeper-rig-cutout.png",
+    "../rank-5-v2/keeper-0.rgba"
+  ],
+  "promptSet": {
+    "partsAtlas": "Use case: identity-preserve / animation production. Asset type: ONE transparent 4-column by 2-row CHARACTER PARTS ATLAS for a consistent 2D articulated animation rig. Image1 is the exact aquarium keeper identity, costume and painterly fine-pixel style reference; use its FIRST top-left pose as identity only. Image2 is supporting reference for her coffee cup. Generate eight separated sprite PARTS, not eight complete people, read row-wise. Cell0: ONE fixed head+torso+FAR LEFT ARM of the same dark-haired woman with bun, navy work jacket and rolled sleeves, three-quarter rear view facing right as reference. Her left arm reaches gently forward and LEFT HAND rests FLAT, palm down, on the LEFT edge of an invisible notebook at desk height. Leave her NEAR RIGHT ARM entirely out of this torso sprite at the shoulder, so it can be attached as a separate animated part. Preserve exact jacket seams, collar, waist width and head silhouette. Do NOT include desk, book, cup, legs, chair or background in cell0. Cell1: detached matching RIGHT UPPER ARM, navy sleeve, shoulder cap at top and elbow at bottom, vertical neutral orientation. Cell2: detached RIGHT FOREARM only, rolled navy cuff at the elbow end on left, bare forearm extending horizontally to a bare wrist on right, NO hand. Cell3: isolated right hand holding a thin dark pen in a natural writing grip, wrist at left, fingers to right, pen tip angled down-right. Cell4: isolated right hand gripping an invisible mug handle, wrist at left, curled fingers at right, NO cup. Cell5: isolated relaxed right hand, wrist left, fingers right, no pen. Cell6: small cream ceramic coffee mug, upright side view, HANDLE ON LEFT, coffee visible at top, NO hand. Cell7: isolated right hand in a gentle page-turn pinch, wrist left, fingers right, no paper. Every cell exact equal square. Preserve same natural human proportions and consistent skin/navy fabric/cream cup colors and fine painterly pixel texture, blue aquarium ambience and tiny warm light from upper-right. Components must be fully opaque INSIDE, genuinely transparent alpha elsewhere. All components comfortably inset, no inter-cell overlap, no annotations, no labels, no text, no shadows, no gradient backdrop. Anatomically coherent hands, five fingers, no melted or stretched limbs. Clear tight stepped pixel contours, subtle small color clusters; do not redraw in smooth anime or storybook style. Render at consistent detailed resolution, big enough to crop and register into a small keeper in a portrait scene. No extra objects or people.",
+    "backgroundExtraction": "Use case: background-extraction. Edit target: attached eight-cell aquarium keeper animation parts atlas. Remove ONLY the entire pale white/gray paper backdrop, ALL divider lines, shadows, gradients and ambient halos between/around the eight parts. Return the SAME atlas with genuine fully transparent alpha=0 everywhere outside the character/body/arm/hand/mug pixels. The original output's semi-transparent white backing is NOT acceptable. Every solid character/material pixel must be opaque alpha=255 (anti-alias only at actual object edges), not a low opacity ghost. Preserve exact part shapes, placement, scale, hand anatomy, navy clothing seams, skin colors, cup and fine pixel texture. Do not redraw, move, resize, add or remove any of the eight objects. No new background, no checkerboard, no grid, no labels."
+  }
+}

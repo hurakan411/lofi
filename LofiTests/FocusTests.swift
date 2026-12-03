@@ -14,13 +14,13 @@ final class FocusTests: XCTestCase {
         XCTAssertEqual(session.elapsed(at: start.addingTimeInterval(1060)), 180)
     }
     func testRankThresholdsAndPreviewAreBounded() {
-        XCTAssertEqual(RooftopWorld.rank(for: -10), 1)
-        XCTAssertEqual(RooftopWorld.rank(for: 1499), 1)
-        XCTAssertEqual(RooftopWorld.rank(for: 1500), 2)
-        XCTAssertEqual(RooftopWorld.rank(for: 6000), 5)
-        XCTAssertEqual(RooftopWorld.rank(for: 100000), 5)
-        XCTAssertEqual(RooftopWorld.progress(for: 9000, rank: 2), 1)
-        XCTAssertEqual(RooftopWorld.remaining(for: 1500, rank: 2), 1500)
+        XCTAssertEqual(WorldGrowthSchedule.firstWorld.rank(for: -10), 1)
+        XCTAssertEqual(WorldGrowthSchedule.firstWorld.rank(for: 1499), 1)
+        XCTAssertEqual(WorldGrowthSchedule.firstWorld.rank(for: 1500), 2)
+        XCTAssertEqual(WorldGrowthSchedule.firstWorld.rank(for: 14_400), 5)
+        XCTAssertEqual(WorldGrowthSchedule.firstWorld.rank(for: 100000), 5)
+        XCTAssertEqual(WorldGrowthSchedule.firstWorld.progress(for: 9000, rank: 2), 1)
+        XCTAssertEqual(WorldGrowthSchedule.firstWorld.remaining(for: 1500, rank: 2), 2700)
     }
     func testReviewPolicy() {
         XCTAssertFalse(ConfirmationMode.light.needsReview(seconds: 3599))
@@ -75,13 +75,29 @@ final class FocusTests: XCTestCase {
     }
     @MainActor func testShrineSoundResourcesAndPlayback() throws {
         let bundle = Bundle(for: FocusStore.self)
-        for sound in FocusWorld.shrine.sounds {
-            let url = try XCTUnwrap(bundle.url(forResource: sound.rawValue, withExtension: "wav"))
+        let shrine = FocusWorld.shrine
+        for sound in shrine.sounds {
+            let url = try XCTUnwrap(sound.resourceURL(for: shrine, in: bundle))
             let player = try AVAudioPlayer(contentsOf: url)
             XCTAssertGreaterThan(player.duration, 0)
+            XCTAssertNotNil(SpectrumAudioSource(url: url))
+        }
+        XCTAssertEqual(SoundKind.wind.resourceURL(for: shrine, in: bundle),
+                       SoundKind.rooftopLeaves.resourceURL(in: bundle))
+        for sound in [SoundKind.water, .wind, .birds] {
+            XCTAssertNotEqual(sound.resourceURL(for: shrine, in: bundle),
+                              sound.resourceURL(for: .shellHarbor, in: bundle))
         }
         let audio = SoundscapePlayer()
-        for rank in 1...5 { XCTAssertNoThrow(try audio.update(mix: SoundMix(), rank: rank, world: .shrine)) }
+        defer { audio.stopAll() }
+        let sequence: [SoundKind] = [.water, .brush, .wind, .bell, .birds]
+        XCTAssertEqual(shrine.sounds, [.music] + sequence)
+        for rank in 1...5 {
+            try audio.update(mix: SoundMix(), rank: rank, world: shrine)
+            XCTAssertEqual(audio.playingSounds, Set([.music] + sequence.prefix(rank)))
+        }
+        try audio.update(mix: SoundMix(), rank: 5, world: .shellHarbor)
+        XCTAssertEqual(audio.playingSounds, [.music, .water, .wind, .birds])
         var silent = SoundMix()
         for sound in SoundKind.allCases { silent.enabled[sound.rawValue] = false }
         XCTAssertNoThrow(try audio.update(mix: silent, rank: 1, world: .rooftop))
@@ -89,16 +105,16 @@ final class FocusTests: XCTestCase {
     }
     @MainActor func testShrineGrowthDoesNotUnlockRooftopOrFutureChapters() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("state.json")
-        let store = FocusStore(persistenceURL: url, startTimer: false)
+        let store = FocusStore(persistenceURL: url, startTimer: false, debugUnlockAllRanks: true)
         store.setConfirmation(.everySession)
         XCTAssertTrue(store.useWorld(.shrine))
         let start = Date(timeIntervalSince1970: 1000)
         store.start(at: start)
         XCTAssertFalse(store.useWorld(.rooftop))
-        store.requestFinish(at: start.addingTimeInterval(1500))
-        store.commit(deducting: 0, at: start.addingTimeInterval(1500))
+        store.requestFinish(at: start.addingTimeInterval(2100))
+        store.commit(deducting: 0, at: start.addingTimeInterval(2100))
         XCTAssertEqual(store.rank, 2)
-        XCTAssertEqual(store.data.progress(for: .rooftop).rank, 1)
+        XCTAssertEqual(store.data.rank(for: .rooftop), 1)
         XCTAssertEqual(store.data.records.last?.worldID, FocusWorld.shrine.id)
         XCTAssertEqual(store.result?.world.story, .shrine)
         XCTAssertNil(CollectionStory.shrine.chapter(at: 3, unlockedRank: store.rank))

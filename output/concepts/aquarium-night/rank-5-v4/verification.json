@@ -1,0 +1,14 @@
+{
+  "bytes" : 26948265,
+  "changedPixelsByRegion" : {
+    "jellyfish" : 1962,
+    "mainTank" : 16305,
+    "pump" : 121,
+    "smallTank" : 2272,
+    "writing" : 187
+  },
+  "durationSeconds" : 39.999999999999865,
+  "frames" : 800,
+  "loopSeamMeanDifference" : 0.30060415116567463,
+  "normalFrameMeanDifference" : 0.30639067150297616
+}

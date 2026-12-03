@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import UIKit
 
 enum MainTab: String, CaseIterable {
@@ -15,22 +16,57 @@ private enum ActiveSheet: String, Identifiable {
 struct ContentView: View {
     @ObservedObject var store: FocusStore
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.requestReview) private var requestReview
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var tab: MainTab = .work
+    @Binding var tab: MainTab
     @State private var controlsVisible = true
     @State private var sheet: ActiveSheet?
     @State private var selectedCollection: CollectionEntry?
-    @StateObject private var timerNotifications = FocusTimerNotifications()
+    @State private var collectionDetailGuide: GuidePresentation?
+    @State private var isShowingModeAnimation = false
+    @ObservedObject var timerNotifications: FocusTimerNotifications
     @State private var startMenuExpanded = false
     @State private var resultSheetHeight: CGFloat = 440
+    @State private var activeGuide: GuidePresentation?
+    @State private var sessionPausedForGuide: UUID?
 
     private var compact: Bool { verticalSizeClass == .compact }
     private var workChromeVisible: Bool {
         controlsVisible && sheet != .result && sheet != .pomodoro && sheet != .countdown
     }
     private var chromeVisible: Bool { tab != .work || workChromeVisible }
+    private var showsWorkGuide: Bool {
+        tab == .work && sheet == nil && activeGuide?.id == GuideReplayPage.work.rawValue
+    }
+    private var showsSessionControls: Bool {
+        showsWorkGuide ? activeGuide?.showsWorkSession == true : store.hasSession
+    }
+    private var showsSampleSession: Bool { showsWorkGuide && showsSessionControls }
+    private var keepsScreenAwake: Bool {
+        scenePhase == .active && store.keepScreenAwake && store.isRunning && !store.isOnBreak && !showsWorkGuide
+    }
+    private var displayedSessionMode: FocusMode { showsSampleSession ? .normal : store.sessionMode }
+    private var showsPausedSession: Bool { !showsSampleSession && store.isPaused }
     private var displayedProgress: Double { store.displayedRank != store.rank ? 1 : store.evolutionProgress }
+    private var showsStorageError: Binding<Bool> {
+        Binding(
+            get: { store.storageError != nil && store.data.pendingWorkCompletion == nil },
+            set: { isPresented in
+                if !isPresented && store.data.pendingWorkCompletion == nil {
+                    store.storageError = nil
+                }
+            }
+        )
+    }
+    private var eligibleReviewMilestone: AppStoreReviewMilestone? {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--ui-testing") { return nil }
+        #endif
+        guard scenePhase == .active, sheet == nil, activeGuide == nil, !startMenuExpanded,
+              !store.hasSession, store.result == nil, store.storageError == nil, store.audioError == nil else { return nil }
+        return store.pendingAppStoreReview
+    }
     private var sceneInk: Color { store.activeWorld.usesLightCanvas ? Color.black.opacity(0.78) : Palette.text }
     private var sceneAccent: Color { store.activeWorld.usesLightCanvas ? Color(red: 0.38, green: 0.31, blue: 0.23) : Palette.accent }
     var body: some View {
@@ -41,16 +77,10 @@ struct ContentView: View {
             } else {
                 Group {
                     switch tab {
-                    case .collection: CollectionPage(store: store, onOpen: { entry in
-                        selectedCollection = entry
-                        if let world = entry.world {
-                            store.previewCollectionAudio(rank: store.displayedRank(for: world), world: world)
-                        } else {
-                            store.silenceCollectionAudio()
-                        }
-                        sheet = .collection
-                    })
-                    case .settings: SettingsPage(store: store)
+                    case .collection:
+                        CollectionPage(store: store, onOpen: { openCollection($0) })
+                    case .settings:
+                        SettingsPage(store: store, onReplayGuide: replayGuide, onDeleteAllData: deleteAllData)
                     case .work: EmptyView()
                     }
                 }
@@ -61,6 +91,50 @@ struct ContentView: View {
                     .padding(.bottom, 8)
                     .allowsHitTesting(chromeVisible)
         }
+        .screenGuide(sheet == nil ? activeGuide : nil, isShowingAnimation: isShowingModeAnimation,
+                     onAdvance: advanceGuide, onSkip: finishGuide)
+        .task(id: isShowingModeAnimation) {
+            guard isShowingModeAnimation else { return }
+            if !reduceMotion {
+                do { try await Task.sleep(for: StartModeControl.revealPlaybackDuration) }
+                catch { return }
+            }
+            guard !Task.isCancelled, activeGuide?.current.target == .workStart else { return }
+            isShowingModeAnimation = false
+            showFollowingGuideStep()
+        }
+        .task(id: eligibleGuideID) {
+            let id = eligibleGuideID
+            if id == GuideReplayPage.work.rawValue, activeGuide == nil {
+                do { try await Task.sleep(for: .milliseconds(900)) }
+                catch { return }
+                guard !Task.isCancelled, eligibleGuideID == id, activeGuide == nil else { return }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.55)) {
+                    showGuide(id)
+                }
+            } else {
+                showGuide(id)
+            }
+        }
+        .task(id: eligibleReviewMilestone) {
+            guard let milestone = eligibleReviewMilestone else { return }
+            do { try await Task.sleep(for: .seconds(2)) }
+            catch { return }
+            guard !Task.isCancelled, eligibleReviewMilestone == milestone,
+                  store.consumeAppStoreReview(milestone) else { return }
+            requestReview()
+        }
+        .onChange(of: showsWorkGuide, initial: true) { _, showing in
+            if showing { pauseSessionForGuide() }
+            else { resumeSessionAfterGuide() }
+        }
+        .onChange(of: keepsScreenAwake) { _, enabled in
+            UIApplication.shared.isIdleTimerDisabled = enabled
+        }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            resumeSessionAfterGuide()
+        }
         .sheet(item: $sheet, onDismiss: {
             store.endCollectionAudioPreview()
             controlsVisible = true
@@ -70,7 +144,15 @@ struct ContentView: View {
                 switch active {
                 case .sounds: SoundsSheet(store: store) { sheet = nil }
                 case .review: ReviewSheet(store: store)
-                case .result: ResultSheet(store: store, onHeightChange: { resultSheetHeight = $0 }) { store.result = nil; sheet = nil }
+                case .result: ResultSheet(store: store, onHeightChange: { resultSheetHeight = $0 }, close: {
+                    store.result = nil
+                    sheet = nil
+                }, openCollection: {
+                    store.result = nil
+                    selectTab(.collection)
+                    controlsVisible = true
+                    sheet = nil
+                })
                 case .checkIn: CheckInSheet(store: store)
                 case .pomodoro, .countdown:
                     TimerSetupSheet(mode: active == .pomodoro ? .pomodoro:.countdown,
@@ -79,11 +161,16 @@ struct ContentView: View {
                         timerNotifications.update(session: store.data.session, requestPermission: true)
                         sheet=nil
                     }
-                case .collection: CollectionDetailSheet(store: store, entry: selectedCollection ?? store.collectionEntries[0]) {
-                    tab = .work
-                    sheet = nil
-                    controlsVisible = true
-                }
+                case .collection:
+                    if let selectedCollection {
+                        CollectionDetailSheet(store: store, entry: selectedCollection,
+                                              guide: collectionDetailGuide) {
+                            collectionDetailGuide = nil
+                            selectTab(.work)
+                            sheet = nil
+                            controlsVisible = true
+                        }
+                    }
                 }
             }
             .presentationDetents(active == .sounds ? SoundsSheet.detents : active == .collection || active == .pomodoro || active == .countdown ? [.large] : active == .result ? [.height(resultSheetHeight), .large] : [.medium, .large])
@@ -98,6 +185,8 @@ struct ContentView: View {
             .preferredColorScheme(.dark)
         }
         .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = keepsScreenAwake
+            store.setCollectionListVisible(tab == .collection)
             store.tick()
             store.syncAudio()
             timerNotifications.update(session: store.data.session)
@@ -111,10 +200,14 @@ struct ContentView: View {
         .onChange(of: store.needsReview) { _, _ in refreshSheet() }
         .onChange(of: store.result?.id) { _, _ in refreshSheet() }
         .onChange(of: store.checkInRequested) { _, _ in refreshSheet() }
-        .onChange(of: store.data.session) { _, _ in timerNotifications.update(session: store.data.session) }
-        .onChange(of: tab) { _, _ in controlsVisible = true; startMenuExpanded=false }
+        .onChange(of: store.data.session) { _, session in
+            timerNotifications.update(session: session)
+        }
+        .onChange(of: tab) { _, _ in
+            controlsVisible = true
+            startMenuExpanded=false
+        }
         .onChange(of: sheet) { _, active in
-            if active != .collection { store.endCollectionAudioPreview() }
             if active != nil { startMenuExpanded=false }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -124,16 +217,19 @@ struct ContentView: View {
                 store.tick(); store.syncAudio()
                 timerNotifications.update(session: store.data.session)
             } else {
-                startMenuExpanded=false; store.persist()
+                if !isShowingModeAnimation && activeGuide?.showsModes != true {
+                    startMenuExpanded = false
+                }
+                store.persist()
                 timerNotifications.update(session: store.data.session)
             }
         }
-        .alert("保存について", isPresented: Binding(get: { store.storageError != nil }, set: { if !$0 { store.storageError = nil } })) {
-            Button("閉じる") { store.storageError = nil }
-        } message: { Text(store.storageError ?? "") }
-        .alert("音の再生について", isPresented: Binding(get: { store.audioError != nil }, set: { if !$0 { store.audioError = nil } })) {
-            Button("閉じる") { store.audioError = nil }
-        } message: { Text(store.audioError ?? "") }
+        .alert(L10n.text("保存について"), isPresented: showsStorageError) {
+            Button(L10n.text("閉じる")) { store.storageError = nil }
+        } message: { Text(store.storageError.map { L10n.text($0) } ?? "") }
+        .alert(L10n.text("音の再生について"), isPresented: Binding(get: { store.audioError != nil }, set: { if !$0 { store.audioError = nil } })) {
+            Button(L10n.text("閉じる")) { store.audioError = nil }
+        } message: { Text(store.audioError.map { L10n.text($0) } ?? "") }
         .preferredColorScheme(tab == .work && store.activeWorld.usesLightCanvas ? .light : .dark)
     }
 
@@ -141,7 +237,12 @@ struct ContentView: View {
         GeometryReader { geometry in
             ZStack {
                 SceneViewport(world: store.activeWorld, rank: store.displayedRank, isPlaying: scenePhase == .active,
-                    onBackgroundTap: toggleControls)
+                    onBackgroundTap: toggleControls,
+                    onPresentedTime: { resource, time in
+                        guard store.collectionAudioRank == nil, store.activeWorld == .rooftop,
+                              resource == FocusWorld.rooftop.resource(for: store.audioRank) else { return }
+                        store.audio.updateRooftopTime(time)
+                    })
                     .ignoresSafeArea()
                 LinearGradient(colors: [.black.opacity(0.32), .clear, .clear, .black.opacity(0.42)],
                                startPoint: .top, endPoint: .bottom)
@@ -159,11 +260,11 @@ struct ContentView: View {
                         .padding(.horizontal, 22)
                         .padding(.bottom, compact ? 64 : 84)
                 }
-                if store.hasSession {
+                if showsSessionControls {
                     sessionTime
                         .frame(width: compact ? min(geometry.size.width * 0.38, 300) : min(geometry.size.width - 56, 420))
                         .position(x: compact ? geometry.size.width * 0.72 : geometry.size.width / 2,
-                                  y: compact ? geometry.size.height * 0.25 + 10 : max(176, geometry.size.height * 0.23) + 18 + (store.sessionMode == .normal ? 0 : 12))
+                                  y: compact ? geometry.size.height * 0.25 + 10 : max(176, geometry.size.height * 0.23) + 18 + (displayedSessionMode == .normal ? 0 : 12))
                 }
                 HStack {
                     Spacer(minLength: 0)
@@ -187,6 +288,7 @@ struct ContentView: View {
                 .overlay(alignment: .bottom) {
                     Rectangle().fill(sceneAccent.opacity(0.90)).frame(height: 1.4)
                 }
+                .guideAnchor(.workTitle)
                 .modifier(ChromeFade(visible: workChromeVisible, order: 0))
             VStack(alignment: .leading, spacing: 7) {
                 HStack(spacing: 14) {
@@ -200,16 +302,16 @@ struct ContentView: View {
                                      ink: sceneInk, accent: sceneAccent)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("レベル\(store.displayedRank)、全5段階")
-                .accessibilityValue(store.displayedRank != store.rank ? "完了したレベル" : store.isComplete ? store.evolutionLabel : "次のレベルまで\(Int(displayedProgress * 100))パーセント、\(store.evolutionLabel)")
+                .accessibilityLabel(L10n.text("レベル{0}、全5段階", store.displayedRank))
+                .accessibilityValue(store.displayedRank != store.rank ? L10n.text("完了したレベル") : store.isComplete ? store.evolutionLabel : L10n.text("次のレベルまで{0}パーセント、{1}", Int(displayedProgress * 100), store.evolutionLabel))
                 .modifier(ChromeFade(visible: workChromeVisible, order: 1))
                 if !store.isComplete && store.displayedRank == store.rank {
-                    Text(store.remaining <= 0 ? "進化まで到達 · 終了後に反映" : "進化まであと\(Int(ceil(store.remaining / 60)))分")
+                    Text(store.remaining <= 0 ? L10n.text("進化まで到達 · 終了後に反映") : L10n.text("進化まであと{0}分", Int(ceil(store.remaining / 60))))
                         .font(.system(size: 10))
                         .foregroundStyle(sceneInk.opacity(0.70))
                         .modifier(ChromeFade(visible: workChromeVisible, order: 2))
                 }
-            }
+            }.guideAnchor(.workProgress)
         }
         .foregroundStyle(sceneInk)
         .shadow(color: .black.opacity(store.activeWorld.usesLightCanvas ? 0 : 0.90), radius: 2, y: 1)
@@ -221,23 +323,23 @@ struct ContentView: View {
 
     private var sessionTime: some View {
         VStack(spacing: 0) {
-            Text(store.sessionStatus)
+            Text(showsSampleSession ? L10n.text("作業中") : store.sessionStatus)
                 .accessibilityIdentifier("sessionStatus")
                 .font(.system(size: 12, weight: .medium)).tracking(1.2)
                 .foregroundStyle(Palette.text)
                 .padding(.horizontal, 13)
                 .padding(.vertical, 6)
                 .background { WorkLegibilityBackground(shape: Capsule()) }
-            Text(TimeText.clock(store.clockSeconds))
+            Text(TimeText.clock(showsSampleSession ? 12 * 60 + 34 : store.clockSeconds))
                 .foregroundStyle(sceneInk)
                 .font(.system(size: compact ? 40 : 58, weight: .regular, design: .serif))
                 .monospacedDigit().tracking(compact ? 2 : 3)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .accessibilityIdentifier("elapsedTime")
-                .accessibilityLabel(store.sessionMode == .normal ? "経過時間":"残り時間")
-            if store.sessionMode != .normal {
-                Text(store.sessionMode == .pomodoro
-                     ? "ポモドーロ · \(store.timerReading?.round ?? 1)回目 · 作業 \(TimeText.duration(store.elapsed))"
+                .accessibilityLabel(displayedSessionMode == .normal ? L10n.text("経過時間"):L10n.text("残り時間"))
+            if displayedSessionMode != .normal {
+                Text(displayedSessionMode == .pomodoro
+                     ? L10n.text("ポモドーロ · {0}回目 · 作業 {1}", store.timerReading?.round ?? 1, TimeText.duration(store.elapsed))
                      : FocusMode.countdown.title)
                     .font(.system(size: 10, weight: .medium))
                     .padding(.horizontal, 10).padding(.vertical, 5)
@@ -245,25 +347,27 @@ struct ContentView: View {
                     .accessibilityIdentifier("sessionMode")
             }
         }
+        .guideAnchor(.workTime)
         .foregroundStyle(Palette.text)
         .shadow(color: .black.opacity(store.activeWorld.usesLightCanvas ? 0 : 0.65), radius: 12, y: 2)
         .allowsHitTesting(false)
     }
 
     @ViewBuilder private var workControls: some View {
-        if store.hasSession {
+        if showsSessionControls {
             HStack(alignment: .top, spacing: compact ? 38 : 54) {
                 Button {
+                    guard !showsSampleSession else { return }
                     if store.isPaused { store.resume() } else { store.pause() }
                 } label: {
                     VStack(spacing: 8) {
-                        Image(systemName: store.isPaused ? "play.fill" : "pause.fill")
+                        Image(systemName: showsPausedSession ? "play.fill" : "pause.fill")
                             .font(.system(size: 19, weight: .medium))
                             .foregroundStyle(Palette.onAccent)
                             .frame(width: 56, height: 56)
                             .background(Palette.accent, in: Circle())
                             .overlay { Circle().strokeBorder(.black.opacity(0.22), lineWidth: 1) }
-                        Text(store.isPaused ? "再開" : "一時停止")
+                        Text(showsPausedSession ? L10n.text("再開") : L10n.text("一時停止"))
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(Palette.text)
                             .padding(.horizontal, 11)
@@ -274,13 +378,15 @@ struct ContentView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(store.isPaused ? "作業を再開" : "作業を一時停止")
+                .accessibilityLabel(showsPausedSession ? L10n.text("作業を再開") : L10n.text("作業を一時停止"))
                 .accessibilityIdentifier("pauseResume")
+                .guideAnchor(.workPause)
                 finishButton
             }
             .shadow(color: .black.opacity(0.55), radius: 8, y: 2)
         } else {
             StartModeControl(isExpanded: $startMenuExpanded, compact: compact) { mode in
+                guard !showsWorkGuide else { return }
                 switch mode {
                 case .normal: store.start()
                 case .pomodoro: sheet = .pomodoro
@@ -292,6 +398,7 @@ struct ContentView: View {
 
     private var finishButton: some View {
         Button {
+            guard !showsSampleSession else { return }
             store.requestFinish()
             refreshSheet()
         } label: {
@@ -302,7 +409,7 @@ struct ContentView: View {
                     .frame(width: 56, height: 56)
                     .background { WorkLegibilityBackground(shape: Circle()) }
                     .overlay { Circle().strokeBorder(Palette.accent, lineWidth: 1.4) }
-                Text("終了")
+                Text(L10n.text("終了"))
                     .font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.text)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 5)
@@ -312,19 +419,20 @@ struct ContentView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("作業を終える")
+        .accessibilityLabel(L10n.text("作業を終える"))
         .accessibilityIdentifier("finishWork")
+        .guideAnchor(.workFinish)
     }
     private var navigation: some View {
         HStack(spacing: 2) {
             ForEach(MainTab.allCases, id: \.self) { item in
                 Button {
-                    tab = item
+                    selectTab(item)
                     UISelectionFeedbackGenerator().selectionChanged()
                 } label: {
                     VStack(spacing: 6) {
                         Image(systemName: item.icon).font(.system(size: 17, weight: .regular))
-                        Text(item.rawValue).font(.system(size: 10, weight: .medium))
+                        Text(L10n.text(item.rawValue)).font(.system(size: 10, weight: .medium))
                     }
                     .foregroundStyle(tab == .work ? (tab == item ? Palette.accent : Palette.text.opacity(0.48)) : (tab == item ? Palette.text : Palette.muted))
                     .frame(maxWidth: .infinity).frame(height: 55)
@@ -338,9 +446,17 @@ struct ContentView: View {
                             Capsule().fill(Palette.accent).frame(width: 38, height: 2)
                         }
                     }
+                    .overlay(alignment: .topTrailing) {
+                        if item == .collection && store.hasNewWorlds {
+                            Circle().fill(Palette.accent).frame(width: 7, height: 7).offset(x: -19, y: 4)
+                        }
+                    }
                 }
                 .accessibilityAddTraits(tab == item ? .isSelected : [])
                 .accessibilityIdentifier("tab_\(item.rawValue)")
+                .background {
+                    if item == .collection { GuideAnchorWriter(target: .collectionTab) }
+                }
                 .modifier(ChromeFade(visible: chromeVisible, order: 6 + (MainTab.allCases.firstIndex(of: item) ?? 0), animated: tab == .work))
             }
         }
@@ -360,12 +476,156 @@ struct ContentView: View {
         if startMenuExpanded { startMenuExpanded=false }
         else { controlsVisible.toggle() }
     }
+    private func selectTab(_ item: MainTab) {
+        store.setCollectionListVisible(item == .collection)
+        tab = item
+    }
+    private func deleteAllData() {
+        guard store.deleteAllData() else { return }
+        timerNotifications.clearTimerNotifications()
+        UserDefaults.standard.removeObject(forKey: AppLanguage.preferenceKey)
+        selectTab(.work)
+    }
     private func refreshSheet() {
         if store.needsReview { sheet = .review }
         else if store.result != nil { sheet = .result }
         else if store.checkInRequested, sheet == nil { sheet = .checkIn }
         else if sheet == .review || sheet == .checkIn || sheet == .result { sheet = nil }
     }
+
+    private var eligibleGuideID: String? {
+        guard sheet == nil, !store.needsReview, store.result == nil else { return nil }
+        switch tab {
+        case .work:
+            let id = GuideReplayPage.work.rawValue
+            if activeGuide?.id != id,
+               scenePhase != .active || store.hasSession || startMenuExpanded { return nil }
+            return id
+        case .collection: return GuideReplayPage.collection.rawValue
+        case .settings: return nil
+        }
+    }
+
+    private func showGuide(_ id: String?) {
+        guard let id else {
+            activeGuide = nil
+            isShowingModeAnimation = false
+            return
+        }
+        if activeGuide?.isReplay == true || activeGuide?.id == id { return }
+        if id == GuideReplayPage.collection.rawValue, collectionDetailGuide != nil {
+            collectionDetailGuide = nil
+            return
+        }
+        let isWorkGuide = id == GuideReplayPage.work.rawValue
+        let steps = isWorkGuide ? GuideCatalog.work : collectionGuideSteps
+        let guide = GuidePresentation(id: id, steps: steps)
+        let completedFormerWorkGuides = isWorkGuide
+            && store.hasCompletedGuide("v3/work-start") && store.hasCompletedGuide("v2/work-active")
+        let completedFormerCollectionGuides = !isWorkGuide
+            && store.hasCompletedGuide("v3/collection-list") && store.hasCompletedGuide("v3/collection-detail")
+        let hasCompletedGuide = store.hasCompletedGuide(guide.storageKey)
+            || completedFormerWorkGuides || completedFormerCollectionGuides
+        guard !hasCompletedGuide else {
+            activeGuide = nil
+            return
+        }
+        if tab == .work {
+            controlsVisible = true
+            startMenuExpanded = false
+        }
+        activeGuide = guide
+    }
+
+    private func advanceGuide() {
+        guard let flow = activeGuide, !isShowingModeAnimation else { return }
+        if flow.current.target == .workStart {
+            isShowingModeAnimation = true
+            startMenuExpanded = true
+            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        } else if flow.index == flow.steps.count - 1 {
+            finishGuide()
+        } else if flow.current.target == .collectionFirstWorld,
+                  let firstWorld = firstCollectionWorld {
+            var continuation = flow
+            continuation.index += 1
+            activeGuide = nil
+            openCollection(firstWorld, guide: continuation)
+        } else {
+            showFollowingGuideStep()
+        }
+    }
+
+    private func showFollowingGuideStep() {
+        guard var flow = activeGuide, flow.steps.indices.contains(flow.index + 1) else { return }
+        flow.index += 1
+        if flow.current.target == .workTime { startMenuExpanded = false }
+        activeGuide = flow
+    }
+
+    private func finishGuide() {
+        guard let flow = activeGuide else { return }
+        if !flow.isReplay {
+            store.completeGuide(flow.storageKey)
+        }
+        activeGuide = nil
+        isShowingModeAnimation = false
+        if flow.id == GuideReplayPage.work.rawValue { startMenuExpanded = false }
+    }
+
+    private func pauseSessionForGuide() {
+        guard sessionPausedForGuide == nil, let session = store.data.session,
+              session.phase == .running else { return }
+        sessionPausedForGuide = session.id
+        store.pause()
+    }
+
+    private func resumeSessionAfterGuide() {
+        guard let id = sessionPausedForGuide else { return }
+        sessionPausedForGuide = nil
+        guard let session = store.data.session, session.id == id,
+              session.phase == .paused else { return }
+        store.resume()
+    }
+
+    private func openCollection(_ entry: CollectionEntry, guide: GuidePresentation? = nil) {
+        selectedCollection = entry
+        collectionDetailGuide = guide
+        if let world = entry.world {
+            if guide?.isReplay != true { store.markWorldSeen(world) }
+        }
+        sheet = .collection
+    }
+
+    private var firstCollectionWorld: CollectionEntry? {
+        store.collectionEntries.first { !$0.isSample }
+    }
+
+    private var collectionGuideSteps: [GuideStep] {
+        guard let entry = firstCollectionWorld, let world = entry.world else {
+            return GuideCatalog.collection
+        }
+        let rank = store.displayedRank(for: world)
+        let hasStory = entry.story?.chapter(at: rank, unlockedRank: entry.rank) != nil
+        return GuideCatalog.collection + GuideCatalog.detail(hasStory: hasStory)
+    }
+
+    private func replayGuide(_ page: GuideReplayPage) {
+        let steps: [GuideStep]
+        switch page {
+        case .work: steps = GuideCatalog.work
+        case .collection: steps = collectionGuideSteps
+        }
+        controlsVisible = true
+        startMenuExpanded = false
+        activeGuide = GuidePresentation(id: page.rawValue, steps: steps, isReplay: true)
+        selectTab(page == .collection ? .collection : .work)
+    }
+}
+
+struct GuideAnchorWriter: View {
+    let target: GuideTarget
+    var body: some View { Color.clear.guideAnchor(target).allowsHitTesting(false) }
 }
 
 private struct WorkGrowthLights: View {

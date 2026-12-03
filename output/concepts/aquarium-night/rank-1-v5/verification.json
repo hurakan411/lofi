@@ -1,0 +1,15 @@
+{
+  "framesDecoded": 800,
+  "durationMs": 40000,
+  "loop": 0,
+  "revealedInteriorMatchesRankFiveExactlyOnAllFrames": true,
+  "topAndRightRemainPureOpaqueBlack": true,
+  "framesWithMotionByRegion": {
+    "writing": 799,
+    "steam": 799,
+    "hair": 799,
+    "bottle": 799,
+    "penguin": 799
+  },
+  "bytes": 3858221
+}

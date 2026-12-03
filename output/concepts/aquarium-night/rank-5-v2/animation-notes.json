@@ -1,0 +1,39 @@
+{
+  "world": "閉館後の水族館",
+  "rank": 5,
+  "version": 2,
+  "output": "rank-5-aquarium-v2.gif",
+  "canvas": [576, 1120],
+  "fps": 20,
+  "frames": 800,
+  "durationSeconds": 40,
+  "audioIncluded": false,
+  "renderer": "scripts/animate_aquarium_rank5_v2.swift",
+  "posePreparation": "scripts/prepare_aquarium_motion.swift",
+  "changes": [
+    "奥の水槽に黄・橙・紫・青緑・赤・縞柄など8種類の魚素材を追加。銀色の魚群3群と混泳。",
+    "左中央の小水槽に流木、水草、岩、橙・紫のアクセントを追加。泳ぐ魚18匹。",
+    "飼育員の上半身を8ポーズで描き直し、透明な人物レイヤーだけを双方向オプティカルフローで補間。背景と脚は動かさない。",
+    "13.6秒から筆記停止・筆を持ち上げる・置く・ページを取る・めくる・手を戻す・筆記再開の順に移行。ページめくり中は筆記レイヤーを動かさない。",
+    "28〜34秒は水槽を見上げて小休止。通常時も頭と肩のポーズ変化、呼吸の微動を追加。",
+    "エイは8ポーズの胸びれ動作を補間。体や周囲の水を一枚の画像として歪ませない。",
+    "前景の円筒設備、流量室、計器と配管を個別にマスクし、その背後だけを魚が泳ぐ。",
+    "右上の線状の循環水表現を撤去。",
+    "通路の光を背景から分離し、横42px・縦92pxの振幅で大きく移動。床タイルを歪ませず、細かな新規の点滅粒子を使わない。",
+    "5灯の明るさに個別周期と緩い不規則な揺らぎを追加。",
+    "右下を大きなフライホイール、往復するクランクとピストン、透明な流量筒に変更。輪の外枠は固定、内側のスポークが回転。"
+  ],
+  "assets": {
+    "cleanplate-v2.png": "濃密な小水槽、新しいポンプ、上半身を除いた背景",
+    "keeper-poses.png": "同一飼育員の8ポーズ、4列2行、透明背景",
+    "ray-poses.png": "同一エイの8ポーズ、4列2行、透明背景",
+    "fish-sprites.png": "8種類の魚、4列2行、透明背景"
+  },
+  "generationMode": "built-in image_gen for raster assets; native Swift and macOS Vision for animation",
+  "promptSet": {
+    "cleanPlate": "Preserve same aquarium layout and dark blue pixel-art lighting. Remove only keeper upper body while keeping legs/chair. Enrich left small tank with driftwood, aquatic plants and rocks. Replace lower-right pump with visible flywheel, connecting piston and transparent flow cylinder. No added overhead loose nozzle or fish.",
+    "keeper": "Exact same dark-haired navy-jacket keeper, back-left three-quarter view; transparent 4x2 sheet of writing, pausing, setting pencil down, reaching for page, lifting page, turning page, returning hand and looking up. Stable waist, same head size, connected arms, no scenery.",
+    "ray": "Exact same blue-gray manta; transparent 4x2 sheet of eight calm pectoral-fin flap poses. Stable body/head and scale, flexible wings, leftward trailing tail, no water backdrop.",
+    "fish": "Transparent 4x2 sheet of eight right-facing aquarium fish: yellow butterflyfish, orange anthias, purple tang, turquoise wrasse, silver/red-finned fish, cobalt damselfish, black-white striped fish, coral-red fish. Fine painterly pixel art, natural blue aquarium lighting."
+  }
+}

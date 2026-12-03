@@ -1,0 +1,23 @@
+{
+  "rank": 3,
+  "revision": 2,
+  "base": "rank-3-world-v3-flute.png",
+  "cleanPlate": "rank-3-world-v3-flute-cleanplate.png",
+  "output": "rank-3-animation-v2-flute.gif",
+  "renderer": "scripts/animate_festival_rank3_flute.swift",
+  "generation": "built-in image_gen",
+  "changes": [
+    "鉦とその枠・ばちを撤去",
+    "笛を吹く狐を追加",
+    "鳥居・橋・段々の石段を追加しランク2から構造的に成長"
+  ],
+  "motion": [
+    "太鼓担当の両腕・ばち",
+    "笛を口元に保った狐の小さな身振り",
+    "左右の暖簾、房、太鼓の布、灯籠、木々の風揺れ"
+  ],
+  "audio": "GIF is silent; flute sound to be added separately in app",
+  "fps": 25,
+  "frames": 400,
+  "duration": 16
+}

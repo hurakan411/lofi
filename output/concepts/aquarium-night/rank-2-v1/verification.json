@@ -1,0 +1,14 @@
+{
+  "framesDecoded": 800,
+  "durationMs": 40000,
+  "loop": 0,
+  "revealedInteriorMatchesMaster": true,
+  "unreleasedTanksRemainBlack": true,
+  "framesWithMotionByRegion": {
+    "writing": 799,
+    "penguin": 799,
+    "flowTube": 792,
+    "pumpIndicator": 537
+  },
+  "bytes": 6191840
+}

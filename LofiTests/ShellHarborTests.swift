@@ -27,22 +27,24 @@ final class ShellHarborTests: XCTestCase {
 
     @MainActor func testGrowthPersistenceAndStorylessResults() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("state.json")
-        let store = FocusStore(persistenceURL: url, startTimer: false)
+        let store = FocusStore(persistenceURL: url, startTimer: false, debugUnlockAllRanks: true)
         store.setConfirmation(.everySession)
         XCTAssertTrue(store.useWorld(.shellHarbor))
         let start = Date(timeIntervalSince1970: 1000)
         for rank in 2...5 {
+            let schedule = WorldGrowthSchedule.laterWorld
+            let duration = schedule.threshold(for: rank) - schedule.threshold(for: rank - 1)
             store.start(at: start)
             XCTAssertFalse(store.useWorld(.rooftop))
-            store.requestFinish(at: start.addingTimeInterval(1500))
-            store.commit(deducting: 0, at: start.addingTimeInterval(1500))
+            store.requestFinish(at: start.addingTimeInterval(duration))
+            store.commit(deducting: 0, at: start.addingTimeInterval(duration))
             XCTAssertEqual(store.rank, rank)
             XCTAssertEqual(store.result?.world, .shellHarbor)
             XCTAssertNil(store.result?.world.story)
         }
         XCTAssertNil(store.collectionEntries.first { $0.world == .shellHarbor }?.story)
-        XCTAssertEqual(store.data.progress(for: .rooftop).rank, 1)
-        XCTAssertEqual(store.data.progress(for: .shrine).rank, 1)
+        XCTAssertEqual(store.data.rank(for: .rooftop), 1)
+        XCTAssertEqual(store.data.rank(for: .shrine), 1)
         store.showRank(2)
         let restored = FocusStore(persistenceURL: url, startTimer: false)
         XCTAssertEqual(restored.activeWorld, .shellHarbor)

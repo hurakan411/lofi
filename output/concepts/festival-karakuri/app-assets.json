@@ -1,0 +1,58 @@
+{
+  "world": "festival-karakuri",
+  "title": "宵祭りの小さな社",
+  "growthType": "growth",
+  "story": null,
+  "assets": [
+    {
+      "rank": 1,
+      "source": "output/concepts/festival-karakuri/stages-v1/rank-1-animation-v2-quiet.gif",
+      "bundled": "Lofi/Resources/Scenes/festival-karakuri-rank-1.gif",
+      "sha256": "c84c7bdf5620b1a65dea3bfb07fbd1763dd356e733e3c6cfc9d18aacb1d6ecc5",
+      "width": 512,
+      "height": 768,
+      "frames": 400,
+      "duration": 16.0
+    },
+    {
+      "rank": 2,
+      "source": "output/concepts/festival-karakuri/stages-v1/rank-2-animation-v2-wind.gif",
+      "bundled": "Lofi/Resources/Scenes/festival-karakuri-rank-2.gif",
+      "sha256": "1357c55cc503f9d4166ff97a592876c4b03b2299ea321c85176d91834ea883e4",
+      "width": 640,
+      "height": 960,
+      "frames": 400,
+      "duration": 16.0
+    },
+    {
+      "rank": 3,
+      "source": "output/concepts/festival-karakuri/stages-v1/rank-3-animation-v3-wind-lights.gif",
+      "bundled": "Lofi/Resources/Scenes/festival-karakuri-rank-3.gif",
+      "sha256": "e99422aeab326b49104ac0f1836995ae22ba4a68b8f1bb545fb8b5a4d9a1c4db",
+      "width": 640,
+      "height": 960,
+      "frames": 400,
+      "duration": 16.0
+    },
+    {
+      "rank": 4,
+      "source": "output/concepts/festival-karakuri/stages-v1/rank-4-animation-v2-kettle.gif",
+      "bundled": "Lofi/Resources/Scenes/festival-karakuri-rank-4.gif",
+      "sha256": "873468036a1964ca517239c64dbee227cdc9a4389d9001e7597d06d0c96f3ded",
+      "width": 640,
+      "height": 960,
+      "frames": 400,
+      "duration": 16.0
+    },
+    {
+      "rank": 5,
+      "source": "output/concepts/festival-karakuri/stages-v1/rank-5-animation-v2-festival.gif",
+      "bundled": "Lofi/Resources/Scenes/festival-karakuri-rank-5.gif",
+      "sha256": "5dc32576fb8e241728b1546622dd758cb91d2bb19a9fb98748023369f7dce43d",
+      "width": 640,
+      "height": 960,
+      "frames": 800,
+      "duration": 32.0
+    }
+  ]
+}

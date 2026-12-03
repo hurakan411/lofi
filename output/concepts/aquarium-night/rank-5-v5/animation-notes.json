@@ -1,0 +1,35 @@
+{
+  "world": "閉館後の水族館",
+  "rank": 5,
+  "version": 5,
+  "output": "rank-5-aquarium-v5.gif",
+  "canvas": [
+    576,
+    1120
+  ],
+  "fps": 20,
+  "frames": 800,
+  "durationSeconds": 40,
+  "exportStartSeconds": 4,
+  "audioIncluded": false,
+  "renderer": "scripts/animate_aquarium_rank5_v5.swift",
+  "reusedMotionAssets": "../rank-5-v2/",
+  "changes": {
+    "ray": "縮尺を1.70から2.08へ約22%拡大。魚体を保ち、ひれの8ポーズを補間。泳ぐ速度と水深を緩やかに変える。",
+    "fish": "大型魚4匹と既存の中型魚群を外し、銀青色の小魚388匹の群れと、独立して泳ぐ小魚28匹に変更。魚群を3つのまとまりへ分け、個体差、遅れて伝わる進路の曲がり、密度の変化、尾の周期の違いを追加。独立した小魚には旋回・上下移動を追加。",
+    "floor": "鮮やかな青い模様を背景から除去。床タイルを移動させず、拡散した青い照り返しだけを小さく変化させる。",
+    "keeper": "コーヒー動作を20秒周期へ変更。筆記を止め、カップを取り、飲んで置いて筆記へ戻る。ページをめくる動作と視線の移動は、コーヒー動作と競合しない時間へ調整。",
+    "pump": "露出したフライホイール、歯車、ピストンを撤去。密閉式の電動濾過ポンプ、保護グリル、配管、透明な流量管に変更。",
+    "glass": "全ての大水槽の動物を水域・前景マスク内に描画。エイの経路は上部の明確な水域に限定。",
+    "style": "ユーザーの屋上画像を絵柄の参照とし、微細なドットの輪郭・陰影・ハイライトを背景へ適用。水族館の青と小さな暖色灯を保持。",
+    "jellyfish": "5匹から16匹へ。奥・中・手前で大きさを変え、個体ごとに位相と周期の違う傘の脈動、上下の移動、触手の揺れを与える。全て水槽のガラス内へクリッピング。"
+  },
+  "generationMode": "built-in image_gen for raster edits; native Swift deterministic animation",
+  "promptSet": {
+    "cleanPlate": "Preserve exact aquarium layout and all furniture. Replace lower-right exposed clockwork with a credible enclosed aquarium centrifugal pump, protective motor grille and connected plumbing. Remove vivid floor caustics, preserve matte wet tiles and dim diffuse blue ambient reflection. Keep keeper upper body absent and tanks empty for compositing.",
+    "styleTransfer": "Image 1 is aquarium edit target; Image 2 is user's pixel-art rooftop style reference only. Apply tiny square painterly color clusters, stepped contours and highlights, restrained dithering. Preserve aquarium geometry, colors, realistic pump and matte floor. No city elements, neon, text, characters or fish added.",
+    "coffee": "Six registered upper-body key poses of the same navy-jacket dark-haired aquarium keeper: hands relaxed with pen set down, reaching for ceramic coffee cup, grasping cup at desk height, lifting cup, taking a sip, lowering cup. Transparent background. Fine painterly pixel-art clusters matching the original keeper. No chair, table, legs or environment.",
+    "oceanFish": "Eight separate right-facing silver and blue aquarium fish on a transparent 4-by-2 atlas. Robust bluefin tuna, thick blue-gray grouper, giant trevally, amberjack, herring, sea bream, dark blue fusilier, silver pompano. Full-bodied realistic proportions, fine painterly pixel texture, cool restrained palette. No bright tropical colors.",
+    "mugRemoval": "Remove only the old coffee mug from the keeper desk. Reconstruct the warm wooden tabletop at that location. Preserve all aquarium geometry, lighting and pixel style. Composite only a small local patch into original background."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "mode": "built-in image_gen",
+  "intent": "identity-preserve and precise-object-edit",
+  "rank": 1,
+  "source": "rank-5-v6 aquarium, lower-left keeper only",
+  "prompts": [
+    "Use case: identity-preserve / animation sprite sheet.\nInput image 1 is the exact identity, clothing, anatomy, pixel-paint style and rear three-quarter right-facing view to preserve. Rebuild the SAME woman, NOT a new character. Generate a single transparent 4-column by 3-row animation atlas, twelve equal-sized square cells. Each cell contains the same upper-body woman registered to exactly the same head, back, shoulder and waist positions. Preserve NORMAL thick loose navy work-shirt sleeves like the reference, never skinny bare arms. Black messy bun, warm rim light. Hand-painted fine pixel art, no outlines or vector shapes.\nVery important anatomy: LEFT arm is the FAR arm, almost entirely occluded BEHIND the torso, with ONLY the far left hand visible just beyond the right silhouette of the body, reaching slightly forward to hold the left side of a notebook. This far left hand stays at exactly the same position in all twelve cells. It never crosses over the back or shirt. RIGHT arm is the NEAR arm, shoulder cap, loose upper sleeve, elbow, rolled cuff, full forearm and hand must be one anatomically connected drawing in every cell, same natural volume as reference. No floating hands, no thin sticks.\nLayout in each cell: same head top around 5%, waist at94%, torso left edge15%, back-right edge58%; near shoulder centered55% width53% height. Leave room to the right of body for hands. Fixed back/torso/head silhouette unchanged in all cells. Do not draw desk, chair, notebook, paper, background or legs. Cream coffee mug appears only in cells4-8, held by near right hand.\nReading order cells:\n1 right hand writes with black pen, reference writing pose, wrist around79%,78%.\n2 right hand lowers pen to rest on desk front, wrist around78%,91%.\n3 empty right hand naturally reaches rightward to coffee, wrist91%,78%.\n4 right hand grasps cream mug at rest, wrist91%,78%.\n5 right hand raises mug midway, wrist79%,65%.\n6 right hand holds mug at lips, wrist66%,49%, elbow bent naturally, near upper arm has correct sleeve thickness.\n7 same sipping pose, mug very slightly tipped, no body changes.\n8 right hand lowers mug midway, wrist79%,65%.\n9 right hand no pen reaches page upper right, wrist85%,74%.\n10 right hand pinches invisible page edge, wrist79%,67%.\n11 right hand finishes turning page inward, wrist68%,70%.\n12 right hand holds pen poised above writing position, wrist79%,74%.\nNo labels, no frame lines, no shadows outside sprites, genuine transparent background. Detailed connected-arm pose drawings, not modular arm parts. Match reference pixel texture and proportions exactly.",
+    "Use case: background-extraction. Edit target: this 4 by 3 sprite atlas. Preserve the twelve women, their exact pixel drawings, poses, position, scale, sleeves, skin, black hair, pen and cups. Remove ALL the cloudy gray/white/beige/colored semi-transparent glow behind and around the sprites. There must be genuine zero-alpha transparent empty space between and around every woman and inside the gaps between arms and body. Do NOT fill the spaces with flat black or white. In particular the broad light-colored background behind the hands must become transparent. Keep every real skin, navy sleeve, coffee mug, hair and pen pixel. Do not redraw the figures, do not alter proportions or change layout. Exact same image dimensions and 4-column 3-row cell arrangement. Tight clean cutouts with no glow, no cast shadow, no surrounding gray haze.",
+    "Use case: precise-object-edit. Edit target: this transparent 4 by 3 atlas. Keep exact same dimensions, transparent background, twelve-cell grid, all women in exactly the same positions. Preserve all heads, backs, navy shirts, sleeve thicknesses, elbows, wrists and hand positions pixel for pixel.\nOnly remove the objects from their hands: remove the black pens in cells 1, 2 and 12, and remove all cream coffee mugs from cells 4,5,6,7,8. Restore genuine zero-alpha transparent background where those objects had been. The RIGHT hands must remain fully drawn and anatomically complete, fingers still naturally curled into the same grip, but holding nothing. The RIGHT wrists and hands must stay at the exact same location and pose, preserve natural full hand size and existing thick sleeves and forearms. The left far hands are unchanged.\nNo hands may be erased together with an object. No holes in fingers, wrists or forearms. No cup-colored fragments or pen fragments may remain. No new props, no background glow. Keep original alpha edges, no gray or white haze. Do not redraw the whole figures. These are clean empty-grip arm keyframes for compositing a separate mug and pen."
+  ],
+  "animation": {
+    "frames": 800,
+    "fps": 20,
+    "durationSeconds": 40,
+    "coffeeIntervalSeconds": 20,
+    "method": "12 connected-arm drawings, local rigid MLS registration; fixed back, fixed head and far hand; one separately composited coffee mug",
+    "restedPen": {
+      "from": [
+        176,
+        1522
+      ],
+      "to": [
+        203,
+        1518
+      ]
+    },
+    "mask": "Feathered ellipse, identical rank-1 composition"
+  },
+  "outputs": [
+    "rank-1-aquarium-v4.gif"
+  ]
+}

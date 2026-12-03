@@ -1,0 +1,38 @@
+{
+  "world": "閉館後の水族館",
+  "rank": 5,
+  "version": 6,
+  "output": "rank-5-aquarium-v6.gif",
+  "canvas": [
+    576,
+    1120
+  ],
+  "fps": 20,
+  "frames": 800,
+  "durationSeconds": 40,
+  "exportStartSeconds": 4,
+  "audioIncluded": false,
+  "renderer": "scripts/animate_aquarium_rank5_v6.swift",
+  "reusedMotionAssets": "../rank-5-v2/",
+  "changes": {
+    "ray": "Uターンを描いた12枚の独立したラスターポーズを新規生成。口元とひれの輪郭を合わせた121枚の中間画像を作り、毎秒20フレームで再生。水槽内をゆっくり往復し、40秒間に2回、6秒かけてUターンする。旋回時に画像オブジェクトの回転・反転・横幅圧縮を使わない。ひれと尾のみ柔らかく揺らす。縮尺2.08。",
+    "fish": "イワシ風の388匹の群れを保持。自由に泳ぐ魚を42匹に増やし、アジ・ブリ・タイ・タカサゴ・マナガツオ・イワシ系の6種の体形に変更。銀・青系を中心に、中層を回る魚、岩場付近に留まる魚、上層を横断する魚で経路と速度を分ける。以前の大型マグロ・ハタは追加しない。",
+    "floor": "床に水面の反射光を復元。床の遠近に沿って投影した、曲がった網目状の光が緩やかに流れ、場所ごとに明滅する。タイル自体は動かさず、通路の縁で反射をぼかす。点状のパーティクルは使わない。",
+    "keeper": "コーヒー動作を20秒周期へ変更。筆記を止め、カップを取り、飲んで置いて筆記へ戻る。ページをめくる動作と視線の移動は、コーヒー動作と競合しない時間へ調整。",
+    "pump": "露出したフライホイール、歯車、ピストンを撤去。密閉式の電動濾過ポンプ、保護グリル、配管、透明な流量管に変更。",
+    "glass": "全ての大水槽の動物を水域・前景マスク内に描画。エイの経路は上部の明確な水域に限定。",
+    "style": "ユーザーの屋上画像を絵柄の参照とし、微細なドットの輪郭・陰影・ハイライトを背景へ適用。水族館の青と小さな暖色灯を保持。",
+    "jellyfish": "5匹から16匹へ。奥・中・手前で大きさを変え、個体ごとに位相と周期の違う傘の脈動、上下の移動、触手の揺れを与える。全て水槽のガラス内へクリッピング。"
+  },
+  "generationMode": "built-in image_gen for the twelve-drawing manta atlas; native Swift registration, contour morphs, compositing and GIF encoding",
+  "promptSet": {
+    "cleanPlate": "Preserve exact aquarium layout and all furniture. Replace lower-right exposed clockwork with a credible enclosed aquarium centrifugal pump, protective motor grille and connected plumbing. Remove vivid floor caustics, preserve matte wet tiles and dim diffuse blue ambient reflection. Keep keeper upper body absent and tanks empty for compositing.",
+    "styleTransfer": "Image 1 is aquarium edit target; Image 2 is user's pixel-art rooftop style reference only. Apply tiny square painterly color clusters, stepped contours and highlights, restrained dithering. Preserve aquarium geometry, colors, realistic pump and matte floor. No city elements, neon, text, characters or fish added.",
+    "coffee": "Six registered upper-body key poses of the same navy-jacket dark-haired aquarium keeper: hands relaxed with pen set down, reaching for ceramic coffee cup, grasping cup at desk height, lifting cup, taking a sip, lowering cup. Transparent background. Fine painterly pixel-art clusters matching the original keeper. No chair, table, legs or environment.",
+    "oceanFish": "Eight separate right-facing silver and blue aquarium fish on a transparent 4-by-2 atlas. Robust bluefin tuna, thick blue-gray grouper, giant trevally, amberjack, herring, sea bream, dark blue fusilier, silver pompano. Full-bodied realistic proportions, fine painterly pixel texture, cool restrained palette. No bright tropical colors.",
+    "mugRemoval": "Remove only the old coffee mug from the keeper desk. Reconstruct the warm wooden tabletop at that location. Preserve all aquarium geometry, lighting and pixel style. Composite only a small local patch into original background.",
+    "rayTurnAtlas": "Use case: stylized-concept. Asset type: registered transparent animation sprite atlas for the SAME manta ray in the supplied aquarium artwork. Image 1 is the identity and painted pixel texture reference, image 2 is scene/style reference only. Create ONE 4 column by 3 row atlas, exactly 12 evenly sized square cells, read left-to-right then top-to-bottom. All cells contain ONLY the same blue-gray bulky manta ray with subtle pale belly, faint cyan caustic markings and a thin long tail, genuinely transparent alpha background, no water no shadows no labels no grid lines. This atlas animates a realistic slow yaw U TURN THROUGH THE CAMERA, not an in-plane rotation. Heading of the animal in successive cells: 0 right side profile; 1 right three-quarter slightly approaching viewer at yaw15; 2 yaw30; 3 yaw45; 4 yaw60; 5 yaw80 almost frontal; 6 yaw100 almost frontal on opposite side; 7 yaw120; 8 yaw135; 9 yaw150; 10 yaw165; 11 left side profile. Chest/body center stays at the same position in every cell (cell center x=50%, y=50%). Same physical size, same anatomy, same body markings, same cool blue lighting, complete tail and all fin tips inside each cell with generous transparent margins. During turn the far fin and tail become naturally occluded by body, front view shows BOTH fleshy triangular pectoral fins and cephalic lobes; fins bank and bend in 3D as the animal turns. Body has thickness, never a flat cutout or squeezed 2D object. Keep gentle intermediate fin undulation and soft curved tail, consistent masses. True finely textured painterly pixel-art like supplied aquarium, small stepped contour clusters and restrained dithering, NO heavy black cartoon outline, no photorealism, no paper collage. First and final profile silhouettes should match image1 closely: head right/left, tail trailing, one broad fin rising, horizontal bulky head, body occupies 70 percent of cell width in profile. Request full atlas 4:3 landscape aspect ratio."
+  },
+  "newRasterAsset": "ray-turn-poses.png",
+  "newAssetPreparation": "scripts/prepare_aquarium_rayturn.swift"
+}

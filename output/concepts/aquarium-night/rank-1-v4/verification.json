@@ -1,0 +1,20 @@
+{
+  "bytes" : 6033561,
+  "changedPixelsByRegion" : {
+    "deskLamp" : 522,
+    "writing" : 64
+  },
+  "coffeeIntervalSeconds" : 20,
+  "connectedArmDrawings" : 12,
+  "durationSeconds" : 39.999999999999865,
+  "farLeftArmBehindTorso" : true,
+  "featheredBlackMask" : true,
+  "fixedTorso" : true,
+  "frames" : 800,
+  "loopSeamMeanDifference" : 0.00051192026289682542,
+  "normalFrameMeanDifference" : 0.00089595734126984123,
+  "rank" : 1,
+  "registeredConnectedMesh" : true,
+  "revealed" : "lower-left keeper and desk only",
+  "singleCoffeeMug" : true
+}

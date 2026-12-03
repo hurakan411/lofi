@@ -1,0 +1,14 @@
+{
+  "output": "rank-4-animation-v2-kettle.gif",
+  "script": "scripts/animate_festival_rank4_kettle.swift",
+  "cleanPlatePrompt": "Use case: precise-object-edit. Exact animation clean plate of input1024x1536. Remove ONLY the dark iron kettle sitting on the small wooden table outside the front-right tea stall, around x687..731,y1143..1183, including its arched handle, lid, body and left spout. Restore the wooden table surface behind its bottom and warm window lattice behind its handle. Keep the wooden table, bench, curtain, window, all other structures and characters and light and ALL other pixels unchanged. Do not add smoke or steam, do not remove any other object, no restyling, no shift or resize.",
+  "method": "Built-in image_gen clean plate, native Swift animation",
+  "changes": [
+    "Kettle rocks around bottom contact point with variable boiling tremor",
+    "Continuous more visible steam follows the left spout",
+    "All existing rank4 animations retained"
+  ],
+  "fps": 25,
+  "duration": 16,
+  "frames": 400
+}

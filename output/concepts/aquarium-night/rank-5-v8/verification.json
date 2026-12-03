@@ -1,0 +1,36 @@
+{
+  "approvedWritingFramesReused" : 160,
+  "bytes" : 37706397,
+  "changedPixelsByRegion" : {
+    "floorCaustics" : 3045,
+    "jellyfish" : 1962,
+    "mainTank" : 26206,
+    "penguin" : 3295,
+    "pump" : 121,
+    "sampleBottle" : 54,
+    "smallTank" : 2690,
+    "steam" : 124,
+    "writing" : 642
+  },
+  "coffeeDrinking" : false,
+  "deskSteam" : true,
+  "durationSeconds" : 39.999999999999865,
+  "frames" : 800,
+  "independentFish" : 42,
+  "lampFlicker" : true,
+  "loopSeamMeanDifference" : 0.47053920200892857,
+  "looseHair" : true,
+  "normalFrameMeanDifference" : 0.47958674355158731,
+  "originalDeskCabinetAndShadowRetained" : true,
+  "penguinBodyFollowsFlaps" : true,
+  "penguinFlapping" : true,
+  "penguinFootPosition" : [
+    278,
+    1090
+  ],
+  "rayTurnDrawings" : 12,
+  "rayTurnsPerLoop" : 2,
+  "rearFishSpecies" : 6,
+  "sampleBottleBubbles" : true,
+  "shoalFish" : 388
+}

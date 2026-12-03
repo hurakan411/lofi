@@ -28,7 +28,7 @@ struct CollectionStorySheet: View {
                         if let chapter = story.chapter(at: selectedRank, unlockedRank: unlockedRank) {
                             VStack(alignment: .leading, spacing: 28) {
                                 VStack(alignment: .leading, spacing: 14) {
-                                    Text("第\(chapter.rank)話")
+                                    Text(L10n.text("第{0}話", chapter.rank))
                                         .font(.system(size: 11, weight: .medium)).tracking(1)
                                         .foregroundStyle(Palette.accent)
                                         .padding(.horizontal, 10).padding(.vertical, 5)
@@ -116,7 +116,7 @@ struct CollectionStorySheet: View {
     private var heading: some View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 7) {
-                Label("物語", systemImage: "book.closed")
+                Label(L10n.text("物語"), systemImage: "book.closed")
                     .font(.system(size: 10, weight: .medium)).tracking(1)
                     .foregroundStyle(Palette.accent.opacity(0.8))
                 Text(story.title)
@@ -134,7 +134,7 @@ struct CollectionStorySheet: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("物語を閉じる")
+            .accessibilityLabel(L10n.text("物語を閉じる"))
         }
         .frame(maxWidth: 560)
         .padding(.horizontal, 28).padding(.top, 22).padding(.bottom, 18)
@@ -150,7 +150,7 @@ struct CollectionStorySheet: View {
             chapterPicker
             HStack(spacing: 14) {
                 Button { selectedRank -= 1 } label: {
-                    Label("前の話", systemImage: "chevron.left")
+                    Label(L10n.text("前の話"), systemImage: "chevron.left")
                         .frame(maxWidth: .infinity).frame(height: 44)
                         .background(.white.opacity(0.025), in: Capsule())
                         .overlay { Capsule().strokeBorder(Palette.text.opacity(0.35), lineWidth: 0.8) }
@@ -162,7 +162,7 @@ struct CollectionStorySheet: View {
                 if selectedRank < min(5, unlockedRank) {
                     Button { selectedRank += 1 } label: {
                         HStack(spacing: 8) {
-                            Text("次の話")
+                            Text(L10n.text("次の話"))
                             Image(systemName: "chevron.right")
                         }
                         .frame(maxWidth: .infinity).frame(height: 44)
@@ -173,9 +173,9 @@ struct CollectionStorySheet: View {
                 } else {
                     Group {
                         if selectedRank < 5 {
-                            Label("続きはランク\(selectedRank + 1)で", systemImage: "lock")
+                            Label(L10n.text("続きはランク{0}で", selectedRank + 1), systemImage: "lock")
                         } else {
-                            Text("おわり")
+                            Text(L10n.text("おわり"))
                         }
                     }
                     .foregroundStyle(Palette.text.opacity(0.5))

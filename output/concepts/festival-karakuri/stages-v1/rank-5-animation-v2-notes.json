@@ -1,0 +1,354 @@
+{
+  "output": "rank-5-animation-v2-festival.gif",
+  "script": "scripts/animate_festival_rank5_v2.swift",
+  "base": "rank-5-world-v5-festival.png",
+  "cleanPlate": "rank-5-world-v5-cleanplate.png",
+  "method": "Built-in image_gen raster edits; native Swift sprite animation",
+  "patterns": [
+    {
+      "id": 1,
+      "start": 0.0,
+      "duration": 7.0,
+      "costume": 0,
+      "height": 116.0,
+      "mode": 0,
+      "pair": false,
+      "route": [
+        [
+          332.0,
+          1240.0
+        ],
+        [
+          425.0,
+          1240.0
+        ],
+        [
+          528.0,
+          1240.0
+        ]
+      ],
+      "label": "手前の広場を横切る"
+    },
+    {
+      "id": 2,
+      "start": 2.0,
+      "duration": 6.0,
+      "costume": 1,
+      "height": 110.0,
+      "mode": 0,
+      "pair": false,
+      "route": [
+        [
+          527.0,
+          1194.0
+        ],
+        [
+          453.0,
+          1192.0
+        ],
+        [
+          360.0,
+          1191.0
+        ]
+      ],
+      "label": "参道の入口を行き交う"
+    },
+    {
+      "id": 3,
+      "start": 4.0,
+      "duration": 6.0,
+      "costume": 2,
+      "height": 94.0,
+      "mode": 4,
+      "pair": false,
+      "route": [
+        [
+          510.0,
+          895.0
+        ],
+        [
+          552.0,
+          891.0
+        ],
+        [
+          608.0,
+          880.0
+        ]
+      ],
+      "label": "囃子堂前の広場を散歩"
+    },
+    {
+      "id": 4,
+      "start": 6.0,
+      "duration": 7.0,
+      "costume": 3,
+      "height": 112.0,
+      "mode": 2,
+      "pair": false,
+      "route": [
+        [
+          452.0,
+          1227.0
+        ],
+        [
+          503.0,
+          1227.0
+        ],
+        [
+          534.0,
+          1224.0
+        ]
+      ],
+      "label": "茶屋の手前で一息"
+    },
+    {
+      "id": 5,
+      "start": 8.0,
+      "duration": 6.0,
+      "costume": 4,
+      "height": 112.0,
+      "mode": 2,
+      "pair": false,
+      "route": [
+        [
+          348.0,
+          1220.0
+        ],
+        [
+          302.0,
+          1220.0
+        ]
+      ],
+      "label": "狐面の屋台を眺める"
+    },
+    {
+      "id": 6,
+      "start": 10.0,
+      "duration": 7.0,
+      "costume": 1,
+      "height": 110.0,
+      "mode": 1,
+      "pair": true,
+      "route": [
+        [
+          352.0,
+          1238.0
+        ],
+        [
+          389.0,
+          1240.0
+        ]
+      ],
+      "label": "広場で立ち話"
+    },
+    {
+      "id": 7,
+      "start": 12.0,
+      "duration": 6.0,
+      "costume": 0,
+      "height": 94.0,
+      "mode": 2,
+      "pair": false,
+      "route": [
+        [
+          533.0,
+          890.0
+        ],
+        [
+          581.0,
+          882.0
+        ]
+      ],
+      "label": "囃子堂の前で耳を傾ける"
+    },
+    {
+      "id": 8,
+      "start": 14.0,
+      "duration": 5.0,
+      "costume": 2,
+      "height": 75.0,
+      "mode": 0,
+      "pair": false,
+      "route": [
+        [
+          707.0,
+          504.0
+        ],
+        [
+          731.0,
+          504.0
+        ]
+      ],
+      "label": "社の前の踊り場を歩く"
+    },
+    {
+      "id": 9,
+      "start": 16.0,
+      "duration": 6.0,
+      "costume": 4,
+      "height": 84.0,
+      "mode": 5,
+      "pair": false,
+      "route": [
+        [
+          643.0,
+          972.0
+        ],
+        [
+          694.0,
+          959.0
+        ],
+        [
+          742.0,
+          970.0
+        ],
+        [
+          791.0,
+          1005.0
+        ]
+      ],
+      "label": "橋を渡る"
+    },
+    {
+      "id": 10,
+      "start": 18.0,
+      "duration": 7.0,
+      "costume": 3,
+      "height": 75.0,
+      "mode": 3,
+      "pair": false,
+      "route": [
+        [
+          771.0,
+          500.0
+        ],
+        [
+          748.0,
+          500.0
+        ]
+      ],
+      "label": "社の前で会釈"
+    },
+    {
+      "id": 11,
+      "start": 20.0,
+      "duration": 6.0,
+      "costume": 1,
+      "height": 112.0,
+      "mode": 0,
+      "pair": false,
+      "route": [
+        [
+          529.0,
+          1232.0
+        ],
+        [
+          475.0,
+          1232.0
+        ],
+        [
+          406.0,
+          1232.0
+        ]
+      ],
+      "label": "屋台の並ぶ広場を帰る"
+    },
+    {
+      "id": 12,
+      "start": 22.0,
+      "duration": 6.0,
+      "costume": 0,
+      "height": 110.0,
+      "mode": 2,
+      "pair": false,
+      "route": [
+        [
+          746.0,
+          1240.0
+        ],
+        [
+          800.0,
+          1236.0
+        ]
+      ],
+      "label": "団子の屋台に寄る"
+    },
+    {
+      "id": 13,
+      "start": 24.0,
+      "duration": 7.0,
+      "costume": 2,
+      "height": 96.0,
+      "mode": 1,
+      "pair": true,
+      "route": [
+        [
+          528.0,
+          885.0
+        ],
+        [
+          578.0,
+          885.0
+        ]
+      ],
+      "label": "囃子を聞きながら立ち話"
+    },
+    {
+      "id": 14,
+      "start": 26.0,
+      "duration": 6.0,
+      "costume": 4,
+      "height": 112.0,
+      "mode": 4,
+      "pair": false,
+      "route": [
+        [
+          621.0,
+          1242.0
+        ],
+        [
+          566.0,
+          1242.0
+        ],
+        [
+          524.0,
+          1242.0
+        ]
+      ],
+      "label": "茶屋から広場に戻る"
+    },
+    {
+      "id": 15,
+      "start": 28.0,
+      "duration": 6.0,
+      "costume": 3,
+      "height": 106.0,
+      "mode": 2,
+      "pair": false,
+      "route": [
+        [
+          382.0,
+          1173.0
+        ],
+        [
+          438.0,
+          1173.0
+        ]
+      ],
+      "label": "参道の入口で祭りを見渡す"
+    }
+  ],
+  "maximumVisitors": 5,
+  "fps": 25,
+  "frames": 800,
+  "duration": 32,
+  "changes": [
+    "Front visitors 106–116 source pixels high, approximately double previous size",
+    "Paths rebuilt on continuous stone plaza and clearly defined paved floors; every route sampled and checked against ground zones",
+    "Gait phase tied to traveled distance",
+    "Two market stalls, lantern garlands, two wind-blown festival banners",
+    "Additional lanterns flicker individually",
+    "All rank4/previous rank5 motions retained"
+  ],
+  "audio": "Silent GIF preview"
+}

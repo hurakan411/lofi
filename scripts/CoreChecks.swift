@@ -10,7 +10,8 @@ import Foundation
     func setPlaybackAllowed(_ allowed: Bool) {
         if playbackAllowed != allowed { playbackAllowed = allowed; if !allowed { stopAll() } }
     }
-    func stopAll() { stopCount += 1; lastMix = nil; lastRank = nil; lastWorld = nil }
+    func stopAll() { stopSceneSounds() }
+    func stopSceneSounds() { stopCount += 1; lastMix = nil; lastRank = nil; lastWorld = nil }
     func update(mix: SoundMix, rank: Int, world: FocusWorld = .rooftop) throws {
         lastWorld = world
         lastRank = rank
@@ -75,11 +76,11 @@ import Foundation
         session = try JSONDecoder().decode(FocusSession.self, from: JSONEncoder().encode(session))
         session.resume(at: start.addingTimeInterval(1000))
         check(session.elapsed(at: start.addingTimeInterval(1060)) == 180, "pause and resume survives encoding")
-        check(RooftopWorld.rank(for: 1499) == 1 && RooftopWorld.rank(for: 1500) == 2 && RooftopWorld.rank(for: 6000) == 5, "growth thresholds")
-        check(RooftopWorld.progress(for: 9000, rank: 2) == 1 && RooftopWorld.remaining(for: 1500, rank: 2) == 1500, "progress and remaining bounded")
+        check(WorldGrowthSchedule.firstWorld.rank(for: 1499) == 1 && WorldGrowthSchedule.firstWorld.rank(for: 1500) == 2 && WorldGrowthSchedule.firstWorld.rank(for: 14_400) == 5, "growth thresholds")
+        check(WorldGrowthSchedule.firstWorld.progress(for: 9000, rank: 2) == 1 && WorldGrowthSchedule.firstWorld.remaining(for: 1500, rank: 2) == 2700, "progress and remaining bounded")
         func growthResult(from: TimeInterval, to: TimeInterval) -> SessionResult {
-            SessionResult(creditedSeconds: to - from, previousRank: RooftopWorld.rank(for: from),
-                          newRank: RooftopWorld.rank(for: to), previousGrowthSeconds: from, growthSeconds: to)
+            SessionResult(creditedSeconds: to - from, previousRank: WorldGrowthSchedule.firstWorld.rank(for: from),
+                          newRank: WorldGrowthSchedule.firstWorld.rank(for: to), previousGrowthSeconds: from, growthSeconds: to)
         }
         let partial = growthResult(from: 1200, to: 1300).growthSteps
         check(partial.count == 1 && partial[0].rank == 1 && partial[0].start == 0.8
@@ -87,14 +88,14 @@ import Foundation
         let boundary = growthResult(from: 1000, to: 1500)
         check(boundary.newRank == 2 && boundary.growthSteps.count == 1 && boundary.growthSteps[0].end == 1,
               "an exact rank boundary fills the old ring before selecting the next rank")
-        let crossed = growthResult(from: 2000, to: 5200).growthSteps
+        let crossed = growthResult(from: 2000, to: 9_100).growthSteps
         check(crossed.map(\.rank) == [2, 3, 4] && crossed[0].end == 1 && crossed[1].end == 1
-              && crossed[2].end == 700.0 / 1500, "multiple unlocked ranks animate sequentially including the final partial stage")
+              && crossed[2].end == 700.0 / 6000, "multiple unlocked ranks animate sequentially including the final partial stage")
         check(growthResult(from: 1200, to: 1200).growthSteps.isEmpty, "zero credited time produces no false growth animation")
-        let completion = growthResult(from: 5900, to: 7000)
+        let completion = growthResult(from: 14_300, to: 14_500)
         check(completion.completed && completion.growthSteps.count == 1 && completion.growthSteps[0].rank == 4
               && completion.growthSteps[0].end == 1, "completion stops growth at the fifth milestone")
-        check(growthResult(from: 6100, to: 6400).growthSteps.isEmpty, "work after completion does not replay growth")
+        check(growthResult(from: 14_500, to: 14_700).growthSteps.isEmpty, "work after completion does not replay growth")
         check(TimeText.preciseDuration(1938) == "32分18秒" && TimeText.preciseDuration(0) == "0秒"
               && TimeText.preciseDuration(3601) == "1時間1秒", "result duration preserves credited seconds")
         let url = root.appendingPathComponent("state.json")
@@ -116,18 +117,18 @@ import Foundation
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         let originalData = try encoder.encode(store.data)
-        check(store.collectionEntries.count == 9 && store.collectionEntries.filter(\.isSample).count == 5
-              && Set(store.collectionEntries.map(\.id)).count == 9, "debug collection fixtures have unique identities alongside the real scene")
+        check(store.collectionEntries.count == FocusWorld.allCases.count + 5 && store.collectionEntries.filter(\.isSample).count == 5
+              && Set(store.collectionEntries.map(\.id)).count == FocusWorld.allCases.count + 5, "debug collection fixtures have unique identities alongside the real scene")
         check(CollectionEntry.debugSamples.allSatisfy { $0.story == nil },
               "other situations do not reuse the rooftop story")
         store.debugCollectionsEnabled = false
-        check(store.collectionEntries.count == 4 && store.collectionEntries[0].id == RooftopWorld.id,
+        check(store.collectionEntries.count == FocusWorld.allCases.count && store.collectionEntries[0].id == RooftopWorld.id,
               "hiding fixtures preserves the real collection")
         store.debugCollectionsEnabled = true
         let dataAfterSamples = try encoder.encode(store.data)
         check(dataAfterSamples == originalData, "collection fixtures do not change saved growth records or settings")
         #else
-        check(store.collectionEntries.count == 4 && !store.collectionEntries[0].isSample,
+        check(store.collectionEntries.count == FocusWorld.allCases.count && !store.collectionEntries[0].isSample,
               "release contains only the real collection")
         #endif
         store.setConfirmation(.everySession)
@@ -218,9 +219,9 @@ import Foundation
         custom.commitDebugTime(seconds: .infinity)
         custom.commitDebugTime(seconds: -1)
         check(custom.needsReview && custom.data.records.isEmpty, "invalid debug duration rejected")
-        custom.commitDebugTime(seconds: 6000)
-        check(custom.data.records.first?.seconds == 6000 && custom.data.records.first?.measuredSeconds == 5 && custom.rank == 5 && custom.data.growthSeconds == 6000, "debug time overrides measured duration for records and growth")
-        custom.commitDebugTime(seconds: 6000)
+        custom.commitDebugTime(seconds: 14_400)
+        check(custom.data.records.first?.seconds == 14_400 && custom.data.records.first?.measuredSeconds == 5 && custom.rank == 5 && custom.data.growthSeconds == 14_400, "debug time overrides measured duration for records and growth")
+        custom.commitDebugTime(seconds: 14_400)
         check(custom.data.records.count == 1, "debug confirmation cannot double-credit")
         custom.setConfirmation(.frequent)
         custom.setCheckInterval(15)
@@ -228,7 +229,7 @@ import Foundation
         custom.toggleSound(.rain)
         custom.start(at: start)
         custom.tick(at: start.addingTimeInterval(1800))
-        custom.resetDebugData()
+        _ = custom.deleteAllData()
         check(custom.rank == 1 && custom.data.growthSeconds == 0 && custom.data.records.isEmpty && !custom.hasSession && custom.result == nil && !custom.checkInRequested, "debug reset clears progress records and active session")
         check(custom.data.confirmation == .light && custom.data.checkIntervalMinutes == 30 && custom.data.displayRank == nil && custom.data.mix == SoundMix(), "debug reset restores default settings and sounds")
         let resetRestored = FocusStore(persistenceURL: root.appendingPathComponent("custom.json"), startTimer: false)
@@ -238,6 +239,7 @@ import Foundation
         #endif
         // Decode the old shape exactly: no active-world, per-world progress, or session-world keys.
         var legacy = AppData()
+        legacy.version = 1
         legacy.growthSeconds = 3100
         legacy.displayRank = 2
         legacy.mix.enabled["music"] = false
@@ -249,12 +251,12 @@ import Foundation
         try JSONSerialization.data(withJSONObject: legacyJSON).write(to: legacyURL)
         let migrated = FocusStore(persistenceURL: legacyURL, startTimer: false)
         check(migrated.activeWorld == .rooftop && migrated.rank == 3 && migrated.displayedRank == 2
-              && migrated.data.growthSeconds == 3100 && !migrated.soundEnabled(.music),
+              && migrated.data.growthSeconds == 4300 && !migrated.soundEnabled(.music),
               "version-1 save migration preserves rooftop growth rank and sound preferences")
         migrated.setConfirmation(.everySession)
         migrated.requestFinish(at: start.addingTimeInterval(60))
         migrated.commit(deducting: 0, at: start.addingTimeInterval(60))
-        check(migrated.data.growthSeconds == 3160 && migrated.data.records.last?.worldID == RooftopWorld.id,
+        check(migrated.data.growthSeconds == 4360 && migrated.data.records.last?.worldID == RooftopWorld.id,
               "legacy active sessions continue to credit the rooftop world")
 
         let shrineURL = root.appendingPathComponent("shrine.json")
@@ -277,16 +279,18 @@ import Foundation
               "all five shrine chapters unlock in sequence and preserve the agreed ending")
         shrine.setVolume(0.18, for: .music)
         for target in 2...5 {
+            let schedule = WorldGrowthSchedule.laterWorld
+            let duration = schedule.threshold(for: target) - schedule.threshold(for: target - 1)
             shrine.start(at: start)
             check(!shrine.useWorld(.rooftop) && shrine.activeWorld == .shrine,
                   "world switching cannot redirect an active rank-\(target) session")
-            shrine.requestFinish(at: start.addingTimeInterval(1500))
-            shrine.commit(deducting: 0, at: start.addingTimeInterval(1500))
+            shrine.requestFinish(at: start.addingTimeInterval(duration))
+            shrine.commit(deducting: 0, at: start.addingTimeInterval(duration))
             check(shrine.rank == target && shrine.result?.world == .shrine
                   && shrine.data.records.last?.worldID == FocusWorld.shrine.id,
                   "rank \(target) unlocks only in the shrine and its result opens the shrine story")
         }
-        check(shrine.data.growthSeconds == 0 && shrine.data.progress(for: .shrine).growthSeconds == 6000,
+        check(shrine.data.growthSeconds == 0 && shrine.data.progress(for: .shrine).growthSeconds == 23_700,
               "shrine work never changes existing rooftop growth")
         shrine.showRank(2)
         shrine.previewCollectionAudio(rank: 5, world: .rooftop)
@@ -315,17 +319,19 @@ import Foundation
               && harbor.isSoundUnlocked(.water) && !harbor.isSoundUnlocked(.birds),
               "shell harbor starts with water and excludes unrelated ambience")
         for target in 2...5 {
+            let schedule = WorldGrowthSchedule.laterWorld
+            let duration = schedule.threshold(for: target) - schedule.threshold(for: target - 1)
             harbor.start(at: start)
             check(!harbor.useWorld(.shrine), "shell harbor session cannot be redirected at rank \(target)")
-            harbor.requestFinish(at: start.addingTimeInterval(1500))
-            harbor.commit(deducting: 0, at: start.addingTimeInterval(1500))
+            harbor.requestFinish(at: start.addingTimeInterval(duration))
+            harbor.commit(deducting: 0, at: start.addingTimeInterval(duration))
             check(harbor.rank == target && harbor.result?.world == .shellHarbor
                   && harbor.result?.world.story == nil
                   && harbor.data.records.last?.worldID == FocusWorld.shellHarbor.id,
                   "shell harbor rank \(target) credits its own world without story unlocks")
         }
-        check(harbor.isSoundUnlocked(.birds) && harbor.data.progress(for: .shrine).rank == 1
-              && harbor.data.progress(for: .rooftop).rank == 1, "shell growth preserves both existing worlds")
+        check(harbor.isSoundUnlocked(.birds) && harbor.data.rank(for: .shrine) == 1
+              && harbor.data.rank(for: .rooftop) == 1, "shell growth preserves both existing worlds")
         harbor.previewCollectionAudio(rank: 2, world: .shellHarbor)
         harbor.setVolume(0.81, for: .birds)
         check(!harbor.isSoundUnlocked(.birds) && harbor.soundVolume(.birds) == 0.4,
@@ -341,12 +347,12 @@ import Foundation
               && harborRestored.displayedRank == 3 && harborRestored.soundVolume(.birds) == 0.51
               && harborRestored.data.records.count == 4, "shell harbor progress and sound mix survive reopening")
         #if DEBUG
-        harborRestored.resetDebugData()
-        check(harborRestored.data.progress(for: .shellHarbor).rank == 1,
+        _ = harborRestored.deleteAllData()
+        check(harborRestored.data.rank(for: .shellHarbor) == 1,
               "debug reset includes the new shell harbor")
-        shrineRestored.resetDebugData()
+        _ = shrineRestored.deleteAllData()
         check(shrineRestored.activeWorld == .rooftop && shrineRestored.data.worlds == nil
-              && shrineRestored.data.progress(for: .shrine).rank == 1,
+              && shrineRestored.data.rank(for: .shrine) == 1,
               "debug reset clears every world's progress")
         #endif
         let workshop = FocusStore(persistenceURL: root.appendingPathComponent("ember-workshop.json"), startTimer: false)
@@ -355,13 +361,15 @@ import Foundation
               && workshop.isSoundUnlocked(.embers) && !workshop.isSoundUnlocked(.bellows), "ember sound unlocks begin at the fire")
         workshop.setConfirmation(.everySession)
         for target in 2...5 {
+            let schedule = WorldGrowthSchedule.laterWorld
+            let duration = schedule.threshold(for: target) - schedule.threshold(for: target - 1)
             workshop.start(at: start)
-            workshop.requestFinish(at: start.addingTimeInterval(1500))
-            workshop.commit(deducting: 0, at: start.addingTimeInterval(1500))
+            workshop.requestFinish(at: start.addingTimeInterval(duration))
+            workshop.commit(deducting: 0, at: start.addingTimeInterval(duration))
             check(workshop.rank == target && workshop.result?.world == .emberWorkshop
                   && workshop.result?.world.story == nil, "ember rank \(target) grows without a story")
         }
-        check(workshop.data.progress(for: .shellHarbor).rank == 1 && workshop.data.progress(for: .rooftop).rank == 1,
+        check(workshop.data.rank(for: .shellHarbor) == 1 && workshop.data.rank(for: .rooftop) == 1,
               "ember growth leaves existing worlds unchanged")
         workshop.previewCollectionAudio(rank: 2, world: .emberWorkshop)
         check(workshop.isSoundUnlocked(.bellows) && !workshop.isSoundUnlocked(.hammer), "ember previews gate audio by selected rank")

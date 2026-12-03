@@ -1,0 +1,51 @@
+{
+  "mode": "built-in image_gen for key pose scene edits; native Swift local mattes, connected arm interpolation, rigid mug compositing and GIF encoding",
+  "promptSet": {
+    "aqCoffeePlatePrompt": "Use case: precise-object-edit, clean plate for animation.\nEdit target: the approved pixel-art woman writing at her aquarium desk. Keep exact same composition, dimensions, perspective, lighting, pixel clusters and all objects.\nRemove ONLY her NEAR RIGHT ARM in its entirety, from its shoulder's outer navy sleeve cap through the thick sleeve, rolled cuff, bare forearm, writing hand and held black pen. Restore the navy torso/back and empty sleeve-free body silhouette underneath the removed near right arm naturally, and restore notebook/desktop under her hand. Preserve the woman's head, face, black bun, whole back, FAR LEFT ARM and LEFT HAND holding the left notebook page, waist, seated hips, legs, boots and chair exactly. This is a clean underlying body/background plate, not a new pose.\nAlso REMOVE the cream coffee mug currently on the desktop at the right of the notebook, restoring just matching amber wood there. Preserve the notebook and every other desk object and lamp, drawers, cloth, crates, wall, black surroundings. No right arm, no right hand, no pen, no cup remains. No extra limbs or new objects. Do not change background beyond these local removals. Actual scene colors and pixel texture unchanged. Opaque black surroundings, no transparency.",
+    "aqCoffeeSceneStages": [
+      {
+        "key": "pen-placed",
+        "prompt": "Use case: precise-object-edit. Edit target is this EXACT approved pixel-art scene, 1176x1337 composition. Keep the entire camera, crop, adult woman size, dark bun, face/head position, navy shirt, torso, left arm and left hand holding the LEFT notebook page, hips, legs, chair, lamp, tools, crates, drawers, cloth, background and colors identical. Preserve crisp square pixel clusters and thick normal navy sleeves. Change ONLY the pose of the woman's NEAR RIGHT arm, right hand, held object and local placement of the black pen/cream mug. The right arm must be a single anatomically correct connected limb with normal thickness, natural shoulder/elbow/cuff/wrist/fingers, same length and volume as original, no thin stretched arm, no second hand/arm. FAR LEFT arm stays behind her torso, its hand unchanged on the left notebook page. ONE finished still in exact existing scene, not atlas or collage. All body parts and objects must fit the desk perspective naturally. Action: she has just placed the black pen FLAT on the RIGHT notebook page, along the lower part of that page, approximately from (458,635) to (530,620). Her near right hand has released the pen and hovers just above it, fingers gently open, wrist around (490,620), elbow relaxed near her side. Exactly one black pen lies on the notebook, NO pen held in her hand. The cream coffee mug remains on the wood at its ORIGINAL position to the notebook's right, center about (620,610), unchanged. No holding a mug."
+      },
+      {
+        "key": "mug-grasped",
+        "prompt": "Use case: precise-object-edit. Edit target is this EXACT approved pixel-art scene, 1176x1337 composition. Keep the entire camera, crop, adult woman size, dark bun, face/head position, navy shirt, torso, left arm and left hand holding the LEFT notebook page, hips, legs, chair, lamp, tools, crates, drawers, cloth, background and colors identical. Preserve crisp square pixel clusters and thick normal navy sleeves. Change ONLY the pose of the woman's NEAR RIGHT arm, right hand, held object and local placement of the black pen/cream mug. The right arm must be a single anatomically correct connected limb with normal thickness, natural shoulder/elbow/cuff/wrist/fingers, same length and volume as original, no thin stretched arm, no second hand/arm. FAR LEFT arm stays behind her torso, its hand unchanged on the left notebook page. ONE finished still in exact existing scene, not atlas or collage. All body parts and objects must fit the desk perspective naturally. Action: the black pen is lying FLAT on the RIGHT notebook page along its lower part, approximately (458,635) to (530,620). Her near right arm naturally reaches toward the cream mug at the ORIGINAL desk position, center about (620,610). Her RIGHT fingers gently grasp its LEFT handle around (584,610), ready to lift. Mug still RESTS on the wooden desk, exactly one mug. Fingers are actually around handle, not in air. The shoulder stays attached and in original position, elbow extends forward naturally with a normal substantial sleeve. No pen in her hand."
+      },
+      {
+        "key": "mug-half-raised",
+        "prompt": "Use case: precise-object-edit. Edit target is this EXACT approved pixel-art scene, 1176x1337 composition. Keep the entire camera, crop, adult woman size, dark bun, face/head position, navy shirt, torso, left arm and left hand holding the LEFT notebook page, hips, legs, chair, lamp, tools, crates, drawers, cloth, background and colors identical. Preserve crisp square pixel clusters and thick normal navy sleeves. Change ONLY the pose of the woman's NEAR RIGHT arm, right hand, held object and local placement of the black pen/cream mug. The right arm must be a single anatomically correct connected limb with normal thickness, natural shoulder/elbow/cuff/wrist/fingers, same length and volume as original, no thin stretched arm, no second hand/arm. FAR LEFT arm stays behind her torso, its hand unchanged on the left notebook page. ONE finished still in exact existing scene, not atlas or collage. All body parts and objects must fit the desk perspective naturally. Action: the black pen is lying FLAT on the RIGHT notebook page along its lower part, approximately (458,635) to (530,620). Her near RIGHT hand holds the cream coffee mug by its handle, halfway raised toward her face, mug center about (535,530), grip around (508,540). The right elbow and forearm bend naturally while the upper sleeve retains original thickness. The mug's former spot on the desktop is EMPTY restored wood: exactly one mug, in her hand. No pen in her hand. Her head remains at its existing position looking slightly down toward the lifted cup."
+      },
+      {
+        "key": "mug-at-mouth",
+        "prompt": "Use case: precise-object-edit. Edit target is this EXACT approved pixel-art scene, 1176x1337 composition. Keep the entire camera, crop, adult woman size, dark bun, face/head position, navy shirt, torso, left arm and left hand holding the LEFT notebook page, hips, legs, chair, lamp, tools, crates, drawers, cloth, background and colors identical. Preserve crisp square pixel clusters and thick normal navy sleeves. Change ONLY the pose of the woman's NEAR RIGHT arm, right hand, held object and local placement of the black pen/cream mug. The right arm must be a single anatomically correct connected limb with normal thickness, natural shoulder/elbow/cuff/wrist/fingers, same length and volume as original, no thin stretched arm, no second hand/arm. FAR LEFT arm stays behind her torso, its hand unchanged on the left notebook page. ONE finished still in exact existing scene, not atlas or collage. All body parts and objects must fit the desk perspective naturally. Action: the black pen is lying FLAT on the RIGHT notebook page along its lower part, approximately (458,635) to (530,620). She is taking a calm sip of coffee. Her near RIGHT hand holds the same cream mug at her mouth, mug center approximately (425,430), grip around (452,446), mug rim TILTED TOWARD and actually touching her mouth near (392,411). Keep her head and face in the original position and scale, do not enlarge or displace the head. Draw her complete right arm naturally bent from the shoulder through relaxed substantial navy sleeve, elbow around (425,610), forearm up toward the grip. Normal consistent adult anatomy, no thin elongated forearm. The mug's original desktop spot is EMPTY restored wood. Exactly one mug held at her mouth, no cup floating nearby, no pen in her hand."
+      }
+    ],
+    "aqCoffeeReleasePrompt": "Use case: precise-object-edit. Keep this EXACT approved pixel-art scene and its composition, camera, character size, crisp pixel clusters, head/face/bun, navy torso, left arm and LEFT hand on left notebook page, hips/legs/chair, desk props, lamp and background unchanged. Change ONLY the NEAR RIGHT arm and hand into the moment just AFTER releasing the mug handle. Cream mug RESTS in its original position on the desktop to the notebook's right, center(620,610). Her empty right fingers are gently OPEN and hover one centimeter to the LEFT of its handle, hand center around(578,610), with a natural complete right arm connected to its original shoulder, normal thick navy upper sleeve and rolled cuff, elbow relaxed and reaching forward. Exactly two hands, far left arm stays behind torso. The black pen lies flat on the lower RIGHT notebook page from about(458,635) to(530,620); no pen in hand, no lifted mug. Match reference adult proportions and relaxed anatomy. One finished still, identical entire scene composition, no crop or text."
+  },
+  "reference": "../rank-1-reset-v1/writing-pose-pixel-v2.png",
+  "renderer": "../../../../scripts/animate_aquarium_rank1_coffee.swift",
+  "outputs": [
+    "coffee-sequence-closeup-v1.gif",
+    "rank-1-coffee-sequence-v1.gif"
+  ],
+  "sequence": [
+    "write",
+    "put pen on notebook",
+    "release pen",
+    "reach and grasp cup",
+    "raise cup to mouth",
+    "sip",
+    "return cup to desk",
+    "release cup",
+    "pick up pen",
+    "resume writing"
+  ],
+  "durationSeconds": 20,
+  "preserve": [
+    "approved head and body",
+    "left hand on notebook",
+    "legs and clothes outside moving right arm",
+    "desk and background outside original arm/prop cleanplate"
+  ],
+  "implementation": "Only the right connected arm is sampled from pose drawings. The cup uses a separate rigid prop transform instead of the nonlinear arm warp. One arm drawing is visible per frame; no transparent double limbs."
+}

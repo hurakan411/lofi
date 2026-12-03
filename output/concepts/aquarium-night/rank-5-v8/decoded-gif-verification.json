@@ -1,0 +1,27 @@
+{
+  "decodedMasterFrames": 800,
+  "decodedDetailFrames": 800,
+  "durationMs": 40000,
+  "loop": 0,
+  "framesWithMotionByRegion": {
+    "steam": 799,
+    "bottle": 799,
+    "hair": 799,
+    "flippers": 799,
+    "penguinTorso": 798,
+    "penguinHead": 799,
+    "mainTank": 799,
+    "jellies": 799
+  },
+  "distinctColorsAtFixedKeeperInteriorPoints": {
+    "keeperHead": 1,
+    "keeperTorso": 1,
+    "keeperKnees": 1
+  },
+  "penguinFootAnchor": [
+    278,
+    1090
+  ],
+  "footMotionMethod": "Body deformation reaches zero at the floor line; flipper roots follow the moving torso.",
+  "deskShadowMethod": "Original cabinet retained; only soft contact attenuation added to adjacent floor."
+}

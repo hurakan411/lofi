@@ -80,7 +80,7 @@ final class TimerTests: XCTestCase {
     }
     @MainActor func testPomodoroPersistsDuringBreakAndCreditsOnlyWork() {
         let url=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("state.json")
-        let store=FocusStore(persistenceURL:url,startTimer:false)
+        let store=FocusStore(persistenceURL:url,startTimer:false,debugUnlockAllRanks:true)
         store.setConfirmation(.everySession)
         XCTAssertTrue(store.useWorld(.shrine))
         store.start(mode:.pomodoro,settings:FocusTimerSettings(focusMinutes:1,shortBreakMinutes:1,longBreakMinutes:2),at:start)

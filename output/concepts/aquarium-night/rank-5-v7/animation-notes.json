@@ -1,0 +1,36 @@
+{
+  "world": "閉館後の水族館",
+  "rank": 5,
+  "version": 7,
+  "output": "rank-5-aquarium-v7.gif",
+  "canvas": [
+    576,
+    1120
+  ],
+  "fps": 20,
+  "frames": 800,
+  "durationSeconds": 40,
+  "exportStartSeconds": 4,
+  "audioIncluded": false,
+  "renderer": "scripts/animate_aquarium_rank5_v7.swift",
+  "mode": "built-in image_gen for transparent penguin and sample-bottle raster assets; native Swift registered foreground compositing, jointed flipper motion, lighting, steam, hair and bubbles; native GIF encoding",
+  "promptSet": {
+    "penguinPrompt": "Use case: stylized-concept. Asset type: eight-pose transparent animation sprite atlas for a tiny penguin in a lofi pixel-art aquarium. Image 1 is the aquarium scene STYLE reference only; image 2 is the approved keeper STYLE reference only. Create ONE 4-column by 2-row atlas, eight equal square cells read left-to-right then top-to-bottom. Exactly the SAME small realistic black-and-cream penguin in every cell, same fixed feet and body position, no clothes/accessories, stout little body, tiny muted orange feet and short dark beak, neck extended and head tilted to look distinctly UP AND LEFT toward a keeper. Three-quarter left facing view with chest visible, head tipped up. All eight drawings retain identical head and body proportions and position. ONLY flippers change: both hanging down, then partially spread, then horizontally spread, then raised, then highest outward raised, then horizontal, then partially lowered, then down again. Strong readable bilateral flipper flap, no flying, feet stay planted. Fine painterly PIXEL ART like the supplied aquarium, stepped pixel clusters, restrained navy charcoal shading, soft blue rim light and tiny warm lamp highlights, natural bird anatomy, NOT a sharp sticker or cartoon mascot, NOT smooth vector, NOT photorealistic. Each penguin fits completely within its square cell including spread flippers. Genuinely transparent alpha background. No water, ground, shadows, grid, labels or text.",
+    "bottlePrompt": "Use case: stylized-concept. Asset type: transparent cutout of ONE tiny aquarium water-sample glass bottle for compositing onto the supplied pixel-art keeper's wooden desk. Image 1 is scene and painting STYLE reference only. Draw only a small squat laboratory glass sample bottle, short narrow neck, open circular mouth, gently rounded shoulders, flat base, half filled with translucent muted cyan water. Three-quarter slight top-down view matching the desk. No label, no text, no cork, no machine. Restrained small square painterly pixel clusters and stepped edges like the supplied lofi aquarium, deep navy reflected shadows, warm amber highlight from a desk lamp on upper left, cool blue rim light on right. Clear dark glass outlines readable at small size. Bottle only, full object, centered, genuinely transparent alpha background, no cast shadow, no desk, no frame. Do not draw bubbles: they will be animated separately."
+  },
+  "reusedWriting": "../rank-1-writing-v1/writing-only-closeup-v1.gif",
+  "reusedWorldMotion": "../rank-5-v6/",
+  "changes": {
+    "keeper": "Reuse the approved 160-frame writing-only GIF. No coffee drinking or page turning, no generated upper-body pose changes.",
+    "steam": "Three continuous curling wisps above the resting mug, with different phase offsets, rising density, and soft fade at the top.",
+    "lamp": "Gentle irregular light variation in the lamp and a linked reflected pool on the wood; no blackouts.",
+    "hair": "Two fine loose side strands move at their tips. Head and body remain fixed.",
+    "bottle": "Add a small cyan aquarium water-sample bottle to the clear front of the desk. Seven small bubbles rise independently in the liquid.",
+    "penguin": "Small black-and-cream penguin stands on the floor to the right of the desk, looking up-left at the keeper. Feet and core body remain fixed at [278,1090]. Connected flippers rotate around their shoulder joints with soft tip bend, flapping in short bouts; shadow fixes it to the floor.",
+    "rankWorkflow": "This is the complete rank-five master, intended to be softly hidden in separate regions for lower-rank GIFs. Lower ranks have not been exported in this revision."
+  },
+  "sourceAssets": [
+    "penguin-flap-atlas.png",
+    "sample-bottle.png"
+  ]
+}

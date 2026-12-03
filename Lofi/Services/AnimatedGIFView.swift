@@ -8,14 +8,17 @@ struct AnimatedGIFView: UIViewRepresentable {
     var isPlaying = true
     var reduceMotion = false
     var transitionDuration: TimeInterval = 0
+    var onPresentedTime: ((String, TimeInterval?) -> Void)?
 
     func makeUIView(context: Context) -> GIFSurface {
         let view = GIFSurface()
+        view.onPresentedTime = onPresentedTime
         view.setResource(resource, transitionDuration: reduceMotion ? 0 : transitionDuration)
         view.setPlaying(isPlaying && !reduceMotion)
         return view
     }
     func updateUIView(_ view: GIFSurface, context: Context) {
+        view.onPresentedTime = onPresentedTime
         view.setResource(resource, transitionDuration: reduceMotion ? 0 : transitionDuration)
         view.setPlaying(isPlaying && !reduceMotion)
     }
@@ -23,6 +26,7 @@ struct AnimatedGIFView: UIViewRepresentable {
 }
 
 final class GIFSurface: UIView {
+    var onPresentedTime: ((String, TimeInterval?) -> Void)?
     private var source: CGImageSource?
     private var resource: String?
     private var frames = 0
@@ -39,6 +43,7 @@ final class GIFSurface: UIView {
     private var pausedAt = 0.0
     private var playing = true
     private var currentFrame = -1
+    private var presentedTime: TimeInterval?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -57,6 +62,7 @@ final class GIFSurface: UIView {
 
     func setResource(_ name: String, transitionDuration: TimeInterval = 0) {
         guard resource != name else { return }
+        clearPresentedTime()
         loading?.cancel()
         let request = Progress(totalUnitCount: 1)
         loading = request
@@ -121,7 +127,17 @@ final class GIFSurface: UIView {
             stop()
         }
     }
-    func stop() { displayLink?.invalidate(); displayLink = nil; proxy = nil }
+    func stop() {
+        displayLink?.invalidate()
+        displayLink = nil
+        proxy = nil
+        clearPresentedTime()
+    }
+    private func clearPresentedTime() {
+        guard presentedTime != nil, let resource else { return }
+        presentedTime = nil
+        onPresentedTime?(resource, nil)
+    }
     @objc private func suspend() { pausedAt = CACurrentMediaTime() - startedAt; stop() }
     @objc private func restorePlayback() {
         if playing { startedAt = CACurrentMediaTime() - pausedAt; resumeDisplayLink() }
@@ -150,6 +166,13 @@ final class GIFSurface: UIView {
         if index != currentFrame, let image = cache.object(forKey: NSNumber(value: index)) {
             layer.contents = image
             currentFrame = index
+        }
+        if index == currentFrame, let resource, onPresentedTime != nil {
+            let frameTime = ((accumulated - durations[index]) * 1_000).rounded() / 1_000
+            if presentedTime != frameTime {
+                presentedTime = frameTime
+                onPresentedTime?(resource, frameTime)
+            }
         }
         for offset in 0...3 {
             let next = (index + offset) % frames

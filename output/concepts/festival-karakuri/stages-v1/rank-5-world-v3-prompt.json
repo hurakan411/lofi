@@ -1,0 +1,7 @@
+{
+  "tool": "built-in image_gen",
+  "referenceImages": [
+    "output/concepts/shell-harbor/white-boxgarden-v1/rank-5.png",
+    "output/concepts/ember-workshop/stages-v1/rank-4-mechanical-v1.png"
+  ]
+}

@@ -45,6 +45,7 @@ struct PageHeading: View {
     let title: String
     var trailingText: String? = nil
     var trailingAccessibilityLabel: String? = nil
+    var guideTarget: GuideTarget? = nil
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
@@ -53,6 +54,9 @@ struct PageHeading: View {
                 .tracking(0.6)
                 .foregroundStyle(Palette.text)
                 .accessibilityAddTraits(.isHeader)
+                .background {
+                    if let guideTarget { GuideAnchorWriter(target: guideTarget) }
+                }
             Spacer(minLength: 12)
             if let trailingText {
                 Text(trailingText)
@@ -76,7 +80,7 @@ struct SheetHeading: View {
                 Image(systemName: "xmark").font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Palette.muted).frame(width: 32, height: 32)
                     .background(Palette.elevated, in: Circle())
-            }.accessibilityLabel("閉じる")
+            }.accessibilityLabel(L10n.text("閉じる"))
         }
     }
 }

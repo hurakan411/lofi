@@ -1,46 +1,112 @@
 import SwiftUI
 
 private enum SettingsDestination: String, Identifiable {
-    case onboarding, guide, privacy
+    case guide, privacy, pomodoroDefaults, countdownDefaults
+    #if DEBUG
+    case onboarding
+    #endif
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .onboarding: "はじめの案内"
-        case .guide: "画面ガイド"
-        case .privacy: "プライバシーポリシー"
+        #if DEBUG
+        case .onboarding: L10n.text("はじめの案内")
+        #endif
+        case .guide: L10n.text("画面ガイド")
+        case .privacy: L10n.text("プライバシーポリシー")
+        case .pomodoroDefaults: FocusMode.pomodoro.title
+        case .countdownDefaults: FocusMode.countdown.title
         }
     }
     var icon: String {
         switch self {
+        #if DEBUG
         case .onboarding: "book"
+        #endif
         case .guide: "hand.tap"
         case .privacy: "doc.text"
+        case .pomodoroDefaults: FocusMode.pomodoro.icon
+        case .countdownDefaults: FocusMode.countdown.icon
+        }
+    }
+
+    var timerMode: FocusMode? {
+        switch self {
+        case .pomodoroDefaults: .pomodoro
+        case .countdownDefaults: .countdown
+        default: nil
         }
     }
 }
 
 struct SettingsPage: View {
     @ObservedObject var store: FocusStore
+    @AppStorage(AppLanguage.preferenceKey) private var language: AppLanguage = .system
     @State private var destination: SettingsDestination?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    #if DEBUG
-    @State private var developerExpanded = false
+    let onReplayGuide: (GuideReplayPage) -> Void
+    let onDeleteAllData: () -> Void
     @State private var showResetConfirmation = false
-    @State private var didReset = false
+    #if DEBUG
+    @State private var showsOnboarding = false
+    @State private var developerExpanded = false
     #endif
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: PageLayout.sectionSpacing) {
                 heading
+                HStack(spacing: 12) {
+                    Label(L10n.text("言語"), systemImage: "globe")
+                        .font(.system(size: 16, weight: .semibold))
+                    Spacer(minLength: 0)
+                    Picker(L10n.text("言語"), selection: Binding(get: { language.resolved },
+                                                                set: { language = $0 })) {
+                        ForEach(AppLanguage.selectable) { option in
+                            Text(option.displayName).tag(option)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .tint(Palette.accent)
+                    .accessibilityIdentifier("appLanguage")
+                }
+                .padding(.horizontal, 18)
+                .frame(minHeight: 54)
+                .modifier(SettingsCard())
                 VStack(alignment: .leading, spacing: 12) {
-                    sectionTitle("音の再生")
+                    sectionTitle(L10n.text("タイマーの初期値"))
+                    VStack(spacing: 0) {
+                        destinationRow(.pomodoroDefaults, detail: L10n.text("{0}分", store.timerSettings.focusMinutes))
+                        separator
+                        destinationRow(.countdownDefaults, detail: L10n.text("{0}分", store.timerSettings.countdownMinutes))
+                    }
+                    .modifier(SettingsCard())
+                }
+                VStack(alignment: .leading, spacing: 12) {
+                    sectionTitle(L10n.text("画面"))
+                    Toggle(isOn: Binding(get: { store.keepScreenAwake }, set: { store.setKeepScreenAwake($0) })) {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(L10n.text("画面をつけたままにする"))
+                                .font(.system(size: 16, weight: .semibold))
+                            Text(L10n.text("作業時間を計測している間、画面の自動ロックを止めます。"))
+                                .font(.system(size: 13))
+                                .foregroundStyle(Palette.text.opacity(0.72))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .tint(Palette.accent)
+                    .padding(18)
+                    .modifier(SettingsCard())
+                    .accessibilityIdentifier("keepScreenAwakeToggle")
+                }
+                VStack(alignment: .leading, spacing: 12) {
+                    sectionTitle(L10n.text("音の再生"))
                     Toggle(isOn: Binding(get: { store.backgroundPlaybackEnabled },
                                          set: { store.setBackgroundPlaybackEnabled($0) })) {
                         VStack(alignment: .leading, spacing: 5) {
-                            Text("バックグラウンド再生")
+                            Text(L10n.text("バックグラウンド再生"))
                                 .font(.system(size: 16, weight: .semibold))
-                            Text("他のアプリを使っているときや、画面をロックしたときも音を流す")
+                            Text(L10n.text("他のアプリを使っているときや、画面をロックしたときも音を流す"))
                                 .font(.system(size: 13))
                                 .foregroundStyle(Palette.text.opacity(0.72))
                                 .fixedSize(horizontal: false, vertical: true)
@@ -52,29 +118,25 @@ struct SettingsPage: View {
                     .accessibilityIdentifier("backgroundPlaybackToggle")
                 }
                 VStack(alignment: .leading, spacing: 12) {
-                    sectionTitle("作業時間の確認")
-                    confirmationOptions
-                }
-                if store.data.confirmation == .frequent {
-                    checkInterval
-                }
-                VStack(alignment: .leading, spacing: 12) {
-                    sectionTitle("はじめかたとガイド")
+                    sectionTitle(L10n.text("はじめかたとガイド"))
                     VStack(spacing: 0) {
+                        #if DEBUG
                         destinationRow(.onboarding)
                         separator
-                        destinationRow(.guide)
+                        #endif
+                        guideReplayMenu
                     }
                     .modifier(SettingsCard())
                 }
                 VStack(alignment: .leading, spacing: 12) {
-                    sectionTitle("アプリについて")
+                    sectionTitle(L10n.text("アプリについて"))
                     destinationRow(.privacy).modifier(SettingsCard())
                 }
                 #if DEBUG
                 developerControls
                 #endif
-                Text("LOFI  /  \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0")")
+                dataManagement
+                Text("lo-fi scape timer  /  \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0")")
                     .font(.system(size: 11, weight: .medium)).tracking(1.5)
                     .foregroundStyle(Palette.text.opacity(0.50))
                     .frame(maxWidth: .infinity).padding(.vertical, 10)
@@ -88,28 +150,38 @@ struct SettingsPage: View {
         .blur(radius: destination == nil ? 0 : 10)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: destination)
         .sheet(item: $destination) { target in
-            SettingsInformationSheet(destination: target)
-                .presentationDetents(target == .privacy ? [.large] : [.height(310), .large])
+            Group {
+                if let mode = target.timerMode {
+                    TimerSetupSheet(mode: mode, settings: store.timerSettings, editingDefaults: true,
+                                    close: { destination = nil }) { settings in
+                        store.setTimerDefaults(settings, for: mode)
+                        destination = nil
+                    }
+                } else {
+                    SettingsInformationSheet(destination: target)
+                }
+            }
+                .presentationDetents(target == .privacy || target.timerMode != nil ? [.large] : [.height(310), .large])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(32)
                 .presentationBackground { SoundSheetBackground() }
                 .preferredColorScheme(.dark)
         }
         #if DEBUG
-        .alert("データをすべて削除しますか？", isPresented: $showResetConfirmation) {
-            Button("キャンセル", role: .cancel) { }
-            Button("削除して最初から", role: .destructive) {
-                store.resetDebugData()
-                didReset = store.storageError == nil
-            }
-        } message: {
-            Text("記録・育成・進行中の作業・設定を初期化します。この操作は取り消せません。")
+        .fullScreenCover(isPresented: $showsOnboarding) {
+            OnboardingView(isReplay: true) { _ in showsOnboarding = false }
         }
         #endif
+        .alert(L10n.text("データをすべて削除しますか？"), isPresented: $showResetConfirmation) {
+            Button(L10n.text("キャンセル"), role: .cancel) { }
+            Button(L10n.text("削除して最初から"), role: .destructive, action: onDeleteAllData)
+        } message: {
+            Text(L10n.text("作業記録、世界の進捗、設定、進行中の作業、アプリ内のバックアップを削除します。この操作は取り消せません。"))
+        }
     }
 
     private var heading: some View {
-        PageHeading(title: "設定")
+        PageHeading(title: L10n.text("設定"))
             .background(alignment: .trailing) {
                 Image("SettingsLamp")
                     .resizable().scaledToFit()
@@ -127,78 +199,22 @@ struct SettingsPage: View {
             }
     }
 
-    private var confirmationOptions: some View {
-        VStack(spacing: 0) {
-            ForEach(ConfirmationMode.allCases) { mode in
-                let selected = store.data.confirmation == mode
-                Button {
-                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
-                        store.setConfirmation(mode)
-                    }
-                } label: {
-                    HStack(spacing: 14) {
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text(mode.title).font(.system(size: 16, weight: .semibold))
-                            Text(shortDescription(mode))
-                                .font(.system(size: 13))
-                                .foregroundStyle(Palette.text.opacity(0.72))
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer(minLength: 0)
-                        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 23, weight: .regular))
-                            .foregroundStyle(selected ? Palette.accent : Palette.text.opacity(0.48))
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
-                    .padding(.horizontal, 18).padding(.vertical, 12)
-                    .background {
-                        if selected {
-                            RoundedRectangle(cornerRadius: 18)
-                                .fill(Palette.accent.opacity(0.11))
-                        }
-                    }
-                    .overlay(alignment: .leading) {
-                        if selected {
-                            Capsule().fill(Palette.accent).frame(width: 3, height: 30).padding(.leading, 6)
-                        }
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(mode.title)、\(mode.detail)")
-                .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-                .accessibilityIdentifier("confirmation_\(mode.rawValue)")
-                if mode != .frequent { separator }
-            }
-        }
-        .modifier(SettingsCard())
-    }
-
-    private var checkInterval: some View {
+    private var dataManagement: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionTitle("作業中の確認間隔")
-            HStack(spacing: 5) {
-                ForEach([15, 30, 60], id: \.self) { minutes in
-                    let selected = store.data.checkIntervalMinutes == minutes
-                    Button { store.setCheckInterval(minutes) } label: {
-                        Text("\(minutes)分")
-                            .font(.system(size: 15, weight: selected ? .semibold : .medium))
-                            .foregroundStyle(selected ? Palette.onAccent : Palette.text.opacity(0.80))
-                            .frame(maxWidth: .infinity).frame(minHeight: 44)
-                            .background {
-                                if selected { RoundedRectangle(cornerRadius: 12).fill(Palette.accent) }
-                            }
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("作業中の確認間隔、\(minutes)分")
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                    .accessibilityIdentifier("checkInterval_\(minutes)")
-                }
+            sectionTitle(L10n.text("データ管理"))
+            Button(role: .destructive) {
+                showResetConfirmation = true
+            } label: {
+                Label(L10n.text("データをすべて削除"), systemImage: "trash")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(.red)
+                    .padding(.horizontal, 18)
+                    .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+                    .contentShape(Rectangle())
             }
-            .padding(6).modifier(SettingsCard())
+            .buttonStyle(.plain)
+            .modifier(SettingsCard())
+            .accessibilityIdentifier("deleteAllData")
         }
     }
 
@@ -211,17 +227,16 @@ struct SettingsPage: View {
         Rectangle().fill(Palette.text.opacity(0.10)).frame(height: 0.5).padding(.horizontal, 18)
     }
 
-    private func shortDescription(_ mode: ConfirmationMode) -> String {
-        switch mode {
-        case .none: "計測時間をそのまま反映"
-        case .light: "60分以上の作業終了時に確認"
-        case .everySession: "作業終了時に確認"
-        case .frequent: "終了時と作業中に確認"
-        }
-    }
-
-    private func destinationRow(_ target: SettingsDestination) -> some View {
-        Button { destination = target } label: {
+    private func destinationRow(_ target: SettingsDestination, detail: String? = nil) -> some View {
+        Button {
+            #if DEBUG
+            if target == .onboarding {
+                showsOnboarding = true
+                return
+            }
+            #endif
+            destination = target
+        } label: {
             HStack(spacing: 14) {
                 Image(systemName: target.icon)
                     .font(.system(size: 20, weight: .regular))
@@ -230,6 +245,10 @@ struct SettingsPage: View {
                 Text(target.title).font(.system(size: 15, weight: .medium))
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
+                if let detail {
+                    Text(detail).font(.subheadline.monospacedDigit())
+                        .foregroundStyle(Palette.muted)
+                }
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Palette.text.opacity(0.45))
             }
@@ -241,30 +260,54 @@ struct SettingsPage: View {
         .accessibilityIdentifier("settings_\(target.rawValue)")
     }
 
+    private var guideReplayMenu: some View {
+        Menu {
+            ForEach(GuideReplayPage.allCases) { page in
+                Button(page.title) { onReplayGuide(page) }
+            }
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: SettingsDestination.guide.icon)
+                    .font(.system(size: 20))
+                    .foregroundStyle(Palette.accent)
+                    .frame(width: 26)
+                Text(SettingsDestination.guide.title)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Palette.text)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Palette.muted)
+            }
+            .padding(.horizontal, 18).padding(.vertical, 15)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("replayGuide")
+    }
+
     #if DEBUG
     private var developerControls: some View {
         DisclosureGroup(isExpanded: $developerExpanded) {
             VStack(alignment: .leading, spacing: 14) {
-                Toggle("サンプルコレクション", isOn: $store.debugCollectionsEnabled)
+                Toggle(L10n.text("サンプルコレクション"), isOn: $store.debugCollectionsEnabled)
                     .font(.system(size: 14)).tint(Palette.accent)
                     .accessibilityIdentifier("debugCollections")
-                Text("一覧の確認用に5つの世界を表示します。記録や育成には影響しません。")
+                Text(L10n.text("一覧の確認用に5つの世界を表示します。記録や育成には影響しません。"))
                     .font(.system(size: 12)).foregroundStyle(Palette.text.opacity(0.65)).lineSpacing(4)
-                Rectangle().fill(Palette.line).frame(height: 0.5)
-                Text("最初から試す").font(.system(size: 14, weight: .medium))
-                Text("作業記録・育成・進行中の作業・設定を初期化し、ランク1に戻します。")
-                    .font(.system(size: 12)).foregroundStyle(Palette.text.opacity(0.65)).lineSpacing(4)
-                Button("データをすべて削除", role: .destructive) { showResetConfirmation = true }
-                    .font(.system(size: 14, weight: .medium)).frame(minHeight: 44)
-                    .accessibilityIdentifier("debugResetData")
-                if didReset {
-                    Text("初期化しました。「作業」からランク1で始められます。")
-                        .font(.system(size: 12)).foregroundStyle(Palette.accent)
+                Toggle(isOn: Binding(get: { store.debugUnlockAllRanks },
+                                     set: { store.setDebugUnlockAllRanks($0) })) {
+                    Text(L10n.text("全世界・全ランクをプレビュー"))
+                        .font(.system(size: 14))
                 }
+                .tint(Palette.accent)
+                .accessibilityIdentifier("debugWorldPreview")
+                Text(L10n.text("オフにすると、実際の解禁進行を確認できます。"))
+                    .font(.system(size: 12)).foregroundStyle(Palette.text.opacity(0.65)).lineSpacing(4)
             }
             .padding(.top, 16)
         } label: {
-            Text("開発者向け").font(.system(size: 15, weight: .medium)).frame(minHeight: 24)
+            Text(L10n.text("開発者向け")).font(.system(size: 15, weight: .medium)).frame(minHeight: 24)
         }
         .tint(Palette.text.opacity(0.65))
         .padding(18).modifier(SettingsCard())
@@ -304,15 +347,15 @@ private struct SettingsInformationSheet: View {
                         .background(.white.opacity(0.06), in: Circle())
                         .frame(width: 44, height: 44)
                 }
-                .buttonStyle(.plain).accessibilityLabel("閉じる")
+                .buttonStyle(.plain).accessibilityLabel(L10n.text("閉じる"))
             }
             .padding(.horizontal, 24).padding(.top, 16).padding(.bottom, 12)
             if destination == .privacy {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
-                        Text("最終更新：2026年11月24日")
+                        Text(L10n.text("最終更新：2026年11月24日"))
                             .font(.system(size: 12)).foregroundStyle(Palette.text.opacity(0.65))
-                        Text("Lofiでは、作業の記録と世界の成長をアプリ内で管理します。現在のバージョンでのデータの取り扱いは、以下のとおりです。")
+                        Text(L10n.text("lo-fi scape timerでは、作業の記録と世界の成長をアプリ内で管理します。現在のバージョンでのデータの取り扱いは、以下のとおりです。"))
                             .font(.system(size: 14)).lineSpacing(6)
                         ForEach(Array(SettingsPrivacyPolicy.sections.enumerated()), id: \.offset) { _, section in
                             VStack(alignment: .leading, spacing: 10) {
@@ -332,10 +375,10 @@ private struct SettingsInformationSheet: View {
                 VStack(spacing: 16) {
                     Image(systemName: destination.icon).font(.system(size: 32, weight: .light))
                         .foregroundStyle(Palette.accent).padding(.top, 12)
-                    Text("この案内は準備中です。")
+                    Text(L10n.text("この案内は準備中です。"))
                         .font(.system(size: 15)).foregroundStyle(Palette.text.opacity(0.76))
                     Spacer(minLength: 12)
-                    Button("閉じる") { dismiss() }.buttonStyle(PrimaryButtonStyle(height: 50))
+                    Button(L10n.text("閉じる")) { dismiss() }.buttonStyle(PrimaryButtonStyle(height: 50))
                 }
                 .padding(24)
                 .accessibilityIdentifier("settingsPlaceholder_\(destination.rawValue)")
@@ -349,20 +392,15 @@ private struct SettingsInformationSheet: View {
 private enum SettingsPrivacyPolicy {
     // Based on the bundled audio, local FocusStore JSON and absence of external SDKs.
     private static var deletionDescription: String {
-        let description = "データはアプリの利用を継続する間、端末内に保存されます。端末内のアプリデータは、アプリを削除することで削除できます。"
-        #if DEBUG
-        return description + "デバッグ版の「データをすべて削除」でも、作業記録・育成状況・設定を初期化できます。"
-        #else
-        return description
-        #endif
+        L10n.text("データは端末内に保存されます。設定の「データをすべて削除」で、作業記録・育成状況・設定・アプリ内のバックアップを削除できます。アプリを削除しても、端末内のアプリデータは削除されます。")
     }
-    static let sections: [(title: String, body: String)] = [
-        ("保存する情報", "作業の開始・終了日時、計測時間、確認後の作業時間、進行中の作業状態、世界の成長状況、表示するランク、音量や確認頻度などの設定を端末内に保存します。氏名やメールアドレスの入力、アカウント登録は必要ありません。"),
-        ("情報の利用目的", "保存した情報は、作業時間の計測と確認、世界・音・物語の解禁、前回の作業や設定の復元に使用します。広告配信や利用者の追跡には使用しません。"),
-        ("外部への送信・第三者への提供", "現在のアプリには、作業記録や設定を開発者のサーバーへ送信する機能、広告・利用状況解析のための外部SDKはありません。アプリがこれらのデータを第三者へ送信・提供することはありません。音声とアニメーションは、アプリに含まれる素材を使用します。"),
-        ("保存期間と削除", deletionDescription),
-        ("端末のバックアップ等", "iOSのバックアップや診断情報の取り扱いは、端末の設定とAppleのサービスに従います。アプリを削除しても、OSのバックアップにデータが残る場合があります。バックアップの管理は、端末の設定をご確認ください。"),
-        ("権限について", "現在のアプリは、位置情報、連絡先、写真、カメラ、マイクへのアクセスを求めません。音の再生のために、マイクで録音することもありません。"),
-        ("内容の変更", "機能の追加やデータの取り扱いの変更に伴い、このポリシーを更新することがあります。変更後の内容と最終更新日は、この画面に掲載します。")
-    ]
+    static var sections: [(title: String, body: String)] { [
+        (L10n.text("保存する情報"), L10n.text("作業の開始・終了日時、計測時間、確認後の作業時間、進行中の作業状態、世界の成長状況、表示するランク、音量や確認頻度などの設定を端末内に保存します。氏名やメールアドレスの入力、アカウント登録は必要ありません。")),
+        (L10n.text("情報の利用目的"), L10n.text("保存した情報は、作業時間の計測と確認、世界・音・物語の解禁、前回の作業や設定の復元に使用します。広告配信や利用者の追跡には使用しません。")),
+        (L10n.text("外部への送信・第三者への提供"), L10n.text("現在のアプリには、作業記録や設定を開発者のサーバーへ送信する機能、広告・利用状況解析のための外部SDKはありません。アプリがこれらのデータを第三者へ送信・提供することはありません。音声とアニメーションは、アプリに含まれる素材を使用します。")),
+        (L10n.text("保存期間と削除"), deletionDescription),
+        (L10n.text("端末のバックアップ等"), L10n.text("iOSのバックアップや診断情報の取り扱いは、端末の設定とAppleのサービスに従います。アプリを削除しても、OSのバックアップにデータが残る場合があります。バックアップの管理は、端末の設定をご確認ください。")),
+        (L10n.text("権限について"), L10n.text("現在のアプリは、位置情報、連絡先、写真、カメラ、マイクへのアクセスを求めません。音の再生のために、マイクで録音することもありません。")),
+        (L10n.text("内容の変更"), L10n.text("機能の追加やデータの取り扱いの変更に伴い、このポリシーを更新することがあります。変更後の内容と最終更新日は、この画面に掲載します。"))
+    ] }
 }

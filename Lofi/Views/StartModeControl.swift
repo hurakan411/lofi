@@ -4,6 +4,14 @@ import UIKit
 struct StartModeControl: View {
     @Binding var isExpanded: Bool
     var compact = false
+    private static let arcDuration = 0.78
+    private static let arcDelay = 0.08
+    private static let optionDuration = 0.62
+    private static let optionStagger = 0.13
+    static var revealPlaybackDuration: Duration {
+        let lastOption = optionDuration + optionStagger * Double(FocusMode.allCases.count - 1)
+        return .seconds(arcDelay + max(arcDuration, lastOption))
+    }
     let choose: (FocusMode) -> Void
     @State private var hovered: FocusMode?
     @State private var revealProgress: CGFloat = 0
@@ -51,12 +59,13 @@ struct StartModeControl: View {
                                         .padding(.horizontal, 8).padding(.vertical, 5)
                                         .background { WorkLegibilityBackground(shape: Capsule()) }
                                 }
+                                .guideAnchor(mode == .normal ? .modeMeasure : mode == .pomodoro ? .modePomodoro : .modeTimer)
                                 .frame(width: 100, height: 92)
                                 .scaleEffect((hovered == mode ? 1.10:1) * (0.35 + 0.65 * revealProgress))
                                 .opacity(revealProgress)
                                 .offset(x: (launch.x - destination.x) * (1 - revealProgress),
                                         y: (launch.y - destination.y) * (1 - revealProgress))
-                                .animation(reduceMotion ? nil : .smooth(duration: 0.62).delay(Double(index) * 0.13), value: revealProgress)
+                                .animation(reduceMotion ? nil : .smooth(duration: Self.optionDuration).delay(Double(index) * Self.optionStagger), value: revealProgress)
                                 .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
                                 .allowsHitTesting(false)
                             }
@@ -79,12 +88,13 @@ struct StartModeControl: View {
                         .frame(width: 56, height: 56)
                         .background(Palette.accent, in: Circle())
                         .overlay { Circle().strokeBorder(.black.opacity(0.22), lineWidth: 1) }
-                    Text(isExpanded ? "モードを選ぶ":"作業をはじめる")
+                    Text(isExpanded ? L10n.text("モードを選ぶ"):L10n.text("作業をはじめる"))
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(Palette.text)
                         .padding(.horizontal, 13).padding(.vertical, 6)
                         .background { WorkLegibilityBackground(shape: Capsule()) }
                 }
+                .guideAnchor(.workStart)
                 .frame(width: 150, height: 94)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -103,7 +113,7 @@ struct StartModeControl: View {
         .onChange(of: isExpanded, initial: true) { _, open in
             if !open { hovered=nil }
             if open && !reduceMotion {
-                withAnimation(.easeInOut(duration: 0.78).delay(0.08)) { revealProgress=1 }
+                withAnimation(.easeInOut(duration: Self.arcDuration).delay(Self.arcDelay)) { revealProgress=1 }
             } else {
                 revealProgress=open ? 1:0
             }
@@ -149,9 +159,9 @@ private struct StartModeTouchSurface: UIViewRepresentable {
     func updateUIView(_ view: ModeTrackingControl, context: Context) {
         view.tap=tap; view.hold=hold; view.move=move; view.release=release; view.cancel=cancel
         view.accessibilityIdentifier="startWork"
-        view.accessibilityLabel=expanded ? "作業モードを閉じる":"作業モードを選ぶ"
-        view.accessibilityValue=expanded ? "開いています":"閉じています"
-        view.accessibilityHint="タップで3つのモードを表示。長押ししてモードへ指をずらし、離しても選べます。"
+        view.accessibilityLabel=expanded ? L10n.text("作業モードを閉じる"):L10n.text("作業モードを選ぶ")
+        view.accessibilityValue=expanded ? L10n.text("開いています"):L10n.text("閉じています")
+        view.accessibilityHint=L10n.text("タップで3つのモードを表示。長押ししてモードへ指をずらし、離しても選べます。")
     }
 }
 
@@ -209,6 +219,7 @@ private final class ModeTrackingControl: UIControl {
 struct TimerSetupSheet: View {
     let mode: FocusMode
     @State var settings: FocusTimerSettings
+    var editingDefaults = false
     let close: () -> Void
     let start: (FocusTimerSettings) -> Void
 
@@ -221,7 +232,7 @@ struct TimerSetupSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                SheetHeading(title: mode.title, close: close)
+                SheetHeading(title: editingDefaults ? L10n.text("{0}の初期値", mode.title) : mode.title, close: close)
                 if mode == .countdown {
                     Text(TimeText.clock(Double(settings.countdownMinutes)*60))
                         .font(.system(size: 54, weight: .regular, design: .serif)).monospacedDigit()
@@ -229,7 +240,7 @@ struct TimerSetupSheet: View {
                         .accessibilityIdentifier("countdownDuration")
                     HStack(spacing: 10) {
                         ForEach([15,25,45,60],id: \.self) { minutes in
-                            Button("\(minutes)分") { settings.countdownMinutes=minutes }
+                            Button(L10n.text("{0}分", minutes)) { settings.countdownMinutes=minutes }
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundStyle(settings.countdownMinutes == minutes ? Palette.onAccent:Palette.text)
                                 .frame(maxWidth: .infinity).frame(height: 40)
@@ -238,37 +249,42 @@ struct TimerSetupSheet: View {
                         }
                     }
                     HStack(spacing: 0) {
-                        Picker("時間", selection: countdownHours) {
-                            ForEach(0...11,id: \.self) { Text("\($0)時間").tag($0) }
+                        Picker(L10n.text("時間"), selection: countdownHours) {
+                            ForEach(0...11,id: \.self) { Text(L10n.text("{0}時間", $0)).tag($0) }
                         }.accessibilityIdentifier("countdownHours")
-                        Picker("分", selection: countdownMinutes) {
-                            ForEach(0...59,id: \.self) { Text("\($0)分").tag($0) }
+                        Picker(L10n.text("分"), selection: countdownMinutes) {
+                            ForEach(0...59,id: \.self) { Text(L10n.text("{0}分", $0)).tag($0) }
                         }.accessibilityIdentifier("countdownMinutes")
                     }
                     .pickerStyle(.wheel).frame(height: 132)
-                    Text("時間になったら計測を終了し、作業時間を確認します。")
+                    Text(L10n.text("時間になったら計測を終了し、作業結果を表示します。"))
                         .font(.system(size: 12)).foregroundStyle(Palette.muted)
                 } else {
                     HStack(spacing: 4) {
-                        minutePicker("作業", selection: $settings.focusMinutes, range: 1...120,
+                        minutePicker(L10n.text("作業"), selection: $settings.focusMinutes, range: 1...120,
                                      identifier: "pomodoroFocusMinutes")
-                        minutePicker("短い休憩", selection: $settings.shortBreakMinutes, range: 1...30,
+                        minutePicker(L10n.text("短い休憩"), selection: $settings.shortBreakMinutes, range: 1...30,
                                      identifier: "pomodoroShortBreakMinutes")
-                        minutePicker("長い休憩", selection: $settings.longBreakMinutes, range: 1...60,
+                        minutePicker(L10n.text("長い休憩"), selection: $settings.longBreakMinutes, range: 1...60,
                                      identifier: "pomodoroLongBreakMinutes")
                     }
                     .padding(.horizontal, 8).padding(.vertical, 18)
                     .background(Palette.elevated.opacity(0.6), in: RoundedRectangle(cornerRadius: 20))
-                    Text("作業と休憩を自動で繰り返し、4回ごとに長い休憩をとります。休憩時間は育成に含まれません。")
+                    Text(L10n.text("作業と休憩を自動で繰り返し、4回ごとに長い休憩をとります。休憩時間は育成に含まれません。"))
                         .font(.system(size: 12)).foregroundStyle(Palette.muted).lineSpacing(4)
                 }
-                Button("\(mode == .countdown ? settings.countdownMinutes:settings.focusMinutes)分の作業をはじめる") { start(settings.bounded) }
+                Button(editingDefaults ? L10n.text("保存") :
+                        L10n.text("{0}分の作業をはじめる", mode == .countdown ? settings.countdownMinutes : settings.focusMinutes)) {
+                    start(settings.bounded)
+                }
                     .buttonStyle(PrimaryButtonStyle(height: 54))
-                    .accessibilityIdentifier("startTimedWork")
-                Text(mode == .pomodoro
-                     ? "通知を許可すると、バックグラウンドでも休憩の開始・終了をお知らせします。振動は端末の通知・触覚設定に従います。"
-                     : "通知を許可すると、アプリを閉じていても区切りをお知らせします。")
-                    .font(.system(size: 11)).foregroundStyle(Palette.muted)
+                    .accessibilityIdentifier(editingDefaults ? "saveTimerDefaults" : "startTimedWork")
+                if !editingDefaults {
+                    Text(mode == .pomodoro
+                         ? L10n.text("通知を許可すると、バックグラウンドでも休憩の開始・終了をお知らせします。振動は端末の通知・触覚設定に従います。")
+                         : L10n.text("通知を許可すると、アプリを閉じていても区切りをお知らせします。"))
+                        .font(.system(size: 11)).foregroundStyle(Palette.muted)
+                }
             }
             .foregroundStyle(Palette.text)
             .frame(maxWidth: 560)
@@ -283,7 +299,7 @@ struct TimerSetupSheet: View {
                 .foregroundStyle(Palette.accent)
             Picker(title, selection: selection) {
                 ForEach(range, id: \.self) { minutes in
-                    Text("\(minutes)分").tag(minutes)
+                    Text(L10n.text("{0}分", minutes)).tag(minutes)
                 }
             }
             .pickerStyle(.wheel)

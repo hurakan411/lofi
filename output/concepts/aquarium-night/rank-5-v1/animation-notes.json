@@ -1,0 +1,28 @@
+{
+  "world": "閉館後の水族館",
+  "rank": 5,
+  "version": 1,
+  "canvas": [576, 1120],
+  "frames": 800,
+  "fps": 20,
+  "durationSeconds": 40,
+  "audioIncluded": false,
+  "source": "rank-5-world.png",
+  "cleanPlate": "rank-5-cleanplate.png",
+  "generator": "../../../../scripts/animate_aquarium_rank5.swift",
+  "output": "rank-5-aquarium-v1.gif",
+  "unlockOrder": ["左下・記録机", "右下・機械", "左中央・小魚水槽", "右中央・クラゲ水槽と濾過設備", "奥全面・大水槽"],
+  "motions": {
+    "foregroundLeft": ["肩側を固定した筆記", "27秒からページめくり", "16.5〜21秒の筆記休止と小さな顔上げ"],
+    "foregroundRight": ["固定グリル内のファン回転", "計器の針", "個別周期の表示灯", "短い柔軟ホースの小振動"],
+    "middleLeft": ["小魚17匹の遊泳", "根元を固定した水草", "上昇する大小の気泡"],
+    "middleRight": ["クラゲ5匹の独立した浮遊と傘の脈動・触手の遅れ", "流量室の気泡", "記録紙送りと記録線"],
+    "rear": ["エイの40秒周回・胸びれの波打ち・旋回", "3群各47匹の魚群", "独立した中型魚5匹", "水面", "循環水の連続流と波紋", "水中光と床の反射光", "エイの接近に合わせた反射光の陰り"]
+  },
+  "occlusion": "大水槽、小水槽、クラゲ水槽ごとの水域マスクで魚と設備の前後関係を保持",
+  "encoding": "256色の固定パレット、透明差分、無限ループ。GIFは無音。",
+  "generation": {
+    "mode": "built-in image_gen for illustration/clean plate; native Swift renderer for deterministic animation",
+    "cleanPlatePrompt": "Keep exact original canvas, perspective, architecture, lighting and pixel-art texture. Remove only all fish, ray and jellyfish; inpaint matching water. Remove only writing forearm, hand and pencil, preserving head, torso, legs and chair. No rearrangement or crop."
+  }
+}
