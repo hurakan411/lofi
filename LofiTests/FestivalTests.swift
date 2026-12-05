@@ -34,7 +34,7 @@ final class FestivalTests: XCTestCase {
         XCTAssertTrue(store.useWorld(.festival))
         store.setConfirmation(.everySession)
         let start = Date(timeIntervalSince1970: 1000)
-        let sequence: [SoundKind] = [.distantFestival, .festivalDrum, .festivalFlute, .festivalKettle, .festivalCrowd]
+        let sequence: [SoundKind] = [.festivalWind, .festivalDrum, .festivalFlute, .festivalKettle, .festivalCrowd]
         for rank in 1...5 {
             for (index, sound) in sequence.enumerated() {
                 XCTAssertEqual(store.isSoundUnlocked(sound), index < rank)

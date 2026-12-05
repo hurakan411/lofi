@@ -20,6 +20,8 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
     private var rooftopTime: TimeInterval?
     private var keyboardVolume: Float = 0
     private var trainVolume: Float = 0
+    private var harborRank: Int?
+    private var harborTime: TimeInterval?
     private var interruptions: NSObjectProtocol?
 
     var playbackTitle: String {
@@ -35,7 +37,8 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
             Task { @MainActor in
                 if type == .ended, options.contains(.shouldResume), self?.playbackAllowed == true {
                     try? AVAudioSession.sharedInstance().setActive(true)
-                    self?.players.values.filter { $0.volume > 0 }.forEach { $0.play() }
+                    self?.players.filter { $0.key != .harborSplash && $0.value.volume > 0 }
+                        .forEach { $0.value.play() }
                 }
                 self?.refreshSpectrum()
             }
@@ -62,6 +65,9 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
             players[.rooftopTrain]?.stop()
         }
         rooftopRank = nextRooftopRank
+        let nextHarborRank = world == .shellHarbor ? rank : nil
+        if harborRank != nextHarborRank { updateHarborTime(nil) }
+        harborRank = nextHarborRank
         for sound in SoundKind.allCases {
             let shouldPlay = world.sounds.contains(sound) && rank >= world.unlockRank(for: sound) && (mix.enabled[sound.rawValue] ?? true)
             if shouldPlay {
@@ -71,16 +77,18 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
                 if players[sound]?.url != url {
                     players[sound]?.stop()
                     let player = try AVAudioPlayer(contentsOf: url)
-                    player.numberOfLoops = sound == .rooftopTrain ? 0 : -1
+                    player.numberOfLoops = sound == .rooftopTrain || sound == .harborSplash ? 0 : -1
+                    if sound == .harborSplash { player.delegate = self }
                     player.volume = 0
                     player.prepareToPlay()
                     players[sound] = player
                     sources[sound] = SpectrumAudioSource(url: url)
                 }
                 let player = players[sound]!
-                let volume = Float(mix.volumes[sound.rawValue] ?? 0.4)
+                let volume = Float(mix.volumes[sound.rawValue] ?? sound.fallbackVolume)
                 if sound == .pages { keyboardVolume = volume; continue }
                 if sound == .rooftopTrain { trainVolume = volume; continue }
+                if sound == .harborSplash { player.volume = volume; continue }
                 player.setVolume(volume, fadeDuration: 0.35)
                 if !player.isPlaying { player.play() }
             } else {
@@ -98,6 +106,25 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
         guard playbackAllowed, rooftopRank != nil else { return }
         rooftopTime = time
         applyRooftopTiming()
+    }
+
+    func updateHarborTime(_ time: TimeInterval?) {
+        let previous = harborTime
+        harborTime = time
+        guard let time else {
+            players[.harborSplash]?.stop()
+            refreshSpectrum()
+            return
+        }
+        guard playbackAllowed, let rank = harborRank, rank >= 2,
+              let previous, time > previous, time - previous <= 0.25,
+              let splash = players[.harborSplash], splash.volume > 0 else { return }
+        // First visible GIF frames after each fish completes its 1.12 s jump at 25 fps.
+        let landings = rank == 2 ? [4.64, 5.24, 11.44] : [4.64, 5.24, 8.32, 11.44]
+        guard landings.contains(where: { previous < $0 && $0 <= time }) else { return }
+        splash.currentTime = 0
+        splash.play()
+        updateSpectrumPlayback()
     }
 
     private func applyRooftopTiming() {
@@ -149,6 +176,8 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
     func stopSceneSounds() {
         rooftopRank = nil
         rooftopTime = nil
+        harborRank = nil
+        harborTime = nil
         for player in players.values {
             player.stop()
             player.volume = 0

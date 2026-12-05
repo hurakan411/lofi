@@ -576,7 +576,7 @@ final class FocusStore: ObservableObject {
     func isSoundUnlocked(_ sound: SoundKind) -> Bool {
         availableSounds.contains(sound) && audioRank >= audioWorld.unlockRank(for: sound)
     }
-    func soundVolume(_ sound: SoundKind) -> Double { data.progress(for: audioWorld).mix.volumes[sound.rawValue] ?? 0.4 }
+    func soundVolume(_ sound: SoundKind) -> Double { data.soundMix(for: audioWorld, rank: audioRank).volumes[sound.rawValue] ?? sound.fallbackVolume }
     func toggleSound(_ sound: SoundKind) {
         guard isSoundUnlocked(sound) else { return }
         let enabled = !soundEnabled(sound)
@@ -587,10 +587,9 @@ final class FocusStore: ObservableObject {
     func setVolume(_ value: Double, for sound: SoundKind) {
         guard isSoundUnlocked(sound), value.isFinite else { return }
         let volume = min(1, max(0, value))
-        data.update(audioWorld) {
-            $0.mix.volumes[sound.rawValue] = volume
-            if volume > 0 { $0.mix.enabled[sound.rawValue] = true }
-        }
+        let world = audioWorld
+        data.setSoundVolume(volume, for: sound, in: world, rank: audioRank)
+        if volume > 0 { data.update(world) { $0.mix.enabled[sound.rawValue] = true } }
         persist()
         syncAudio()
     }
@@ -612,8 +611,19 @@ final class FocusStore: ObservableObject {
             audio.stopSceneSounds()
             return
         }
-        do { try audio.update(mix: data.progress(for: audioWorld).mix, rank: audioRank, world: audioWorld) }
+        let world = audioWorld
+        let rank = audioRank
+        do { try audio.update(mix: data.soundMix(for: world, rank: rank), rank: rank, world: world) }
         catch { audioError = "音を再生できませんでした。音声の設定を確認してください。" }
+    }
+    func updateSceneAudioTime(_ time: TimeInterval?, for resource: String) {
+        let world = audioWorld
+        guard resource == world.resource(for: audioRank) else { return }
+        switch world {
+        case .rooftop: audio.updateRooftopTime(time)
+        case .shellHarbor: audio.updateHarborTime(time)
+        default: break
+        }
     }
     func setCollectionListVisible(_ visible: Bool) {
         guard collectionListVisible != visible else { return }

@@ -102,7 +102,7 @@ private struct CollectionArtwork: View {
             AnimatedGIFView(resource: (entry.world ?? .rooftop).resource(for: rank ?? entry.rank),
                             isPlaying: isActive && scenePhase == .active, reduceMotion: reduceMotion,
                             transitionDuration: transitionDuration,
-                            onPresentedTime: entry.world == .rooftop ? onPresentedTime : nil)
+                            onPresentedTime: entry.world.map { [.rooftop, .shellHarbor].contains($0) } == true ? onPresentedTime : nil)
         case .animation(let resource, _):
             AnimatedGIFView(resource: resource, isPlaying: isActive && scenePhase == .active, reduceMotion: reduceMotion)
         case .image(let resource, _):
@@ -340,9 +340,8 @@ struct CollectionDetailSheet: View {
                 let scale = max(0, min(geometry.size.width / native.width, geometry.size.height / native.height))
                 CollectionArtwork(entry: entry, rank: selectedRank, transitionDuration: 0.8,
                                   isActive: modal != .story, onPresentedTime: { resource, time in
-                    guard store.collectionAudioWorld == .rooftop, let rank = store.collectionAudioRank,
-                          resource == FocusWorld.rooftop.resource(for: rank) else { return }
-                    store.audio.updateRooftopTime(time)
+                    guard store.collectionAudioRank != nil else { return }
+                    store.updateSceneAudioTime(time, for: resource)
                 })
                     .frame(width: native.width * scale, height: native.height * scale)
                     .clipShape(RoundedRectangle(cornerRadius: 12))

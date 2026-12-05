@@ -22,7 +22,7 @@ struct SceneViewport: View {
             ZStack {
                 (world.usesLightCanvas ? Color.white : Color.black)
                 AnimatedGIFView(resource: world.resource(for: rank), isPlaying: isPlaying, reduceMotion: reduceMotion,
-                                onPresentedTime: world == .rooftop ? onPresentedTime : nil)
+                                onPresentedTime: [.rooftop, .shellHarbor].contains(world) ? onPresentedTime : nil)
                     .frame(width: artSize.width, height: artSize.height)
                     .position(x: size.width / 2 + offset.width, y: size.height / 2 + offset.height)
             }

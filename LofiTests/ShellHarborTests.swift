@@ -3,6 +3,48 @@ import ImageIO
 @testable import Lofi
 
 final class ShellHarborTests: XCTestCase {
+    @MainActor func testFishSplashPlaysOnlyAtLandingsForTheDisplayedRank() throws {
+        let audio = SoundscapePlayer()
+        defer { audio.stopAll() }
+        func isSplashPlaying() -> Bool { audio.playingSounds.contains(.harborSplash) }
+
+        try audio.update(mix: SoundMix(), rank: 2, world: .shellHarbor)
+        for landing in [4.64, 5.24, 11.44] {
+            audio.updateHarborTime(nil)
+            audio.updateHarborTime(landing - 0.04)
+            XCTAssertFalse(isSplashPlaying())
+            audio.updateHarborTime(landing)
+            XCTAssertTrue(isSplashPlaying())
+        }
+        audio.updateHarborTime(nil)
+        audio.updateHarborTime(8.28)
+        audio.updateHarborTime(8.32)
+        XCTAssertFalse(isSplashPlaying())
+
+        for rank in 3...5 {
+            try audio.update(mix: SoundMix(), rank: rank, world: .shellHarbor)
+            XCTAssertFalse(isSplashPlaying())
+            audio.updateHarborTime(8.28)
+            audio.updateHarborTime(8.36) // A skipped GIF frame still crosses the landing.
+            XCTAssertTrue(isSplashPlaying())
+        }
+        audio.updateHarborTime(nil)
+        audio.updateHarborTime(8.36) // Resuming after a landing does not replay it.
+        XCTAssertFalse(isSplashPlaying())
+        audio.updateHarborTime(0)
+        audio.updateHarborTime(4.60)
+        XCTAssertFalse(isSplashPlaying())
+        audio.updateHarborTime(4.64)
+        XCTAssertTrue(isSplashPlaying())
+
+        var muted = SoundMix()
+        muted.enabled[SoundKind.harborSplash.rawValue] = false
+        try audio.update(mix: muted, rank: 5, world: .shellHarbor)
+        audio.updateHarborTime(5.20)
+        audio.updateHarborTime(5.24)
+        XCTAssertFalse(isSplashPlaying())
+    }
+
     func testApprovedAnimationsKeepTheirDimensionsDurationAndLoop() throws {
         let bundle = Bundle(for: FocusStore.self)
         for (rank, seconds) in [(1, 12), (2, 16), (3, 16), (4, 16), (5, 24)] {

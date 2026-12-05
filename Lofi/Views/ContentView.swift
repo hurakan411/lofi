@@ -239,9 +239,8 @@ struct ContentView: View {
                 SceneViewport(world: store.activeWorld, rank: store.displayedRank, isPlaying: scenePhase == .active,
                     onBackgroundTap: toggleControls,
                     onPresentedTime: { resource, time in
-                        guard store.collectionAudioRank == nil, store.activeWorld == .rooftop,
-                              resource == FocusWorld.rooftop.resource(for: store.audioRank) else { return }
-                        store.audio.updateRooftopTime(time)
+                        guard store.collectionAudioRank == nil else { return }
+                        store.updateSceneAudioTime(time, for: resource)
                     })
                     .ignoresSafeArea()
                 LinearGradient(colors: [.black.opacity(0.32), .clear, .clear, .black.opacity(0.42)],

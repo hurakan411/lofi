@@ -33,7 +33,7 @@ final class AquariumTests: XCTestCase {
         let store = FocusStore(persistenceURL: url, startTimer: false, debugUnlockAllRanks: true)
         XCTAssertTrue(store.useWorld(.aquarium))
         store.setConfirmation(.everySession)
-        let sounds: [SoundKind] = [.aquariumWriting, .aquariumPump, .aquariumBubbles, .aquariumVent, .aquariumDeep]
+        let sounds: [SoundKind] = [.aquariumWriting, .aquariumPump, .aquariumSmallTank, .aquariumBubbles, .aquariumDeep]
         let start = Date(timeIntervalSince1970: 1000)
         for rank in 1...5 {
             XCTAssertEqual(store.rank, rank)
@@ -51,6 +51,7 @@ final class AquariumTests: XCTestCase {
         for world in FocusWorld.allCases where world != .aquarium { XCTAssertEqual(store.data.progress(for: world).growthSeconds, 0) }
         store.previewCollectionAudio(rank: 2, world: .aquarium)
         XCTAssertTrue(store.isSoundUnlocked(.aquariumPump))
+        XCTAssertFalse(store.isSoundUnlocked(.aquariumSmallTank))
         XCTAssertFalse(store.isSoundUnlocked(.aquariumBubbles))
         store.endCollectionAudioPreview()
         store.setVolume(0.23, for: .aquariumDeep)

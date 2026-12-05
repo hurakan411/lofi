@@ -299,8 +299,11 @@ import Foundation
               "collection audio uses that world's own unlocks without changing the work scene")
         shrine.setVolume(0.61, for: .music)
         shrine.endCollectionAudioPreview()
-        check(shrine.audioWorld == .shrine && shrine.audioRank == 2 && shrine.soundVolume(.music) == 0.18,
-              "closing a collection restores the active world's independent audio mix")
+        check(shrine.audioWorld == .shrine && shrine.audioRank == 2 && shrine.soundVolume(.music) == 0.32,
+              "closing a collection restores the active world's displayed rank mix")
+        shrine.showRank(1)
+        check(shrine.soundVolume(.music) == 0.18, "rank one keeps its own volume after adjusting another world")
+        shrine.showRank(2)
         let shrineRestored = FocusStore(persistenceURL: shrineURL, startTimer: false)
         check(shrineRestored.activeWorld == .shrine && shrineRestored.rank == 5
               && shrineRestored.displayedRank == 2 && shrineRestored.data.records.count == 4,
@@ -315,7 +318,7 @@ import Foundation
         check(harbor.useWorld(.shellHarbor) && harbor.rank == 1, "shell harbor starts independently at rank 1")
         check(harbor.collectionEntries.first(where: { $0.world == .shellHarbor })?.story == nil
               && FocusWorld.shellHarbor.story == nil, "shell harbor has no story in its collection or results")
-        check(harbor.availableSounds == [.music, .water, .wind, .birds]
+        check(harbor.availableSounds == [.music, .water, .harborSplash, .birds, .harborHorn, .harborWaves]
               && harbor.isSoundUnlocked(.water) && !harbor.isSoundUnlocked(.birds),
               "shell harbor starts with water and excludes unrelated ambience")
         for target in 2...5 {

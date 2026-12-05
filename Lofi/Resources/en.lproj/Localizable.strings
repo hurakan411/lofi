@@ -68,11 +68,11 @@
 "やかん" = "Kettle";
 "笛" = "Flute";
 "太鼓" = "Taiko drum";
-"遠い囃子" = "Distant festival music";
-"大水槽の低音" = "Deep tank hum";
-"空調" = "Ventilation";
+"風" = "Wind";
+"小水槽" = "Small aquarium tank";
+"大水槽の環境音" = "Large tank ambience";
 "気泡" = "Bubbles";
-"濾過ポンプ" = "Filter pump";
+"機械音" = "Machinery";
 "筆記音" = "Writing";
 "次の{0}分の作業をはじめましょう。" = "Start your next {0}-minute focus session.";
 "休憩が終わりました" = "Break is over";
@@ -400,3 +400,7 @@
 "言語" = "Language";
 "{0}{1}" = "{0} {1}";
 "作業画面" = "Focus Screen";
+
+"水しぶき" = "Fish splash";
+"汽笛" = "Boat horn";
+"波音" = "Ocean waves";
