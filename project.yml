@@ -21,6 +21,7 @@ targets:
       - path: Lofi
         excludes: [Resources]
       - path: Lofi/Resources
+        excludes: [DebugCollections]
         buildPhase: resources
     info:
       path: Lofi/Info.plist
@@ -30,9 +31,6 @@ targets:
         UIBackgroundModes: [audio]
         UILaunchScreen: {}
     settings:
-      configs:
-        Release:
-          EXCLUDED_SOURCE_FILE_NAMES: 'debug-collection-*'
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_BUNDLE_IDENTIFIER: com.hashinokuchi.lofi

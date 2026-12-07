@@ -4,13 +4,59 @@ import AVFoundation
 @testable import Lofi
 
 final class FocusTests: XCTestCase {
-    func testEffectDefaultsPreserveSavedVolumesAndBGM() throws {
+    @MainActor func testNewWorldPreviewRequiresAllSixCollections() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let worldIDs = FocusWorld.allCases.map(\.id)
+        var data = AppData()
+        for count in 1...worldIDs.count {
+            data.unlockedWorldIDs = Array(worldIDs.prefix(count))
+            try JSONEncoder().encode(data).write(to: url, options: .atomic)
+            let store = FocusStore(persistenceURL: url, startTimer: false)
+            XCTAssertEqual(store.collectionEntries.map(\.id), data.unlockedWorldIDs)
+            XCTAssertEqual(store.showsNewWorldPreview, count == worldIDs.count)
+        }
+    }
+
+    @MainActor func testResetAudioSettingsUsesTheCollectionWorldAndRank() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = FocusStore(persistenceURL: url, startTimer: false, debugUnlockAllRanks: true)
+
+        store.setVolume(0.19, for: .rooftopLantern)
+        store.previewCollectionAudio(rank: 1, world: .aquarium)
+        store.setVolume(0.27, for: .aquariumWriting)
+        store.previewCollectionAudio(rank: 5, world: .aquarium)
+        store.setVolume(0.63, for: .music)
+        store.setVolume(0.48, for: .aquariumWriting)
+        store.toggleSound(.aquariumWriting)
+
+        store.resetAudioSettings()
+        XCTAssertEqual(store.soundVolume(.music), 0.5026364010321228)
+        XCTAssertEqual(store.soundVolume(.aquariumWriting), 1)
+        XCTAssertTrue(store.soundEnabled(.aquariumWriting))
+        store.previewCollectionAudio(rank: 1, world: .aquarium)
+        XCTAssertEqual(store.soundVolume(.aquariumWriting), 0.27)
+        store.endCollectionAudioPreview()
+        XCTAssertEqual(store.soundVolume(.rooftopLantern), 0.19)
+    }
+
+    func testWorldVolumeDefaultsUseRankFiveBGMAndPreserveSavedVolumes() throws {
         var data = AppData()
         let world = FocusWorld.aquarium
         let writing = SoundKind.aquariumWriting
         let key = writing.rawValue
         XCTAssertEqual(data.soundMix(for: world, rank: 1).volumes[key], 1)
-        XCTAssertEqual(data.soundMix(for: world, rank: 1).volumes[SoundKind.music.rawValue], 0.32)
+        let music = SoundKind.music.rawValue
+        XCTAssertEqual(data.soundMix(for: world, rank: 1).volumes[music], 0.5026364010321228)
+        let smallTank = SoundKind.aquariumSmallTank.rawValue
+        XCTAssertEqual(data.soundMix(for: world, rank: 3).volumes[smallTank], 0.30724896019013653)
+        XCTAssertEqual(data.soundMix(for: world, rank: 5).volumes[smallTank], 0.20103980986333927)
+        for world in FocusWorld.allCases where world.musicTitle != nil {
+            let rankFive = data.soundMix(for: world, rank: 5)
+            for rank in 1...4 {
+                let mix = data.soundMix(for: world, rank: rank)
+                XCTAssertEqual(mix.volumes[music], rankFive.volumes[music])
+            }
+        }
 
         data.update(world) { $0.mix.volumes[key] = 0.2 }
         data.setSoundVolume(0, for: writing, in: world, rank: 2)
@@ -25,28 +71,31 @@ final class FocusTests: XCTestCase {
         legacy.completedOnboarding = true
         legacy.unlockedWorldIDs = FocusWorld.allCases.map(\.rawValue)
         for world in FocusWorld.allCases {
+            let effect = world.sounds.first { $0 != .music }!
             let growth = legacy.growthSchedule(for: world).threshold(for: 5)
             legacy.update(world) {
                 $0.growthSeconds = growth
-                $0.mix.volumes[SoundKind.music.rawValue] = 0.37
+                $0.mix.volumes[effect.rawValue] = 0.37
             }
         }
         try JSONEncoder().encode(legacy).write(to: url)
         let store = FocusStore(persistenceURL: url, startTimer: false)
         for (index, world) in FocusWorld.allCases.enumerated() {
+            let effect = world.sounds.first { $0 != .music }!
             for rank in 1...5 {
                 store.previewCollectionAudio(rank: rank, world: world)
-                XCTAssertEqual(store.soundVolume(.music), 0.37)
-                store.setVolume(Double(index * 5 + rank) / 100, for: .music)
+                XCTAssertEqual(store.soundVolume(effect), 0.37)
+                store.setVolume(Double(index * 5 + rank) / 100, for: effect)
             }
         }
 
         let restored = FocusStore(persistenceURL: url, startTimer: false)
         for (index, world) in FocusWorld.allCases.enumerated() {
+            let effect = world.sounds.first { $0 != .music }!
             XCTAssertTrue(restored.useWorld(world))
             for rank in 1...5 {
                 restored.showRank(rank)
-                XCTAssertEqual(restored.soundVolume(.music), Double(index * 5 + rank) / 100)
+                XCTAssertEqual(restored.soundVolume(effect), Double(index * 5 + rank) / 100)
             }
         }
     }
@@ -141,18 +190,27 @@ final class FocusTests: XCTestCase {
         XCTAssertEqual(shrine.sounds, [.music] + sequence)
         for rank in 1...5 {
             try audio.update(mix: SoundMix(), rank: rank, world: shrine)
-            XCTAssertEqual(audio.playingSounds, Set([.music] + sequence.prefix(rank)))
+            let music: [SoundKind] = rank == 5 ? [.music] : []
+            XCTAssertEqual(audio.playingSounds, Set(music + sequence.prefix(rank)))
         }
         let harborSoundsByRank: [(Int, Set<SoundKind>)] = [
-            (1, [.music, .water]),
-            (2, [.music, .water]),
-            (3, [.music, .water, .birds]),
-            (4, [.music, .water, .birds]),
-            (5, [.music, .water, .birds, .harborHorn, .harborWaves]),
+            (1, [.water]),
+            (2, [.water]),
+            (3, [.water, .birds]),
+            (4, [.water, .birds]),
+            (5, [.water, .birds, .harborHorn, .harborWaves]),
         ]
         for (rank, expected) in harborSoundsByRank {
             try audio.update(mix: SoundMix(), rank: rank, world: .shellHarbor)
             XCTAssertEqual(audio.playingSounds, expected)
+        }
+        for world in [FocusWorld.shellHarbor, .emberWorkshop, .festival] {
+            try audio.update(mix: SoundMix(), rank: 5, world: shrine)
+            XCTAssertTrue(audio.isMusicPlaying)
+            try audio.update(mix: SoundMix(), rank: 1, world: world)
+            XCTAssertFalse(audio.isMusicPlaying)
+            XCTAssertFalse(audio.playingSounds.isEmpty)
+            XCTAssertNil(SoundKind.music.resourceURL(for: world, in: bundle))
         }
         var silent = SoundMix()
         for sound in SoundKind.allCases { silent.enabled[sound.rawValue] = false }

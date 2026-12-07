@@ -1,15 +1,24 @@
 import SwiftUI
 
 struct SoundsSheet: View {
-    static let detents: Set<PresentationDetent> = [.height(440), .large]
+    static let detents: Set<PresentationDetent> = [.height(540), .large]
     @ObservedObject var store: FocusStore
     let close: () -> Void
+    @State private var confirmsReset = false
 
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
                 heading
-                musicControls
+                if let title = store.audioWorld.musicTitle {
+                    if store.isSoundUnlocked(.music) {
+                        musicControls(title: title)
+                    } else {
+                        unavailableMusic(locked: true)
+                    }
+                } else {
+                    unavailableMusic()
+                }
                 VStack(spacing: 8) {
                     ForEach(store.availableSounds.filter { $0 != .music }) { sound in
                         soundRow(sound)
@@ -17,12 +26,38 @@ struct SoundsSheet: View {
                 }
             }
             .frame(maxWidth: 560)
-            .padding(.horizontal, 24).padding(.vertical, 20)
+            .padding(.horizontal, 24).padding(.top, 20)
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .foregroundStyle(Palette.text)
         .accessibilityIdentifier("soundMixer")
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            resetButton
+                .padding(.top, 16).padding(.bottom, 20)
+                .frame(maxWidth: .infinity)
+        }
+        .foregroundStyle(Palette.text)
+        .alert(L10n.text("デフォルト設定に戻す"), isPresented: $confirmsReset) {
+            Button(L10n.text("キャンセル"), role: .cancel) {}
+            Button(L10n.text("デフォルト設定に戻す"), role: .destructive) {
+                store.resetAudioSettings()
+            }
+        } message: {
+            Text(L10n.text("このランクの音量を初期値に戻します。"))
+        }
+    }
+
+    private var resetButton: some View {
+        Button { confirmsReset = true } label: {
+            Label(L10n.text("デフォルト設定に戻す"), systemImage: "arrow.counterclockwise")
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Palette.text.opacity(0.75))
+                .frame(minHeight: 44)
+                .padding(.horizontal, 14)
+                .background(.white.opacity(0.06), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("resetSoundSettings")
     }
 
     private var heading: some View {
@@ -45,13 +80,30 @@ struct SoundsSheet: View {
         }
     }
 
-    private var musicControls: some View {
+    private func unavailableMusic(locked: Bool = false) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: locked ? "lock" : "music.note")
+                .font(.system(size: 21, weight: .light))
+                .frame(width: 44, height: 44)
+            Text(L10n.text("BGM"))
+                .font(.system(size: 15, weight: .medium))
+            Spacer()
+            Text(locked ? L10n.text("未解禁") : "—")
+                .font(.system(size: 13))
+                .padding(.trailing, 8)
+        }
+        .foregroundStyle(Palette.text.opacity(0.5))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(locked ? "\(L10n.text("BGM")) — \(L10n.text("未解禁"))" : L10n.text("BGMなし"))
+    }
+
+    private func musicControls(title: String) -> some View {
         VStack(spacing: 6) {
             HStack(spacing: 12) {
                 soundButton(.music)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L10n.text("BGM")).font(.system(size: 15, weight: .medium))
-                    Text(store.audio.trackTitle)
+                    Text(title)
                         .font(.system(size: 13))
                         .foregroundStyle(Palette.text.opacity(0.50))
                 }

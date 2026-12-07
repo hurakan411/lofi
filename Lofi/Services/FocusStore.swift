@@ -15,7 +15,7 @@ final class FocusStore: ObservableObject {
     @Published private(set) var collectionAudioRank: Int?
     @Published private(set) var collectionAudioWorld: FocusWorld?
     private var collectionAudioMuted = false
-    private var collectionListVisible = false
+    private var onboardingReplayVisible = false
     let audio = SoundscapePlayer()
     private let persistenceURL: URL
     private var lastSavedData: Data?
@@ -24,7 +24,6 @@ final class FocusStore: ObservableObject {
     var isForeground = true
     private(set) var isInBackground = false
     #if DEBUG
-    @Published var debugCollectionsEnabled = true
     @Published private(set) var debugUnlockAllRanks: Bool
     #endif
 
@@ -171,6 +170,7 @@ final class FocusStore: ObservableObject {
             data.newlyUnlockedWorldIDs = []
         }
         data.migrateGrowthSchedule()
+        data.alignSavedBGMWithRankFiveIfNeeded()
         data.mix.restoreRooftopSoundDefaults(updatingPreviousDefaults: data.rooftopSoundDefaultsVersion == nil)
         data.rooftopSoundDefaultsVersion = 1
         #if DEBUG
@@ -204,7 +204,6 @@ final class FocusStore: ObservableObject {
         guard save(updated) else { return }
         #if DEBUG
         debugUnlockAllRanks = false
-        debugCollectionsEnabled = false
         #endif
         data = updated
         syncAudio()
@@ -253,18 +252,14 @@ final class FocusStore: ObservableObject {
         #endif
         return (data.unlockedWorldIDs ?? [FocusWorld.rooftop.rawValue]).contains(world.rawValue)
     }
+    var showsNewWorldPreview: Bool { FocusWorld.allCases.allSatisfy(isWorldUnlocked) }
     var collectionEntries: [CollectionEntry] {
-        let worlds = FocusWorld.allCases.filter(isWorldUnlocked).map { world in
+        FocusWorld.allCases.filter(isWorldUnlocked).map { world in
             let rank = unlockedRank(for: world)
             return CollectionEntry(id: world.id, title: world.name(at: rank), rank: rank,
                                    artwork: world.artwork,
                                    isNew: (data.newlyUnlockedWorldIDs ?? []).contains(world.rawValue))
         }
-        #if DEBUG
-        return worlds + (debugCollectionsEnabled ? CollectionEntry.debugSamples : [])
-        #else
-        return worlds
-        #endif
     }
     func canUseWorld(_ world: FocusWorld) -> Bool {
         isWorldUnlocked(world) && (!hasSession || world == (FocusWorld(rawValue: data.session?.worldID ?? "") ?? .rooftop))
@@ -413,7 +408,6 @@ final class FocusStore: ObservableObject {
         audio.stopAll()
         #if DEBUG
         debugUnlockAllRanks = false
-        debugCollectionsEnabled = false
         #endif
         data = fresh
         collectionAudioRank = nil
@@ -593,6 +587,13 @@ final class FocusStore: ObservableObject {
         persist()
         syncAudio()
     }
+    func resetAudioSettings() {
+        let world = audioWorld
+        let rank = audioRank
+        data.resetSoundSettings(for: world, rank: rank)
+        persist()
+        syncAudio()
+    }
     var backgroundPlaybackEnabled: Bool { data.backgroundPlayback ?? true }
     func setBackgroundPlaybackEnabled(_ enabled: Bool) {
         data.backgroundPlayback = enabled
@@ -603,14 +604,15 @@ final class FocusStore: ObservableObject {
         isInBackground = background
         syncAudio()
     }
+    func setOnboardingReplayVisible(_ visible: Bool) {
+        onboardingReplayVisible = visible
+        syncAudio()
+    }
     func syncAudio() {
-        let allowed = !needsStorageRecovery && !collectionAudioMuted && (!isInBackground || backgroundPlaybackEnabled)
+        let allowed = !needsStorageRecovery && !onboardingReplayVisible
+            && !collectionAudioMuted && (!isInBackground || backgroundPlaybackEnabled)
         audio.setPlaybackAllowed(allowed)
         guard allowed else { return }
-        if collectionListVisible, collectionAudioRank == nil {
-            audio.stopSceneSounds()
-            return
-        }
         let world = audioWorld
         let rank = audioRank
         do { try audio.update(mix: data.soundMix(for: world, rank: rank), rank: rank, world: world) }
@@ -624,11 +626,6 @@ final class FocusStore: ObservableObject {
         case .shellHarbor: audio.updateHarborTime(time)
         default: break
         }
-    }
-    func setCollectionListVisible(_ visible: Bool) {
-        guard collectionListVisible != visible else { return }
-        collectionListVisible = visible
-        syncAudio()
     }
     func previewCollectionAudio(rank: Int, world: FocusWorld? = nil) {
         let world = world ?? activeWorld
@@ -644,7 +641,9 @@ final class FocusStore: ObservableObject {
     }
     func endCollectionAudioPreview() {
         guard collectionAudioRank != nil || collectionAudioMuted else { return }
-        audio.stopAll()
+        if collectionAudioMuted || collectionAudioWorld != activeWorld || collectionAudioRank != displayedRank {
+            audio.stopAll()
+        }
         collectionAudioMuted = false
         collectionAudioRank = nil
         collectionAudioWorld = nil

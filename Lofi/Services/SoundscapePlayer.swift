@@ -3,7 +3,7 @@ import Combine
 
 @MainActor
 final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
-    let trackTitle = "Night Signal"
+    @Published private(set) var trackTitle = FocusWorld.rooftop.musicTitle
     @Published private(set) var spectrum = [Float](repeating: 0, count: MusicSpectrum.bandCount)
     @Published private(set) var isMusicPlaying = false
     @Published private(set) var isAudioPlaying = false
@@ -25,7 +25,8 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
     private var interruptions: NSObjectProtocol?
 
     var playbackTitle: String {
-        isMusicPlaying ? trackTitle : (players.values.contains { $0.isPlaying && $0.volume > 0 } ? L10n.text("環境音") : L10n.text("お知らせ"))
+        if isMusicPlaying, let trackTitle { return trackTitle }
+        return players.values.contains { $0.isPlaying && $0.volume > 0 } ? L10n.text("環境音") : L10n.text("お知らせ")
     }
 
     override init() {
@@ -59,6 +60,7 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
     func update(mix: SoundMix, rank: Int, world: FocusWorld = .rooftop) throws {
         guard playbackAllowed else { return }
         try configureIfNeeded()
+        if trackTitle != world.musicTitle { trackTitle = world.musicTitle }
         let nextRooftopRank = world == .rooftop ? rank : nil
         if rooftopRank != nextRooftopRank {
             rooftopTime = nil
@@ -69,7 +71,9 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
         if harborRank != nextHarborRank { updateHarborTime(nil) }
         harborRank = nextHarborRank
         for sound in SoundKind.allCases {
-            let shouldPlay = world.sounds.contains(sound) && rank >= world.unlockRank(for: sound) && (mix.enabled[sound.rawValue] ?? true)
+            let volume = Float(mix.volumes[sound.rawValue] ?? sound.fallbackVolume)
+            let shouldPlay = world.sounds.contains(sound) && rank >= world.unlockRank(for: sound)
+                && (mix.enabled[sound.rawValue] ?? true) && (sound != .music || volume > 0)
             if shouldPlay {
                 guard let url = sound.resourceURL(for: world) else {
                     throw CocoaError(.fileNoSuchFile)
@@ -85,12 +89,14 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
                     sources[sound] = SpectrumAudioSource(url: url)
                 }
                 let player = players[sound]!
-                let volume = Float(mix.volumes[sound.rawValue] ?? sound.fallbackVolume)
                 if sound == .pages { keyboardVolume = volume; continue }
                 if sound == .rooftopTrain { trainVolume = volume; continue }
                 if sound == .harborSplash { player.volume = volume; continue }
+                if !player.isPlaying {
+                    player.volume = 0
+                    player.play()
+                }
                 player.setVolume(volume, fadeDuration: 0.35)
-                if !player.isPlaying { player.play() }
             } else {
                 if sound == .pages { keyboardVolume = 0 }
                 if sound == .rooftopTrain { trainVolume = 0 }
@@ -257,5 +263,60 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
 
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         Task { @MainActor [weak self] in self?.refreshSpectrum() }
+    }
+}
+
+@MainActor
+enum OnboardingSoundPreview {
+    static func play() async {
+        let clips: [(sound: SoundKind, world: FocusWorld, volume: Float)] = [
+            (.pages, .rooftop, 0.38),
+            (.rooftopCar, .rooftop, 0.30),
+            (.water, .shellHarbor, 0.40),
+            (.embers, .emberWorkshop, 0.35),
+            (.birds, .shrine, 0.38)
+        ]
+        let players = clips.compactMap { clip -> (player: AVAudioPlayer, volume: Float)? in
+            guard let url = clip.sound.resourceURL(for: clip.world),
+                  let player = try? AVAudioPlayer(contentsOf: url) else { return nil }
+            return (player, clip.volume)
+        }
+        guard players.count >= 2, !Task.isCancelled else { return }
+
+        let crossfade: TimeInterval = 0.75
+        let interval: TimeInterval = 3
+        let session = AVAudioSession.sharedInstance()
+        defer { players.forEach { $0.player.stop() } }
+
+        do {
+            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try session.setActive(true)
+
+            func startClip(at index: Int) {
+                let clip = players[index]
+                clip.player.currentTime = 0
+                clip.player.volume = 0
+                clip.player.play()
+                clip.player.setVolume(clip.volume, fadeDuration: crossfade)
+            }
+
+            var current = 0
+            startClip(at: current)
+            try await Task.sleep(for: .seconds(interval))
+            while true {
+                try Task.checkCancellation()
+                let outgoing = players[current].player
+                let next = (current + 1) % players.count
+                outgoing.setVolume(0, fadeDuration: crossfade)
+                startClip(at: next)
+                current = next
+
+                try await Task.sleep(for: .seconds(crossfade))
+                outgoing.stop()
+                try await Task.sleep(for: .seconds(interval - crossfade))
+            }
+        } catch {
+            // A preview should never block onboarding if playback is unavailable.
+        }
     }
 }

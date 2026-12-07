@@ -10,13 +10,14 @@ struct CollectionPage: View {
     }
 
     var body: some View {
+        let entries = store.collectionEntries
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 PageHeading(title: L10n.text("コレクション"), guideTarget: .collectionHeading)
                     .padding(.bottom, PageLayout.sectionSpacing)
 
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 26) {
-                    ForEach(store.collectionEntries) { entry in
+                    ForEach(entries) { entry in
                         let previewRank = entry.world.map { store.unlockedRank(for: $0) } ?? entry.rank
                         Button { onOpen(entry) } label: {
                             VStack(alignment: .leading, spacing: 11) {
@@ -26,7 +27,7 @@ struct CollectionPage: View {
                                     CollectionArtwork(entry: entry, rank: previewRank)
                                         .frame(width: native.width * scale, height: native.height * scale)
                                         .frame(width: geometry.size.width, height: geometry.size.height,
-                                               alignment: !entry.isSample ? .bottom : .center)
+                                               alignment: .bottom)
                                         .clipped()
                                 }
                                 .aspectRatio(0.76, contentMode: .fit)
@@ -72,10 +73,13 @@ struct CollectionPage: View {
                         .accessibilityLabel(L10n.text("{0}、{1}/5、{2}詳細を開く", entry.title, entry.rank, entry.story == nil ? "" : L10n.text("物語あり、")))
                         .accessibilityIdentifier("collection_\(entry.id)")
                         .background {
-                            if entry.id == store.collectionEntries.first?.id {
+                            if entry.id == entries.first?.id {
                                 GuideAnchorWriter(target: .collectionFirstWorld)
                             }
                         }
+                    }
+                    if store.showsNewWorldPreview {
+                        comingSoonThumbnail
                     }
                 }
             }
@@ -84,6 +88,69 @@ struct CollectionPage: View {
             .frame(maxWidth: .infinity)
         }
         .foregroundStyle(Palette.text)
+    }
+
+    private var comingSoonThumbnail: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 10)
+                .fill(LinearGradient(
+                    colors: [Color(red: 0.10, green: 0.12, blue: 0.20),
+                             Color(red: 0.055, green: 0.065, blue: 0.11),
+                             Color(red: 0.035, green: 0.04, blue: 0.07)],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                ))
+
+            GeometryReader { geometry in
+                let lights: [CGPoint] = [
+                    CGPoint(x: 0.14, y: 0.70), CGPoint(x: 0.31, y: 0.77),
+                    CGPoint(x: 0.49, y: 0.66), CGPoint(x: 0.68, y: 0.81),
+                    CGPoint(x: 0.84, y: 0.72), CGPoint(x: 0.92, y: 0.61)
+                ]
+                ZStack {
+                    Circle()
+                        .fill(Color(red: 0.43, green: 0.47, blue: 0.62).opacity(0.16))
+                        .frame(width: geometry.size.width * 0.75)
+                        .blur(radius: 35)
+                        .offset(x: geometry.size.width * 0.24, y: -geometry.size.height * 0.28)
+
+                    ForEach(lights.indices, id: \.self) { index in
+                        Circle()
+                            .fill(index.isMultiple(of: 2)
+                                  ? Palette.accent.opacity(0.35)
+                                  : Color(red: 0.48, green: 0.59, blue: 0.82).opacity(0.28))
+                            .frame(width: 3, height: 3)
+                            .position(x: geometry.size.width * lights[index].x,
+                                      y: geometry.size.height * lights[index].y)
+                    }
+                }
+                .frame(width: geometry.size.width, height: geometry.size.height)
+                .clipped()
+            }
+
+            VStack(spacing: 8) {
+                Text(verbatim: "Coming soon")
+                    .font(.system(size: 17, weight: .medium, design: .serif))
+                    .foregroundStyle(Palette.text.opacity(0.96))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Text(L10n.text("次のアップデートをお待ちください。"))
+                    .font(.system(size: 10, weight: .regular))
+                    .foregroundStyle(Palette.text.opacity(0.76))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 12)
+            .shadow(color: .black.opacity(0.45), radius: 5, y: 1)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.text.opacity(0.10)) }
+        .aspectRatio(0.76, contentMode: .fit)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.text("Coming soon。次のアップデートをお待ちください。"))
+        .accessibilityAddTraits(.isStaticText)
+        .accessibilityIdentifier("collectionComingSoon")
+        .allowsHitTesting(false)
     }
 }
 
@@ -97,20 +164,11 @@ private struct CollectionArtwork: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        switch entry.artwork {
-        case .rooftop, .shrine, .shellHarbor, .emberWorkshop, .festival, .aquarium:
-            AnimatedGIFView(resource: (entry.world ?? .rooftop).resource(for: rank ?? entry.rank),
-                            isPlaying: isActive && scenePhase == .active, reduceMotion: reduceMotion,
-                            transitionDuration: transitionDuration,
-                            onPresentedTime: entry.world.map { [.rooftop, .shellHarbor].contains($0) } == true ? onPresentedTime : nil)
-        case .animation(let resource, _):
-            AnimatedGIFView(resource: resource, isPlaying: isActive && scenePhase == .active, reduceMotion: reduceMotion)
-        case .image(let resource, _):
-            if let url = Bundle.main.url(forResource: resource, withExtension: "jpg"),
-               let image = UIImage(contentsOfFile: url.path) {
-                Image(uiImage: image).resizable().interpolation(.high)
-            }
-        }
+        let world = entry.world ?? .rooftop
+        AnimatedGIFView(resource: world.resource(for: rank ?? entry.rank),
+                        isPlaying: isActive && scenePhase == .active, reduceMotion: reduceMotion,
+                        transitionDuration: transitionDuration,
+                        onPresentedTime: [.rooftop, .shellHarbor].contains(world) ? onPresentedTime : nil)
     }
 }
 
@@ -230,7 +288,7 @@ struct CollectionDetailSheet: View {
         self.store = store
         self.entry = entry
         self.onUse = onUse
-        let rank = entry.world.map { store.displayedRank(for: $0) } ?? entry.rank
+        let rank = entry.world.map { store.unlockedRank(for: $0) } ?? entry.rank
         _selectedRank = State(initialValue: rank)
         _guide = State(initialValue: guide)
         _isDetailGuideReady = State(initialValue: guide == nil)
@@ -331,10 +389,8 @@ struct CollectionDetailSheet: View {
     /// The illustration uses only the space left after laying out the controls.
     private var artworkPreview: some View {
         HStack(spacing: 16) {
-            if !entry.isSample {
-                CollectionRankRail(selectedRank: $selectedRank, unlockedRank: entry.rank)
-                    .guideAnchor(.detailRanks)
-            }
+            CollectionRankRail(selectedRank: $selectedRank, unlockedRank: entry.rank)
+                .guideAnchor(.detailRanks)
             GeometryReader { geometry in
                 let native = entry.artworkSize(at: selectedRank)
                 let scale = max(0, min(geometry.size.width / native.width, geometry.size.height / native.height))
@@ -355,25 +411,20 @@ struct CollectionDetailSheet: View {
 
     private func controls(compact: Bool) -> some View {
         VStack(alignment: .leading, spacing: compact ? 10 : 14) {
-            if entry.isSample {
-                Text(L10n.text("デバッグ用のサンプル"))
+            if let story = entry.story,
+               let chapter = story.chapter(at: selectedRank, unlockedRank: entry.rank) {
+                storyButton(chapter: chapter, compact: compact)
+            }
+            Button(L10n.text("この世界で作業する")) {
+                if let world = entry.world, store.useWorld(world, rank: selectedRank) { onUse() }
+            }
+            .buttonStyle(PrimaryButtonStyle(height: compact ? 48 : 56))
+            .disabled(entry.world.map { !store.canUseWorld($0) } ?? true)
+            .accessibilityIdentifier("useCollectionScene")
+            .guideAnchor(.detailUse)
+            if let world = entry.world, !store.canUseWorld(world) {
+                Text(L10n.text("作業を終了すると、この世界に切り替えられます"))
                     .font(.system(size: 12)).foregroundStyle(Palette.muted)
-            } else {
-                if let story = entry.story,
-                   let chapter = story.chapter(at: selectedRank, unlockedRank: entry.rank) {
-                    storyButton(chapter: chapter, compact: compact)
-                }
-                Button(L10n.text("この世界で作業する")) {
-                    if let world = entry.world, store.useWorld(world, rank: selectedRank) { onUse() }
-                }
-                .buttonStyle(PrimaryButtonStyle(height: compact ? 48 : 56))
-                .disabled(entry.world.map { !store.canUseWorld($0) } ?? true)
-                .accessibilityIdentifier("useCollectionScene")
-                .guideAnchor(.detailUse)
-                if let world = entry.world, !store.canUseWorld(world) {
-                    Text(L10n.text("作業を終了すると、この世界に切り替えられます"))
-                        .font(.system(size: 12)).foregroundStyle(Palette.muted)
-                }
             }
         }
         .fixedSize(horizontal: false, vertical: true)

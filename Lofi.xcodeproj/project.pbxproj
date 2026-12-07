@@ -7,11 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		8AA1F448730B432791322CCE /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AA1F448730B432791322CCF /* OnboardingView.swift */; };
 		01FA908675305AAC0F74FA1A /* wind.wav in Resources */ = {isa = PBXBuildFile; fileRef = E50612FF4CAE1D4C5B0F3A42 /* wind.wav */; };
 		057B85DAFDCF6FF0DEAC2D47 /* ember-workshop-rank-3.gif in Resources */ = {isa = PBXBuildFile; fileRef = 453C71B3CD411D8D1643950D /* ember-workshop-rank-3.gif */; };
 		08116E572C737D1D2ACA131A /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = D1444958F4FC3CDAB05C46E5 /* Localizable.strings */; };
-		0BD619AA50D0E7D823B5A661 /* debug-collection-flowers.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 87D57B79C06D653E677E6FE3 /* debug-collection-flowers.jpg */; };
 		0E6D73277CB1377E19083596 /* festival-distant.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0771CD01D933BCE12B336EE2 /* festival-distant.wav */; };
 		0E8EF3A96E9D77B14DB340FA /* rooftop-rank-5.gif in Resources */ = {isa = PBXBuildFile; fileRef = 0BD45CE272D01FBCFEBDFBCA /* rooftop-rank-5.gif */; };
 		104C6FA23D4A6161ABA1F97E /* FestivalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34FB1909BA3E7BDDF9B5AA38 /* FestivalTests.swift */; };
@@ -39,9 +37,11 @@
 		3F368DB9AB38884BDA258436 /* clockwork.wav in Resources */ = {isa = PBXBuildFile; fileRef = 8B95384D2AAC54830B8E7169 /* clockwork.wav */; };
 		4950AB3F25E110F18ED9C149 /* shrine-wind-chime.wav in Resources */ = {isa = PBXBuildFile; fileRef = 53C6DEB656F71465042DABE6 /* shrine-wind-chime.wav */; };
 		4C66CA548FADCF0B24BC71C4 /* FocusStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F29BC7F800DADBE47879D18A /* FocusStore.swift */; };
+		4E91B8EFE33C1CB3D8C38653 /* harbor-boat-horn.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0F38F954512BBE77D2E477BD /* harbor-boat-horn.wav */; };
 		58E665334336C405D43C8A93 /* fire.wav in Resources */ = {isa = PBXBuildFile; fileRef = B13841158110ECAC2A3076B5 /* fire.wav */; };
 		59A1D513C75C1968ACB266B3 /* shell-harbor-rank-1.gif in Resources */ = {isa = PBXBuildFile; fileRef = 090918C71D3035F9B457A267 /* shell-harbor-rank-1.gif */; };
 		59B0BC2C68C2B7B01E88F33F /* water.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0718BBA1DBB29E31D7B35021 /* water.wav */; };
+		5CDDFF05AA9C94692DCB9E90 /* harbor-fish-splash.wav in Resources */ = {isa = PBXBuildFile; fileRef = ECFB601B15C1464777204133 /* harbor-fish-splash.wav */; };
 		5E525C5173DE56B495C0BA9B /* shrine-rank-4.gif in Resources */ = {isa = PBXBuildFile; fileRef = 56A76C060BFEB9E797928820 /* shrine-rank-4.gif */; };
 		5EED3D528719E82A4FE0657A /* rooftop-rank-4.gif in Resources */ = {isa = PBXBuildFile; fileRef = 6CD982B8038DAB5622E331A9 /* rooftop-rank-4.gif */; };
 		62E88C7D7C6B0EFA4C0593FB /* FocusTimerNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F6B4A2A3A579E0B0E320FA3 /* FocusTimerNotifications.swift */; };
@@ -50,10 +50,11 @@
 		6A6312A29C32B3EC88264E6C /* EmberWorkshopTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 518D238BF361467196E889EF /* EmberWorkshopTests.swift */; };
 		6B6AFEB0DB5A791076A68D90 /* AquariumTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACDDC82A92E17C2013FF9B51 /* AquariumTests.swift */; };
 		6C018E6B02C043661FF9243F /* ember-workshop-rank-1.gif in Resources */ = {isa = PBXBuildFile; fileRef = 40C3DBAD7FAAB5E4656786D7 /* ember-workshop-rank-1.gif */; };
-		6CE15C4EFFC811D01CEEF4AA /* debug-collection-mountain.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 52613D27232C580631A59153 /* debug-collection-mountain.jpg */; };
 		6D1DA9DDDE96B3C6BD823EB9 /* shell-harbor-rank-2.gif in Resources */ = {isa = PBXBuildFile; fileRef = 95AE919AD1D89FB34DAC4697 /* shell-harbor-rank-2.gif */; };
 		6D60FA118D665FA1A95D1B4D /* freesound_community-fluorescent-lamp-flickering-17625.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = F9A6145BC9AB65BCC8809700 /* freesound_community-fluorescent-lamp-flickering-17625.mp3 */; };
+		6E81B30FF3E1608A53AA0907 /* freesound_community-water-stream-looped-74059.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 0950C1E9B9EA37DBE1387FC0 /* freesound_community-water-stream-looped-74059.mp3 */; };
 		7261FA3D3E6285E5EFD08E54 /* freesound_community-train-pass-by-l-r-60744.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = D8F7FA5B8D33E0BE2F0DF6A0 /* freesound_community-train-pass-by-l-r-60744.mp3 */; };
+		7272F94B78E542CDB77410F5 /* rooftop-lofi-tech-loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = BAEE88B6A2502ECF7F9CAA08 /* rooftop-lofi-tech-loop.wav */; };
 		76474C43D345DA00A52B68DC /* pages.wav in Resources */ = {isa = PBXBuildFile; fileRef = 4E8E63C771F910D2B627C344 /* pages.wav */; };
 		78DF40F42DD177AE19542643 /* aquarium-night-rank-3.gif in Resources */ = {isa = PBXBuildFile; fileRef = 350E3B647F060AFF9DAEB68A /* aquarium-night-rank-3.gif */; };
 		7920EBE9836F5D128078CC01 /* grinder.wav in Resources */ = {isa = PBXBuildFile; fileRef = 4AC3EA58B59765F176D5DB2F /* grinder.wav */; };
@@ -64,12 +65,13 @@
 		7F9B03084A3B49038D04C4AC /* NowPlayingHitAreaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 401144BE9AED452EB186074E /* NowPlayingHitAreaTests.swift */; };
 		826C66119E2F97D38070A7CB /* EmberWorkshopTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7824B71764068C40B5D0B196 /* EmberWorkshopTests.swift */; };
 		82C6D8DD3BC41FEB99A07994 /* CollectionPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A055FC5381635DEDDE50075 /* CollectionPage.swift */; };
+		83292F7962419C4D1259BFC8 /* dragon-studio-ocean-waves-376898.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = BAF888F176AABD754D6BF9C6 /* dragon-studio-ocean-waves-376898.mp3 */; };
 		849C40294903C05897F28C67 /* aquarium-night-rank-5.gif in Resources */ = {isa = PBXBuildFile; fileRef = 9E4811F85C6DFECC9AA1398A /* aquarium-night-rank-5.gif */; };
 		888FE10DB2665310E0D9A535 /* CollectionStory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A79CBB784F7C5184AAB74603 /* CollectionStory.swift */; };
 		88966C14F732741677FDB9C1 /* aquarium-night-rank-1.gif in Resources */ = {isa = PBXBuildFile; fileRef = 878488186705B34D59C5B6C4 /* aquarium-night-rank-1.gif */; };
 		891185E932C88E3E67A16D02 /* aquarium-pump.wav in Resources */ = {isa = PBXBuildFile; fileRef = 626B88AF875CEE2A5792C717 /* aquarium-pump.wav */; };
+		8AA1F448730B432791322CCE /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AA1F448730B432791322CCF /* OnboardingView.swift */; };
 		8C7B2C7BC939B0D296091987 /* rooftop-leaves-loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = 3214780D9F3DB2D168ED3F37 /* rooftop-leaves-loop.wav */; };
-		8DDA65D9F204181B2CB5815D /* debug-collection-moon.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4D77CBFB96EA60B8C211E6A1 /* debug-collection-moon.jpg */; };
 		915492771A223EC5DB6F4F5B /* SoundAndSessionSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6629C4D13A4A071C392C61AA /* SoundAndSessionSheets.swift */; };
 		9277EC628159828A111B03E7 /* CollectionStorySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4412B50ED9061444F85C797E /* CollectionStorySheet.swift */; };
 		9593BF82A348EEF683EC889A /* LofiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E4D4D9DDCEA7A4F4895A5CA /* LofiApp.swift */; };
@@ -87,6 +89,7 @@
 		C122175B9DDE74D893D96C1A /* aquarium-bubbles.wav in Resources */ = {isa = PBXBuildFile; fileRef = 3818F256F7E5CF9F30E282B5 /* aquarium-bubbles.wav */; };
 		C12BE49B6FDB733D3E76FEBB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45C6492634CD6B088A673186 /* ContentView.swift */; };
 		C1FBA7B78278AB5D5E3D4155 /* StartModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 499460FEADE86BFD7ADAEA9B /* StartModeTests.swift */; };
+		C32DABC913070AF407C2EE9B /* shrine-sakura-loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = 73CA8BE79186C037FB9552F6 /* shrine-sakura-loop.wav */; };
 		C77E42151C1DC28FAED8FCB4 /* festival-taiko.wav in Resources */ = {isa = PBXBuildFile; fileRef = EC8CE5A55134DA3E67BCB177 /* festival-taiko.wav */; };
 		CD97A2B68A8E7BEB95A731D7 /* timer-chime.wav in Resources */ = {isa = PBXBuildFile; fileRef = 378A8A0F24489B47CCF47E2A /* timer-chime.wav */; };
 		CDC16ABEBFD6459E4A516227 /* rain.wav in Resources */ = {isa = PBXBuildFile; fileRef = 5A82D0A5947A7D45B97693BA /* rain.wav */; };
@@ -97,24 +100,18 @@
 		D33C5806A14973CD3327EB51 /* rooftop-rank-2.gif in Resources */ = {isa = PBXBuildFile; fileRef = 6B8333B4E4EB5720AD26A0EC /* rooftop-rank-2.gif */; };
 		D702146D5145B1DC18D39974 /* StartModeControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66EEF48E78F1262BF9070495 /* StartModeControl.swift */; };
 		D7AF30E5AF9F15FA319FCAC9 /* FocusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AC01BBDC84C842429A6DCDE /* FocusTests.swift */; };
+		D861B14B80EC4C3CEE19AA33 /* aquarium-almost-light-loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = 067606FEFF640EC1C033EC10 /* aquarium-almost-light-loop.wav */; };
 		DA4C70F8FFF945A209B41B9A /* freesound_community-054558_water-dripping-40569.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 0589F42C5939AD58B630A6B5 /* freesound_community-054558_water-dripping-40569.mp3 */; };
 		DC9006EA95C0F466C8881ABD /* festival-kettle.wav in Resources */ = {isa = PBXBuildFile; fileRef = D7E0E317D958BB414530C298 /* festival-kettle.wav */; };
 		DE4695555B2E837DEF600D37 /* shrine-rank-5.gif in Resources */ = {isa = PBXBuildFile; fileRef = 2466BBA9B81128944D1E7537 /* shrine-rank-5.gif */; };
+		E00B1E9CAFF5458D0D3B88FE /* freesound_community-birds-chirping-ambiance-26052.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 5BB1A1AFD514C6EF11057B8B /* freesound_community-birds-chirping-ambiance-26052.mp3 */; };
 		E0224402611AE0A81D336E6B /* ShellHarborTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61678A58A54AF5ABAAEC4FFE /* ShellHarborTests.swift */; };
-		E0A165D4D1FA806032BF4F19 /* debug-collection-library.gif in Resources */ = {isa = PBXBuildFile; fileRef = 6A2B769CEE047EF6BF1B91A7 /* debug-collection-library.gif */; };
-		E0C83A2B43AEC308AF7624EA /* debug-collection-forest.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5F17E7518507780AF1240769 /* debug-collection-forest.jpg */; };
 		E64D77BF1D7577FC14F0B68A /* AquariumTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D50B8A46F3D495D8E9D9FC2C /* AquariumTests.swift */; };
 		E884F4E6EE7D737C0FB3A546 /* aquarium-writing.wav in Resources */ = {isa = PBXBuildFile; fileRef = EF15E3944F115242EC483B3D /* aquarium-writing.wav */; };
 		F18A2BCE85850B64DF60D6AD /* shrine-birds-calm-173695.wav in Resources */ = {isa = PBXBuildFile; fileRef = 58D3534669815F71DBCF4178 /* shrine-birds-calm-173695.wav */; };
 		F45A794142E43531A8F80E29 /* freesound_community-slower-mechanical-keyboard-typing-19960.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 71AB2A4F15A40DE5A1378313 /* freesound_community-slower-mechanical-keyboard-typing-19960.mp3 */; };
 		F6DFFF9E04AAE67C4565B620 /* MusicSpectrum.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BD89BEB7D309F3EDDD19BC5 /* MusicSpectrum.swift */; };
 		FBF318F288A029AFD802F67D /* ScreenGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03D6D286D17933FCF573F173 /* ScreenGuide.swift */; };
-		FCFEC4B6D6F165D3E2B4A687 /* music.wav in Resources */ = {isa = PBXBuildFile; fileRef = 4777DF177F422A88BE50845F /* music.wav */; };
-		6E81B30FF3E1608A53AA0907 /* freesound_community-water-stream-looped-74059.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 0950C1E9B9EA37DBE1387FC0 /* freesound_community-water-stream-looped-74059.mp3 */; };
-		E00B1E9CAFF5458D0D3B88FE /* freesound_community-birds-chirping-ambiance-26052.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 5BB1A1AFD514C6EF11057B8B /* freesound_community-birds-chirping-ambiance-26052.mp3 */; };
-		83292F7962419C4D1259BFC8 /* dragon-studio-ocean-waves-376898.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = BAF888F176AABD754D6BF9C6 /* dragon-studio-ocean-waves-376898.mp3 */; };
-		5CDDFF05AA9C94692DCB9E90 /* harbor-fish-splash.wav in Resources */ = {isa = PBXBuildFile; fileRef = ECFB601B15C1464777204133 /* harbor-fish-splash.wav */; };
-		4E91B8EFE33C1CB3D8C38653 /* harbor-boat-horn.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0F38F954512BBE77D2E477BD /* harbor-boat-horn.wav */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -135,18 +132,20 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		8AA1F448730B432791322CCF /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		03D6D286D17933FCF573F173 /* ScreenGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenGuide.swift; sourceTree = "<group>"; };
 		03D762B9FA1A376F58FDC62B /* festival-karakuri-rank-4.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "festival-karakuri-rank-4.gif"; sourceTree = "<group>"; };
 		0523E1FA7D0E2A0D6BF8BF70 /* shrine-rank-1.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "shrine-rank-1.gif"; sourceTree = "<group>"; };
 		0589F42C5939AD58B630A6B5 /* freesound_community-054558_water-dripping-40569.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "freesound_community-054558_water-dripping-40569.mp3"; sourceTree = "<group>"; };
 		05FD880339F7983F6DEFDA07 /* festival-crowd.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "festival-crowd.wav"; sourceTree = "<group>"; };
+		067606FEFF640EC1C033EC10 /* aquarium-almost-light-loop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "aquarium-almost-light-loop.wav"; sourceTree = "<group>"; };
 		0718BBA1DBB29E31D7B35021 /* water.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = water.wav; sourceTree = "<group>"; };
 		0771CD01D933BCE12B336EE2 /* festival-distant.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "festival-distant.wav"; sourceTree = "<group>"; };
 		090918C71D3035F9B457A267 /* shell-harbor-rank-1.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "shell-harbor-rank-1.gif"; sourceTree = "<group>"; };
+		0950C1E9B9EA37DBE1387FC0 /* freesound_community-water-stream-looped-74059.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "freesound_community-water-stream-looped-74059.mp3"; sourceTree = "<group>"; };
 		0A9ECA98BA339F9075B98C0D /* SettingsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPage.swift; sourceTree = "<group>"; };
 		0BD45CE272D01FBCFEBDFBCA /* rooftop-rank-5.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "rooftop-rank-5.gif"; sourceTree = "<group>"; };
 		0E4D4D9DDCEA7A4F4895A5CA /* LofiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LofiApp.swift; sourceTree = "<group>"; };
+		0F38F954512BBE77D2E477BD /* harbor-boat-horn.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "harbor-boat-horn.wav"; sourceTree = "<group>"; };
 		160FBE15081D727466E2337E /* LofiUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LofiUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		193D0A5BC6C5624E4724E2E9 /* rooftop-rank-1.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "rooftop-rank-1.gif"; sourceTree = "<group>"; };
 		1C8017E8A42BE5A7041F79B7 /* FocusModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusModels.swift; sourceTree = "<group>"; };
@@ -169,34 +168,31 @@
 		4412B50ED9061444F85C797E /* CollectionStorySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionStorySheet.swift; sourceTree = "<group>"; };
 		453C71B3CD411D8D1643950D /* ember-workshop-rank-3.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "ember-workshop-rank-3.gif"; sourceTree = "<group>"; };
 		45C6492634CD6B088A673186 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		4777DF177F422A88BE50845F /* music.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = music.wav; sourceTree = "<group>"; };
 		499460FEADE86BFD7ADAEA9B /* StartModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartModeTests.swift; sourceTree = "<group>"; };
 		4AC01BBDC84C842429A6DCDE /* FocusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusTests.swift; sourceTree = "<group>"; };
 		4AC3EA58B59765F176D5DB2F /* grinder.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = grinder.wav; sourceTree = "<group>"; };
-		4D77CBFB96EA60B8C211E6A1 /* debug-collection-moon.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "debug-collection-moon.jpg"; sourceTree = "<group>"; };
 		4E8E63C771F910D2B627C344 /* pages.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = pages.wav; sourceTree = "<group>"; };
 		4EA493D83FB886ABF194524A /* SoundscapePlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundscapePlayer.swift; sourceTree = "<group>"; };
 		518D238BF361467196E889EF /* EmberWorkshopTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmberWorkshopTests.swift; sourceTree = "<group>"; };
-		52613D27232C580631A59153 /* debug-collection-mountain.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "debug-collection-mountain.jpg"; sourceTree = "<group>"; };
 		53C6DEB656F71465042DABE6 /* shrine-wind-chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "shrine-wind-chime.wav"; sourceTree = "<group>"; };
 		56A76C060BFEB9E797928820 /* shrine-rank-4.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "shrine-rank-4.gif"; sourceTree = "<group>"; };
 		577863B14FD417D134614482 /* bellows.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = bellows.wav; sourceTree = "<group>"; };
 		58D3534669815F71DBCF4178 /* shrine-birds-calm-173695.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "shrine-birds-calm-173695.wav"; sourceTree = "<group>"; };
 		5A82D0A5947A7D45B97693BA /* rain.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = rain.wav; sourceTree = "<group>"; };
-		5F17E7518507780AF1240769 /* debug-collection-forest.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "debug-collection-forest.jpg"; sourceTree = "<group>"; };
+		5BB1A1AFD514C6EF11057B8B /* freesound_community-birds-chirping-ambiance-26052.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "freesound_community-birds-chirping-ambiance-26052.mp3"; sourceTree = "<group>"; };
 		61678A58A54AF5ABAAEC4FFE /* ShellHarborTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellHarborTests.swift; sourceTree = "<group>"; };
 		6240BE902CCE79D99FB669A2 /* ember-workshop-rank-5.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "ember-workshop-rank-5.gif"; sourceTree = "<group>"; };
 		626B88AF875CEE2A5792C717 /* aquarium-pump.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "aquarium-pump.wav"; sourceTree = "<group>"; };
 		643A5705FFC9FC97CF444064 /* freesound_community-road-7016.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "freesound_community-road-7016.mp3"; sourceTree = "<group>"; };
 		6629C4D13A4A071C392C61AA /* SoundAndSessionSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundAndSessionSheets.swift; sourceTree = "<group>"; };
 		66EEF48E78F1262BF9070495 /* StartModeControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartModeControl.swift; sourceTree = "<group>"; };
-		6A2B769CEE047EF6BF1B91A7 /* debug-collection-library.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "debug-collection-library.gif"; sourceTree = "<group>"; };
 		6AABA80A011F0A3D406AA903 /* embers.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = embers.wav; sourceTree = "<group>"; };
 		6B8333B4E4EB5720AD26A0EC /* rooftop-rank-2.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "rooftop-rank-2.gif"; sourceTree = "<group>"; };
 		6BD89BEB7D309F3EDDD19BC5 /* MusicSpectrum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicSpectrum.swift; sourceTree = "<group>"; };
 		6CD982B8038DAB5622E331A9 /* rooftop-rank-4.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "rooftop-rank-4.gif"; sourceTree = "<group>"; };
 		6D560C67C9AE8936502E65BB /* festival-karakuri-rank-5.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "festival-karakuri-rank-5.gif"; sourceTree = "<group>"; };
 		71AB2A4F15A40DE5A1378313 /* freesound_community-slower-mechanical-keyboard-typing-19960.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "freesound_community-slower-mechanical-keyboard-typing-19960.mp3"; sourceTree = "<group>"; };
+		73CA8BE79186C037FB9552F6 /* shrine-sakura-loop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "shrine-sakura-loop.wav"; sourceTree = "<group>"; };
 		73CDFB4807EBFA218431AF12 /* aquarium-night-rank-2.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "aquarium-night-rank-2.gif"; sourceTree = "<group>"; };
 		76AF245D01F4DBB2865FDFDE /* aquarium-vent.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "aquarium-vent.wav"; sourceTree = "<group>"; };
 		7824B71764068C40B5D0B196 /* EmberWorkshopTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmberWorkshopTests.swift; sourceTree = "<group>"; };
@@ -204,8 +200,8 @@
 		802910155F6E669F7B20CE51 /* ember-workshop-rank-2.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "ember-workshop-rank-2.gif"; sourceTree = "<group>"; };
 		86586EA51E3B1EE2067A84E2 /* LofiTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LofiTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		878488186705B34D59C5B6C4 /* aquarium-night-rank-1.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "aquarium-night-rank-1.gif"; sourceTree = "<group>"; };
-		87D57B79C06D653E677E6FE3 /* debug-collection-flowers.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "debug-collection-flowers.jpg"; sourceTree = "<group>"; };
 		8A055FC5381635DEDDE50075 /* CollectionPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionPage.swift; sourceTree = "<group>"; };
+		8AA1F448730B432791322CCF /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		8B95384D2AAC54830B8E7169 /* clockwork.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = clockwork.wav; sourceTree = "<group>"; };
 		95AE919AD1D89FB34DAC4697 /* shell-harbor-rank-2.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "shell-harbor-rank-2.gif"; sourceTree = "<group>"; };
 		9E4811F85C6DFECC9AA1398A /* aquarium-night-rank-5.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "aquarium-night-rank-5.gif"; sourceTree = "<group>"; };
@@ -221,6 +217,8 @@
 		B3BBD0490F82C3D0C6A121F4 /* festival-karakuri-rank-2.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "festival-karakuri-rank-2.gif"; sourceTree = "<group>"; };
 		B50B2AA1C5562D083BE233B2 /* NowPlayingPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingPanel.swift; sourceTree = "<group>"; };
 		BAD3AFCE5CA09F44DC87C2BE /* shrine-rank-3.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "shrine-rank-3.gif"; sourceTree = "<group>"; };
+		BAEE88B6A2502ECF7F9CAA08 /* rooftop-lofi-tech-loop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "rooftop-lofi-tech-loop.wav"; sourceTree = "<group>"; };
+		BAF888F176AABD754D6BF9C6 /* dragon-studio-ocean-waves-376898.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "dragon-studio-ocean-waves-376898.mp3"; sourceTree = "<group>"; };
 		BB9AD509D4CA59B96E016BD4 /* SceneViewport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneViewport.swift; sourceTree = "<group>"; };
 		BD238464F0C206663C49232B /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		C75DB9E35D44CF57CA5B7322 /* rooftop-rank-3.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "rooftop-rank-3.gif"; sourceTree = "<group>"; };
@@ -232,9 +230,10 @@
 		D8F7FA5B8D33E0BE2F0DF6A0 /* freesound_community-train-pass-by-l-r-60744.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "freesound_community-train-pass-by-l-r-60744.mp3"; sourceTree = "<group>"; };
 		DBABBC031CFB5E30EFA32B07 /* SettingsArtwork.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = SettingsArtwork.xcassets; sourceTree = "<group>"; };
 		E50612FF4CAE1D4C5B0F3A42 /* wind.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = wind.wav; sourceTree = "<group>"; };
-		E7C8BAAD9C960F0D4612D8B8 /* Lofi.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Lofi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E7C8BAAD9C960F0D4612D8B8 /* Lofi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lofi.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E88D148330F394CE9FE76E87 /* ember-workshop-rank-4.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "ember-workshop-rank-4.gif"; sourceTree = "<group>"; };
 		EC8CE5A55134DA3E67BCB177 /* festival-taiko.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "festival-taiko.wav"; sourceTree = "<group>"; };
+		ECFB601B15C1464777204133 /* harbor-fish-splash.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "harbor-fish-splash.wav"; sourceTree = "<group>"; };
 		EF15E3944F115242EC483B3D /* aquarium-writing.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "aquarium-writing.wav"; sourceTree = "<group>"; };
 		F29BC7F800DADBE47879D18A /* FocusStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusStore.swift; sourceTree = "<group>"; };
 		F3823DCA8E74C141FB7D37A6 /* aquarium-deep.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "aquarium-deep.wav"; sourceTree = "<group>"; };
@@ -242,11 +241,6 @@
 		FA6E7AB8EEB62F4B51F245D4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		FE3D84D34642E2713532F864 /* shrine-rank-2.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "shrine-rank-2.gif"; sourceTree = "<group>"; };
 		FF04CCF89E6713B17F3DD36A /* brush.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = brush.wav; sourceTree = "<group>"; };
-		0950C1E9B9EA37DBE1387FC0 /* freesound_community-water-stream-looped-74059.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "freesound_community-water-stream-looped-74059.mp3"; sourceTree = "<group>"; };
-		5BB1A1AFD514C6EF11057B8B /* freesound_community-birds-chirping-ambiance-26052.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "freesound_community-birds-chirping-ambiance-26052.mp3"; sourceTree = "<group>"; };
-		BAF888F176AABD754D6BF9C6 /* dragon-studio-ocean-waves-376898.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "dragon-studio-ocean-waves-376898.mp3"; sourceTree = "<group>"; };
-		ECFB601B15C1464777204133 /* harbor-fish-splash.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "harbor-fish-splash.wav"; sourceTree = "<group>"; };
-		0F38F954512BBE77D2E477BD /* harbor-boat-horn.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "harbor-boat-horn.wav"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -254,7 +248,6 @@
 			isa = PBXGroup;
 			children = (
 				320A8A789D0F99260BB14D28 /* Audio */,
-				352848D10D39BECEA9CD489A /* DebugCollections */,
 				D1444958F4FC3CDAB05C46E5 /* Localizable.strings */,
 				09871E61108DCDC488B01D49 /* Scenes */,
 				9A41B626E29111710CB9B7C2 /* Settings */,
@@ -364,7 +357,9 @@
 				D8F7FA5B8D33E0BE2F0DF6A0 /* freesound_community-train-pass-by-l-r-60744.mp3 */,
 				4AC3EA58B59765F176D5DB2F /* grinder.wav */,
 				2A5613343B0D47DEE14F8CE1 /* hammer.wav */,
-				4777DF177F422A88BE50845F /* music.wav */,
+				BAEE88B6A2502ECF7F9CAA08 /* rooftop-lofi-tech-loop.wav */,
+				067606FEFF640EC1C033EC10 /* aquarium-almost-light-loop.wav */,
+				73CA8BE79186C037FB9552F6 /* shrine-sakura-loop.wav */,
 				4E8E63C771F910D2B627C344 /* pages.wav */,
 				5A82D0A5947A7D45B97693BA /* rain.wav */,
 				58D3534669815F71DBCF4178 /* shrine-birds-calm-173695.wav */,
@@ -380,18 +375,6 @@
 				E50612FF4CAE1D4C5B0F3A42 /* wind.wav */,
 			);
 			path = Audio;
-			sourceTree = "<group>";
-		};
-		352848D10D39BECEA9CD489A /* DebugCollections */ = {
-			isa = PBXGroup;
-			children = (
-				87D57B79C06D653E677E6FE3 /* debug-collection-flowers.jpg */,
-				5F17E7518507780AF1240769 /* debug-collection-forest.jpg */,
-				6A2B769CEE047EF6BF1B91A7 /* debug-collection-library.gif */,
-				4D77CBFB96EA60B8C211E6A1 /* debug-collection-moon.jpg */,
-				52613D27232C580631A59153 /* debug-collection-mountain.jpg */,
-			);
-			path = DebugCollections;
 			sourceTree = "<group>";
 		};
 		4538382729E1BF157C5CBA2B /* LofiTests */ = {
@@ -542,9 +525,6 @@
 					1796A5B399708C28E8772869 = {
 						DevelopmentTeam = "";
 					};
-					6CA55022CD2D66C405BE53A3 = {
-						DevelopmentTeam = "";
-					};
 					B3C0DB0F0346853D00C673F7 = {
 						DevelopmentTeam = "";
 						TestTargetID = 6CA55022CD2D66C405BE53A3;
@@ -595,11 +575,6 @@
 				154AF1557DF23122FE3F5D25 /* birds.wav in Resources */,
 				2E12B4923E4071265599F3E8 /* brush.wav in Resources */,
 				3F368DB9AB38884BDA258436 /* clockwork.wav in Resources */,
-				0BD619AA50D0E7D823B5A661 /* debug-collection-flowers.jpg in Resources */,
-				E0C83A2B43AEC308AF7624EA /* debug-collection-forest.jpg in Resources */,
-				E0A165D4D1FA806032BF4F19 /* debug-collection-library.gif in Resources */,
-				8DDA65D9F204181B2CB5815D /* debug-collection-moon.jpg in Resources */,
-				6CE15C4EFFC811D01CEEF4AA /* debug-collection-mountain.jpg in Resources */,
 				6C018E6B02C043661FF9243F /* ember-workshop-rank-1.gif in Resources */,
 				1FC29FF0DBDB43B6AFF39F26 /* ember-workshop-rank-2.gif in Resources */,
 				057B85DAFDCF6FF0DEAC2D47 /* ember-workshop-rank-3.gif in Resources */,
@@ -624,7 +599,9 @@
 				7261FA3D3E6285E5EFD08E54 /* freesound_community-train-pass-by-l-r-60744.mp3 in Resources */,
 				7920EBE9836F5D128078CC01 /* grinder.wav in Resources */,
 				23C2337BB065E8A4121DE7A2 /* hammer.wav in Resources */,
-				FCFEC4B6D6F165D3E2B4A687 /* music.wav in Resources */,
+				7272F94B78E542CDB77410F5 /* rooftop-lofi-tech-loop.wav in Resources */,
+				D861B14B80EC4C3CEE19AA33 /* aquarium-almost-light-loop.wav in Resources */,
+				C32DABC913070AF407C2EE9B /* shrine-sakura-loop.wav in Resources */,
 				76474C43D345DA00A52B68DC /* pages.wav in Resources */,
 				CDC16ABEBFD6459E4A516227 /* rain.wav in Resources */,
 				14E46735CC9AF03434833C97 /* rooftop-rank-1.gif in Resources */,
@@ -761,6 +738,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 9927M765H2;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Lofi/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "lo-fi";
@@ -775,9 +753,10 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.hashinokuchi.lofi;
 				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -854,7 +833,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				EXCLUDED_SOURCE_FILE_NAMES = "debug-collection-*";
+				DEVELOPMENT_TEAM = 9927M765H2;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Lofi/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "lo-fi";
@@ -869,9 +848,10 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.hashinokuchi.lofi;
 				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};

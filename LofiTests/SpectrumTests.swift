@@ -81,26 +81,20 @@ final class SpectrumTests: XCTestCase {
         XCTAssertEqual(audio.playingSounds, [.rooftopLantern])
     }
 
-    @MainActor func testCollectionListIsSilentBeforeAndAfterDetail() {
+    @MainActor func testClosingCollectionDetailRestoresWorkAudio() {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let store = FocusStore(persistenceURL: url, startTimer: false)
         defer { store.audio.stopAll() }
 
         store.syncAudio()
-        XCTAssertTrue(store.audio.playingSounds.contains(.rooftopLantern))
-        store.setCollectionListVisible(true)
-        store.syncAudio()
-        XCTAssertTrue(store.audio.playingSounds.isEmpty)
+        let workSounds = store.audio.playingSounds
+        XCTAssertTrue(workSounds.contains(.rooftopLantern))
 
         store.previewCollectionAudio(rank: 1, world: .shrine)
         XCTAssertTrue(store.audio.playingSounds.contains(.water))
         XCTAssertFalse(store.audio.playingSounds.contains(.rooftopLantern))
         store.endCollectionAudioPreview()
-        store.syncAudio()
-        XCTAssertTrue(store.audio.playingSounds.isEmpty)
-
-        store.setCollectionListVisible(false)
-        XCTAssertTrue(store.audio.playingSounds.contains(.rooftopLantern))
+        XCTAssertEqual(store.audio.playingSounds, workSounds)
     }
 
     @MainActor func testAmbienceAndChimeMoveSpectrumWithMusicOffAndSilenceClearsIt() async throws {

@@ -237,51 +237,57 @@ struct SoundMix: Codable, Equatable {
     var enabled: [String: Bool] = ["music": true, "pages": true, "wind": true, "rain": true, "fire": true]
     var volumes: [String: Double] = ["music": 0.32, "pages": 0.80, "wind": 0.30, "rain": 0.45, "fire": 0.40, "embers": 0.25, "bellows": 0.20, "hammer": 0.14, "grinder": 0.13, "clockwork": 0.16, "festival-distant": 0.18, "festival-taiko": 0.25, "festival-flute": 0.20, "festival-kettle": 0.30, "festival-crowd": 0.18, "aquarium-writing": 0.22, "aquarium-pump": 0.18, "aquarium-bubbles": 0.22, "aquarium-vent": 0.12, "aquarium-deep": 0.16, "rooftop-lantern": 0.30, "rooftop-leaves": 0.90, "rooftop-car": 0.30, "rooftop-train": 0.15]
 
-    // Effect levels captured from the reference iPhone. BGM keeps its own defaults.
-    fileprivate static let effectVolumeDefaults: [FocusWorld: [Int: [SoundKind: Double]]] = [
+    // Mixer levels captured from the reference iPhone, by world and rank.
+    private static let rankedVolumeDefaults: [FocusWorld: [Int: [SoundKind: Double]]] = [
         .rooftop: [
-            1: [.rooftopLantern: 0.3],
-            2: [.rooftopLantern: 0.3, .pages: 0.8],
-            3: [.rooftopLantern: 0.3, .pages: 0.8, .rooftopLeaves: 0.9],
-            4: [.rooftopLantern: 0.10834818775995245, .pages: 0.8, .rooftopLeaves: 0.7050505050505051, .rooftopCar: 0.3],
-            5: [.rooftopLantern: 0.3, .pages: 0.8, .rooftopLeaves: 0.7011883541295305, .rooftopCar: 0.3, .rooftopTrain: 0.050415923945335644],
+            1: [.rooftopLantern: 0.5022875816993464],
+            2: [.rooftopLantern: 0.3, .pages: 0.7031194295900178],
+            3: [.rooftopLantern: 0.3, .pages: 0.7031194295900178, .rooftopLeaves: 0.7069815805109922],
+            4: [.rooftopLantern: 0.2068330362448009, .pages: 0.7011883541295305, .rooftopLeaves: 0.7050505050505051, .rooftopCar: 0.20297088532382632],
+            5: [.music: 0.6059421861560899, .rooftopLantern: 0.2049019607843137, .pages: 0.7031194295900178, .rooftopLeaves: 0.40959595959595957, .rooftopCar: 0.20297088532382632, .rooftopTrain: 0.050415923945335644],
         ],
         .shrine: [
-            1: [.water: 0.20876411170528794],
-            2: [.water: 0.10255496137849068, .brush: 0.7089126559714793],
-            3: [.water: 0.05234699940582285, .brush: 0.8035353535353534, .wind: 0.8016042780748661],
-            4: [.water: 0.050415923945335644, .brush: 0.8035353535353534, .wind: 0.8035353535353534, .bell: 0.2068330362448009],
-            5: [.water: 0.05620915032679726, .brush: 0.8016042780748661, .wind: 0.8073975044563279, .bell: 0.10255496137849068, .birds: 0.9097445038621509],
+            1: [.water: 0.405733808674985],
+            2: [.water: 0.20876411170528794, .brush: 0.9039512774806892],
+            3: [.water: 0.10641711229946509, .brush: 0.8035353535353534, .wind: 1],
+            4: [.water: 0.050415923945335644, .brush: 0.8035353535353534, .wind: 1, .bell: 0.2068330362448009],
+            5: [.music: 0.5026364010321228, .water: 0.05620915032679726, .brush: 0.30918003565062374, .wind: 0.30145573380867474, .bell: 0.10255496137849068, .birds: 0.6007724301841948],
         ],
         .shellHarbor: [
-            1: [.water: 0.7050505050505051],
-            2: [.water: 0.6046345811051691, .harborSplash: 1],
-            3: [.water: 0.6046345811051691, .harborSplash: 0.7011883541295305, .birds: 0.10448603683897788],
-            4: [.water: 0.6046345811051691, .harborSplash: 0.7069815805109922, .birds: 0.10834818775995245],
-            5: [.water: 0.30145573380867474, .harborSplash: 0.7069815805109922, .birds: 0.10062388591800348, .harborHorn: 0.05620915032679726, .harborWaves: 0.5042186571598334],
+            1: [.water: 0.8054664289958409],
+            2: [.water: 0.8054664289958409, .harborSplash: 1],
+            3: [.water: 0.8073975044563279, .harborSplash: 0.7011883541295305, .birds: 0.10448603683897788],
+            4: [.water: 0.8035353535353534, .harborSplash: 0.7069815805109922, .birds: 0.10834818775995245],
+            5: [.water: 0.30145573380867474, .harborSplash: 0.5042186571598334, .birds: 0.10062388591800348, .harborHorn: 0.05620915032679726, .harborWaves: 0.5042186571598334],
         ],
         .emberWorkshop: [
-            1: [.embers: 0.5022875816993464],
-            2: [.embers: 0.5061497326203208, .bellows: 0.30145573380867474],
-            3: [.embers: 0.508080808080808, .bellows: 0.30918003565062374, .hammer: 0.05234699940582285],
-            4: [.embers: 0.5022875816993464, .bellows: 0.30724896019013653, .hammer: 0.05234699940582285, .grinder: 0.1566250742721329],
+            1: [.embers: 0.902020202020202],
+            2: [.embers: 0.7031194295900178, .bellows: 0.30145573380867474],
+            3: [.embers: 0.7069815805109922, .bellows: 0.30918003565062374, .hammer: 0.05234699940582285],
+            4: [.embers: 0.7089126559714793, .bellows: 0.30724896019013653, .hammer: 0.05234699940582285, .grinder: 0.1566250742721329],
             5: [.embers: 0.5042186571598334, .bellows: 0.3033868092691621, .hammer: 0.05620915032679726, .grinder: 0.05427807486631006, .clockwork: 0.7050505050505051],
         ],
         .festival: [
-            1: [.festivalWind: 0.6007724301841948],
-            2: [.festivalWind: 0.30918003565062374, .festivalDrum: 0.25],
-            3: [.festivalWind: 0.30918003565062374, .festivalDrum: 0.10641711229946509, .festivalFlute: 1],
-            4: [.festivalWind: 0.30145573380867474, .festivalDrum: 0.10255496137849068, .festivalFlute: 1, .festivalKettle: 0.2531788472964943],
-            5: [.festivalWind: 0.3053178847296493, .festivalDrum: 0.10834818775995245, .festivalFlute: 1, .festivalKettle: 0.20876411170528794, .festivalCrowd: 0.30145573380867474],
+            1: [.festivalWind: 0.8035353535353534],
+            2: [.festivalWind: 0.5042186571598334, .festivalDrum: 0.25],
+            3: [.festivalWind: 0.500356506238859, .festivalDrum: 0.2068330362448009, .festivalFlute: 1],
+            4: [.festivalWind: 0.30145573380867474, .festivalDrum: 0.1527629233511585, .festivalFlute: 1, .festivalKettle: 0.2531788472964943],
+            5: [.festivalWind: 0.2049019607843137, .festivalDrum: 0.20297088532382632, .festivalFlute: 1, .festivalKettle: 0.20876411170528794, .festivalCrowd: 0.30145573380867474],
         ],
         .aquarium: [
             1: [.aquariumWriting: 1],
             2: [.aquariumWriting: 1, .aquariumPump: 0.05234699940582285],
-            3: [.aquariumWriting: 1, .aquariumPump: 0.050415923945335644, .aquariumSmallTank: 0.5061497326203208],
+            3: [.aquariumWriting: 1, .aquariumPump: 0.050415923945335644, .aquariumSmallTank: 0.30724896019013653],
             4: [.aquariumWriting: 1, .aquariumPump: 0.05814022578728447, .aquariumSmallTank: 0.2049019607843137, .aquariumBubbles: 0.40187165775401057],
-            5: [.aquariumWriting: 1, .aquariumPump: 0.01951871657754004, .aquariumSmallTank: 0.4076648841354722, .aquariumBubbles: 0.10255496137849068, .aquariumDeep: 1],
+            5: [.music: 0.5026364010321228, .aquariumWriting: 1, .aquariumPump: 0.01951871657754004, .aquariumSmallTank: 0.20103980986333927, .aquariumBubbles: 0.2049019607843137, .aquariumDeep: 0.6046345811051691],
         ],
     ]
+
+    fileprivate static func volumeDefaults(for world: FocusWorld, rank: Int) -> [SoundKind: Double] {
+        var defaults = rankedVolumeDefaults[world]?[rank] ?? [:]
+        defaults[.music] = rankedVolumeDefaults[world]?[5]?[.music]
+        return defaults
+    }
 
     mutating func restoreRooftopSoundDefaults(updatingPreviousDefaults: Bool) {
         let leaves = SoundKind.rooftopLeaves.rawValue
@@ -311,6 +317,10 @@ enum SoundKind: String, CaseIterable, Identifiable {
     case music, pages, wind, rain, fire, water, brush, bell, birds, embers, bellows, hammer, grinder, clockwork
     var id: String { rawValue }
     func resourceURL(for world: FocusWorld = .rooftop, in bundle: Bundle = .main) -> URL? {
+        if self == .music {
+            guard let track = world.musicTrack else { return nil }
+            return bundle.url(forResource: track.resource, withExtension: "wav")
+        }
         if world == .shrine {
             switch self {
             case .water:
@@ -356,7 +366,7 @@ enum SoundKind: String, CaseIterable, Identifiable {
         }
     }
     var unlockRank: Int {
-        switch self { case .harborSplash: 2; case .harborHorn, .harborWaves: 5; case .rooftopLantern: 1; case .rooftopLeaves: 3; case .rooftopCar: 4; case .rooftopTrain: 5; case .aquariumWriting: 1; case .aquariumPump: 2; case .aquariumSmallTank: 3; case .aquariumBubbles: 4; case .aquariumDeep: 5;  case .festivalWind: 1; case .festivalDrum: 2; case .festivalFlute: 3; case .festivalKettle: 4; case .festivalCrowd: 5; case .music: 1; case .pages: 2; case .wind: 3; case .rain: 4; case .fire, .birds: 5; case .water: 1; case .brush: 2; case .bell: 4; case .embers: 1; case .bellows: 2; case .hammer: 3; case .grinder: 4; case .clockwork: 5 }
+        switch self { case .harborSplash: 2; case .harborHorn, .harborWaves: 5; case .rooftopLantern: 1; case .rooftopLeaves: 3; case .rooftopCar: 4; case .rooftopTrain: 5; case .aquariumWriting: 1; case .aquariumPump: 2; case .aquariumSmallTank: 3; case .aquariumBubbles: 4; case .aquariumDeep: 5;  case .festivalWind: 1; case .festivalDrum: 2; case .festivalFlute: 3; case .festivalKettle: 4; case .festivalCrowd: 5; case .music: 5; case .pages: 2; case .wind: 3; case .rain: 4; case .fire, .birds: 5; case .water: 1; case .brush: 2; case .bell: 4; case .embers: 1; case .bellows: 2; case .hammer: 3; case .grinder: 4; case .clockwork: 5 }
     }
     var title: String {
         switch self { case .harborSplash: L10n.text("水しぶき"); case .harborHorn: L10n.text("汽笛"); case .harborWaves: L10n.text("波音"); case .rooftopLantern: L10n.text("ランタン"); case .rooftopLeaves: L10n.text("葉"); case .rooftopCar: L10n.text("車"); case .rooftopTrain: L10n.text("電車"); case .aquariumWriting: L10n.text("筆記音"); case .aquariumPump: L10n.text("機械音"); case .aquariumSmallTank: L10n.text("小水槽"); case .aquariumBubbles: L10n.text("気泡"); case .aquariumDeep: L10n.text("大水槽の環境音");  case .festivalWind: L10n.text("風"); case .festivalDrum: L10n.text("太鼓"); case .festivalFlute: L10n.text("笛"); case .festivalKettle: L10n.text("やかん"); case .festivalCrowd: L10n.text("人の気配"); case .music: L10n.text("BGM"); case .pages: L10n.text("キーボード"); case .wind: L10n.text("葉擦れ"); case .rain: L10n.text("雨"); case .fire: L10n.text("暖炉"); case .water: L10n.text("水音"); case .brush: L10n.text("筆音"); case .bell: L10n.text("風鈴"); case .birds: L10n.text("鳥の声"); case .embers: L10n.text("炉の火"); case .bellows: L10n.text("ふいご"); case .hammer: L10n.text("打鉄"); case .grinder: L10n.text("研磨輪"); case .clockwork: L10n.text("時計仕掛け") }
@@ -388,6 +398,7 @@ struct AppData: Codable {
     var mix = SoundMix()
     // Optional so saves created before rank-specific audio remain decodable.
     private var soundVolumesByWorldAndRank: [String: [Int: [String: Double]]]?
+    private var didAlignBGMWithRankFive: Bool? = true
     var rooftopSoundDefaultsVersion: Int? = 1
     var displayRank: Int?
     // Optional additions keep version-1 saves decodable without resetting rooftop progress.
@@ -444,14 +455,12 @@ struct AppData: Codable {
     }
     func soundMix(for world: FocusWorld, rank: Int) -> SoundMix {
         var soundMix = progress(for: world).mix
-        if let defaults = SoundMix.effectVolumeDefaults[world]?[rank] {
-            let previousDefaults = SoundMix().volumes
-            for (sound, volume) in defaults {
-                let key = sound.rawValue
-                // Legacy saves also contain untouched defaults. Preserve customized world-wide levels.
-                if soundMix.volumes[key] == nil || soundMix.volumes[key] == (previousDefaults[key] ?? sound.fallbackVolume) {
-                    soundMix.volumes[key] = volume
-                }
+        let previousDefaults = SoundMix().volumes
+        for (sound, volume) in SoundMix.volumeDefaults(for: world, rank: rank) {
+            let key = sound.rawValue
+            // Legacy saves also contain untouched defaults. Preserve customized world-wide levels.
+            if soundMix.volumes[key] == nil || soundMix.volumes[key] == (previousDefaults[key] ?? sound.fallbackVolume) {
+                soundMix.volumes[key] = volume
             }
         }
         if let rankVolumes = soundVolumesByWorldAndRank?[world.rawValue]?[rank] {
@@ -462,6 +471,39 @@ struct AppData: Codable {
     mutating func setSoundVolume(_ volume: Double, for sound: SoundKind, in world: FocusWorld, rank: Int) {
         if soundVolumesByWorldAndRank == nil { soundVolumesByWorldAndRank = [:] }
         soundVolumesByWorldAndRank?[world.rawValue, default: [:]][rank, default: [:]][sound.rawValue] = volume
+    }
+
+    mutating func alignSavedBGMWithRankFiveIfNeeded() {
+        guard didAlignBGMWithRankFive != true else { return }
+        let key = SoundKind.music.rawValue
+        for world in FocusWorld.allCases where world.musicTitle != nil {
+            guard var ranks = soundVolumesByWorldAndRank?[world.rawValue] else { continue }
+            let rankFiveVolume = ranks[5]?[key]
+            for rank in 1...4 {
+                if let rankFiveVolume {
+                    ranks[rank, default: [:]][key] = rankFiveVolume
+                } else {
+                    ranks[rank]?.removeValue(forKey: key)
+                }
+            }
+            soundVolumesByWorldAndRank?[world.rawValue] = ranks
+        }
+        didAlignBGMWithRankFive = true
+    }
+
+    mutating func resetSoundSettings(for world: FocusWorld, rank: Int) {
+        let defaults = SoundMix()
+        let volumes = SoundMix.volumeDefaults(for: world, rank: rank)
+        let unlocked = world.sounds.filter { world.unlockRank(for: $0) <= rank }
+        update(world) { progress in
+            for sound in unlocked {
+                progress.mix.enabled[sound.rawValue] = defaults.enabled[sound.rawValue]
+            }
+        }
+        for sound in unlocked {
+            let volume = volumes[sound] ?? defaults.volumes[sound.rawValue] ?? sound.fallbackVolume
+            setSoundVolume(volume, for: sound, in: world, rank: rank)
+        }
     }
     mutating func update(_ world: FocusWorld, _ change: (inout WorldProgress) -> Void) {
         var progress = progress(for: world)
@@ -554,6 +596,15 @@ enum FocusWorld: String, Codable, CaseIterable, Identifiable {
         if rank <= earlierNames.count { return L10n.text(earlierNames[rank - 1]) }
         return title
     }
+    var musicTitle: String? { musicTrack?.title }
+    fileprivate var musicTrack: (title: String, resource: String)? {
+        switch self {
+        case .rooftop: ("Lofi Tech", "rooftop-lofi-tech-loop")
+        case .shrine: ("Sakura", "shrine-sakura-loop")
+        case .aquarium: ("286 Almost Light", "aquarium-almost-light-loop")
+        case .shellHarbor, .emberWorkshop, .festival: nil
+        }
+    }
     var usesLightCanvas: Bool { self == .shellHarbor }
     var artworkSize: CGSize {
         switch self {
@@ -579,14 +630,15 @@ enum FocusWorld: String, Codable, CaseIterable, Identifiable {
         "\(resourcePrefix)-rank-\(min(5, max(1, rank)))"
     }
     var sounds: [SoundKind] {
-        switch self {
-        case .rooftop: [.music, .rooftopLantern, .pages, .rooftopLeaves, .rooftopCar, .rooftopTrain]
-        case .shrine: [.music, .water, .brush, .wind, .bell, .birds]
-        case .shellHarbor: [.music, .water, .harborSplash, .birds, .harborHorn, .harborWaves]
-        case .emberWorkshop: [.music, .embers, .bellows, .hammer, .grinder, .clockwork]
-        case .festival: [.music, .festivalWind, .festivalDrum, .festivalFlute, .festivalKettle, .festivalCrowd]
-        case .aquarium: [.music, .aquariumWriting, .aquariumPump, .aquariumSmallTank, .aquariumBubbles, .aquariumDeep]
+        let effects: [SoundKind] = switch self {
+        case .rooftop: [.rooftopLantern, .pages, .rooftopLeaves, .rooftopCar, .rooftopTrain]
+        case .shrine: [.water, .brush, .wind, .bell, .birds]
+        case .shellHarbor: [.water, .harborSplash, .birds, .harborHorn, .harborWaves]
+        case .emberWorkshop: [.embers, .bellows, .hammer, .grinder, .clockwork]
+        case .festival: [.festivalWind, .festivalDrum, .festivalFlute, .festivalKettle, .festivalCrowd]
+        case .aquarium: [.aquariumWriting, .aquariumPump, .aquariumSmallTank, .aquariumBubbles, .aquariumDeep]
         }
+        return musicTrack == nil ? effects : [.music] + effects
     }
     func unlockRank(for sound: SoundKind) -> Int {
         self == .shellHarbor && sound == .birds ? 3 : sound.unlockRank
@@ -680,8 +732,6 @@ struct CollectionEntry: Identifiable, Equatable {
         case emberWorkshop
         case festival
         case aquarium
-        case animation(String, CGSize)
-        case image(String, CGSize)
 
         var size: CGSize {
             switch self {
@@ -691,7 +741,6 @@ struct CollectionEntry: Identifiable, Equatable {
             case .emberWorkshop: FocusWorld.emberWorkshop.artworkSize
             case .festival: FocusWorld.festival.artworkSize
             case .aquarium: FocusWorld.aquarium.artworkSize
-            case .animation(_, let size), .image(_, let size): size
             }
         }
     }
@@ -701,27 +750,10 @@ struct CollectionEntry: Identifiable, Equatable {
     let artwork: Artwork
     var isNew = false
     var world: FocusWorld? { FocusWorld(rawValue: id) }
-    var isSample: Bool { world == nil }
     func artworkSize(at rank: Int? = nil) -> CGSize {
         world?.artworkSize(for: rank ?? self.rank) ?? artwork.size
     }
 
-    #if DEBUG
-    static var debugSamples: [CollectionEntry] {
-        [
-        .init(id: "debug-library", title: L10n.text("雨音の書斎"), rank: 5,
-              artwork: .animation("debug-collection-library", CGSize(width: 836, height: 471))),
-        .init(id: "debug-flowers", title: L10n.text("路地裏の花工房"), rank: 5,
-              artwork: .image("debug-collection-flowers", CGSize(width: 852, height: 1846))),
-        .init(id: "debug-forest", title: L10n.text("森の薬草室"), rank: 5,
-              artwork: .image("debug-collection-forest", CGSize(width: 852, height: 1846))),
-        .init(id: "debug-moon", title: L10n.text("月明かりの地図室"), rank: 5,
-              artwork: .image("debug-collection-moon", CGSize(width: 852, height: 1846))),
-        .init(id: "debug-mountain", title: L10n.text("山あいの観測小屋"), rank: 5,
-              artwork: .image("debug-collection-mountain", CGSize(width: 852, height: 1846)))
-        ]
-    }
-    #endif
 }
 
 enum TimeText {

@@ -149,7 +149,7 @@ struct ContentView: View {
                     sheet = nil
                 }, openCollection: {
                     store.result = nil
-                    selectTab(.collection)
+                    tab = .collection
                     controlsVisible = true
                     sheet = nil
                 })
@@ -166,7 +166,8 @@ struct ContentView: View {
                         CollectionDetailSheet(store: store, entry: selectedCollection,
                                               guide: collectionDetailGuide) {
                             collectionDetailGuide = nil
-                            selectTab(.work)
+                            store.endCollectionAudioPreview()
+                            tab = .work
                             sheet = nil
                             controlsVisible = true
                         }
@@ -186,7 +187,6 @@ struct ContentView: View {
         }
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = keepsScreenAwake
-            store.setCollectionListVisible(tab == .collection)
             store.tick()
             store.syncAudio()
             timerNotifications.update(session: store.data.session)
@@ -426,7 +426,7 @@ struct ContentView: View {
         HStack(spacing: 2) {
             ForEach(MainTab.allCases, id: \.self) { item in
                 Button {
-                    selectTab(item)
+                    tab = item
                     UISelectionFeedbackGenerator().selectionChanged()
                 } label: {
                     VStack(spacing: 6) {
@@ -475,15 +475,11 @@ struct ContentView: View {
         if startMenuExpanded { startMenuExpanded=false }
         else { controlsVisible.toggle() }
     }
-    private func selectTab(_ item: MainTab) {
-        store.setCollectionListVisible(item == .collection)
-        tab = item
-    }
     private func deleteAllData() {
         guard store.deleteAllData() else { return }
         timerNotifications.clearTimerNotifications()
         UserDefaults.standard.removeObject(forKey: AppLanguage.preferenceKey)
-        selectTab(.work)
+        tab = .work
     }
     private func refreshSheet() {
         if store.needsReview { sheet = .review }
@@ -597,14 +593,14 @@ struct ContentView: View {
     }
 
     private var firstCollectionWorld: CollectionEntry? {
-        store.collectionEntries.first { !$0.isSample }
+        store.collectionEntries.first
     }
 
     private var collectionGuideSteps: [GuideStep] {
         guard let entry = firstCollectionWorld, let world = entry.world else {
             return GuideCatalog.collection
         }
-        let rank = store.displayedRank(for: world)
+        let rank = store.unlockedRank(for: world)
         let hasStory = entry.story?.chapter(at: rank, unlockedRank: entry.rank) != nil
         return GuideCatalog.collection + GuideCatalog.detail(hasStory: hasStory)
     }
@@ -618,7 +614,7 @@ struct ContentView: View {
         controlsVisible = true
         startMenuExpanded = false
         activeGuide = GuidePresentation(id: page.rawValue, steps: steps, isReplay: true)
-        selectTab(page == .collection ? .collection : .work)
+        tab = page == .collection ? .collection : .work
     }
 }
 

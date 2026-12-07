@@ -90,7 +90,7 @@ final class AquariumTests: XCTestCase {
     func testEachAmbientLayerHasItsOwnPlayableLoop() throws {
         let bundle = Bundle(for: FocusStore.self)
         for sound in FocusWorld.aquarium.sounds {
-            let url = try XCTUnwrap(bundle.url(forResource: sound.rawValue, withExtension: "wav"))
+            let url = try XCTUnwrap(sound.resourceURL(for: .aquarium, in: bundle))
             let player = try AVAudioPlayer(contentsOf: url)
             XCTAssertGreaterThan(player.duration, 4)
         }

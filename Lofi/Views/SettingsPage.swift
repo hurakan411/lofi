@@ -39,6 +39,8 @@ private enum SettingsDestination: String, Identifiable {
 }
 
 struct SettingsPage: View {
+    private static let developerThreadsURL = URL(string: "https://www.threads.com/@marketingminamiman")
+
     @ObservedObject var store: FocusStore
     @AppStorage(AppLanguage.preferenceKey) private var language: AppLanguage = .system
     @State private var destination: SettingsDestination?
@@ -130,7 +132,14 @@ struct SettingsPage: View {
                 }
                 VStack(alignment: .leading, spacing: 12) {
                     sectionTitle(L10n.text("アプリについて"))
-                    destinationRow(.privacy).modifier(SettingsCard())
+                    VStack(spacing: 0) {
+                        if let url = Self.developerThreadsURL {
+                            threadsContactLink(to: url)
+                            separator
+                        }
+                        destinationRow(.privacy)
+                    }
+                    .modifier(SettingsCard())
                 }
                 #if DEBUG
                 developerControls
@@ -168,7 +177,9 @@ struct SettingsPage: View {
                 .preferredColorScheme(.dark)
         }
         #if DEBUG
-        .fullScreenCover(isPresented: $showsOnboarding) {
+        .fullScreenCover(isPresented: $showsOnboarding, onDismiss: {
+            store.setOnboardingReplayVisible(false)
+        }) {
             OnboardingView(isReplay: true) { _ in showsOnboarding = false }
         }
         #endif
@@ -227,10 +238,42 @@ struct SettingsPage: View {
         Rectangle().fill(Palette.text.opacity(0.10)).frame(height: 0.5).padding(.horizontal, 18)
     }
 
+    private func threadsContactLink(to url: URL) -> some View {
+        Link(destination: url) {
+            HStack(spacing: 14) {
+                Image(systemName: "bubble.left")
+                    .font(.system(size: 20))
+                    .foregroundStyle(Palette.accent)
+                    .frame(width: 26)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L10n.text("お問い合わせ・ご要望"))
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(Palette.text)
+                    Text(L10n.text("開発者のThreadsを開く"))
+                        .font(.footnote)
+                        .foregroundStyle(Palette.muted)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Palette.text.opacity(0.45))
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 18).padding(.vertical, 15)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("settings_threadsContact")
+    }
+
     private func destinationRow(_ target: SettingsDestination, detail: String? = nil) -> some View {
         Button {
             #if DEBUG
             if target == .onboarding {
+                store.setOnboardingReplayVisible(true)
                 showsOnboarding = true
                 return
             }
@@ -290,11 +333,6 @@ struct SettingsPage: View {
     private var developerControls: some View {
         DisclosureGroup(isExpanded: $developerExpanded) {
             VStack(alignment: .leading, spacing: 14) {
-                Toggle(L10n.text("サンプルコレクション"), isOn: $store.debugCollectionsEnabled)
-                    .font(.system(size: 14)).tint(Palette.accent)
-                    .accessibilityIdentifier("debugCollections")
-                Text(L10n.text("一覧の確認用に5つの世界を表示します。記録や育成には影響しません。"))
-                    .font(.system(size: 12)).foregroundStyle(Palette.text.opacity(0.65)).lineSpacing(4)
                 Toggle(isOn: Binding(get: { store.debugUnlockAllRanks },
                                      set: { store.setDebugUnlockAllRanks($0) })) {
                     Text(L10n.text("全世界・全ランクをプレビュー"))

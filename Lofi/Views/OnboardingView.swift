@@ -6,6 +6,7 @@ struct OnboardingView: View {
     let onFinish: (FocusWorld) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @AccessibilityFocusState private var headingFocused: Bool
     @State private var page = 1
     @State private var mood: Mood?
@@ -77,6 +78,10 @@ struct OnboardingView: View {
         })
         .foregroundStyle(Palette.text)
         .preferredColorScheme(.dark)
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            await OnboardingSoundPreview.play()
+        }
         .onChange(of: page, initial: true) { _, _ in headingFocused = true }
     }
 

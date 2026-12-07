@@ -15,7 +15,7 @@ final class StartModeTests: XCTestCase {
     func testSpectrumPanelShowsAmbienceWithMusicOff() {
         continueAfterFailure=false
         let app=XCUIApplication()
-        app.launchArguments=["--preview-rank=3","--ui-testing"]
+        app.launchArguments=["--preview-rank=5","--ui-testing"]
         app.launch()
         let panel=app.descendants(matching:.any).matching(identifier:"soundSettings").firstMatch
         XCTAssertTrue(panel.waitForExistence(timeout:10))
@@ -28,7 +28,7 @@ final class StartModeTests: XCTestCase {
         let ready=XCTNSPredicateExpectation(predicate:NSPredicate(format:"isHittable == true"),object:panel)
         XCTAssertEqual(XCTWaiter.wait(for:[ready],timeout:4),.completed)
         panel.tap()
-        let wind=app.buttons["toggleSound_wind"]
+        let wind=app.buttons["toggleSound_rooftop-leaves"]
         XCTAssertTrue(wind.waitForExistence(timeout:4))
         wind.tap()
         app.buttons["閉じる"].tap()
@@ -38,7 +38,7 @@ final class StartModeTests: XCTestCase {
         panel.tap()
         app.buttons["toggleMusic"].tap()
         app.buttons["閉じる"].tap()
-        let music=XCTNSPredicateExpectation(predicate:NSPredicate(format:"label == %@","Night Signal、再生中"),object:panel)
+        let music=XCTNSPredicateExpectation(predicate:NSPredicate(format:"label == %@","Lofi Tech、再生中"),object:panel)
         XCTAssertEqual(XCTWaiter.wait(for:[music],timeout:4),.completed)
         attach(app,"Larger spectrum with music and ambience")
     }

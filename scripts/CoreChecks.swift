@@ -34,7 +34,9 @@ import Foundation
             check(unlocked.audioRank == 5 && world.sounds.allSatisfy { unlocked.isSoundUnlocked($0) }, "debug rank 5 audio is unlocked")
             unlocked.endCollectionAudioPreview()
         }
-        check(unlocked.collectionEntries.filter { !$0.isSample }.allSatisfy { $0.rank == 5 }, "debug collections unlock every stage")
+        check(unlocked.collectionEntries.map(\.id) == FocusWorld.allCases.map(\.id)
+              && unlocked.collectionEntries.allSatisfy { $0.rank == 5 } && unlocked.showsNewWorldPreview,
+              "debug collections show every real world and the new world preview")
         check(unlocked.data.records.isEmpty && FocusWorld.allCases.allSatisfy { unlocked.data.progress(for: $0).growthSeconds == 0 }, "debug unlock never fabricates work records or growth")
         #endif
         let audioRouting = FocusStore(persistenceURL: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), startTimer: false)
@@ -113,24 +115,8 @@ import Foundation
               && story?.chapter(at: 6, unlockedRank: 100) == nil
               && story?.chapter(at: 1, unlockedRank: 0) == nil,
               "invalid story ranks never expose a chapter")
-        #if DEBUG
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = .sortedKeys
-        let originalData = try encoder.encode(store.data)
-        check(store.collectionEntries.count == FocusWorld.allCases.count + 5 && store.collectionEntries.filter(\.isSample).count == 5
-              && Set(store.collectionEntries.map(\.id)).count == FocusWorld.allCases.count + 5, "debug collection fixtures have unique identities alongside the real scene")
-        check(CollectionEntry.debugSamples.allSatisfy { $0.story == nil },
-              "other situations do not reuse the rooftop story")
-        store.debugCollectionsEnabled = false
-        check(store.collectionEntries.count == FocusWorld.allCases.count && store.collectionEntries[0].id == RooftopWorld.id,
-              "hiding fixtures preserves the real collection")
-        store.debugCollectionsEnabled = true
-        let dataAfterSamples = try encoder.encode(store.data)
-        check(dataAfterSamples == originalData, "collection fixtures do not change saved growth records or settings")
-        #else
-        check(store.collectionEntries.count == FocusWorld.allCases.count && !store.collectionEntries[0].isSample,
-              "release contains only the real collection")
-        #endif
+        check(store.collectionEntries.map(\.id) == [FocusWorld.rooftop.id] && !store.showsNewWorldPreview,
+              "the collection starts with the first world and no new world preview")
         store.setConfirmation(.everySession)
         store.start(at: start)
         store.requestFinish(at: start.addingTimeInterval(1800))
@@ -171,10 +157,11 @@ import Foundation
               && afterAudioPreview.displayedRank == 1 && afterAudioPreview.rank == 2
               && afterAudioPreview.soundEnabled(.pages) != originalPagesEnabled,
               "dismissing the collection restores work audio and preserves intentional mix edits")
+        let musicWasEnabled = restored.soundEnabled(.music)
         restored.toggleSound(.music)
         restored.previewCollectionAudio(rank: 2)
-        check(restored.audio.lastMix?.enabled["music"] == false,
-              "opening a collection respects an explicitly disabled BGM")
+        check(!restored.isSoundUnlocked(.music) && restored.soundEnabled(.music) == musicWasEnabled,
+              "locked BGM cannot be toggled in either work or collection")
         restored.endCollectionAudioPreview()
         // Moving a muted, unlocked slider must immediately produce audible output.
         restored.previewCollectionAudio(rank: 2)
@@ -277,7 +264,7 @@ import Foundation
             }
         } && shrineStory.chapter(at: 5, unlockedRank: 5)?.text.hasSuffix("「全部でいくつですか」") == true,
               "all five shrine chapters unlock in sequence and preserve the agreed ending")
-        shrine.setVolume(0.18, for: .music)
+        shrine.setVolume(0.18, for: .water)
         for target in 2...5 {
             let schedule = WorldGrowthSchedule.laterWorld
             let duration = schedule.threshold(for: target) - schedule.threshold(for: target - 1)
@@ -297,20 +284,20 @@ import Foundation
         check(shrine.audioWorld == .rooftop && shrine.audioRank == 1 && shrine.rank == 5
               && shrine.displayedRank == 2 && shrine.audio.lastWorld == .rooftop,
               "collection audio uses that world's own unlocks without changing the work scene")
-        shrine.setVolume(0.61, for: .music)
+        shrine.setVolume(0.61, for: .rooftopLantern)
         shrine.endCollectionAudioPreview()
-        check(shrine.audioWorld == .shrine && shrine.audioRank == 2 && shrine.soundVolume(.music) == 0.32,
+        check(shrine.audioWorld == .shrine && shrine.audioRank == 2 && !shrine.isSoundUnlocked(.music),
               "closing a collection restores the active world's displayed rank mix")
         shrine.showRank(1)
-        check(shrine.soundVolume(.music) == 0.18, "rank one keeps its own volume after adjusting another world")
+        check(shrine.soundVolume(.water) == 0.18, "rank one keeps its own volume after adjusting another world")
         shrine.showRank(2)
         let shrineRestored = FocusStore(persistenceURL: shrineURL, startTimer: false)
         check(shrineRestored.activeWorld == .shrine && shrineRestored.rank == 5
               && shrineRestored.displayedRank == 2 && shrineRestored.data.records.count == 4,
               "shrine progress selected rank active world and records survive reopening")
         check(shrineRestored.useWorld(.rooftop) && shrineRestored.rank == 1
-              && shrineRestored.soundVolume(.music) == 0.61 && shrineRestored.useWorld(.shrine, rank: 99)
-              && shrineRestored.displayedRank == 5,
+              && shrineRestored.soundVolume(.rooftopLantern) == 0.61 && shrineRestored.useWorld(.shrine, rank: 99)
+              && shrineRestored.displayedRank == 5 && shrineRestored.isSoundUnlocked(.music),
               "both real collections are selectable and requested ranks are bounded")
         let harborURL = root.appendingPathComponent("shell-harbor.json")
         let harbor = FocusStore(persistenceURL: harborURL, startTimer: false)
@@ -318,7 +305,7 @@ import Foundation
         check(harbor.useWorld(.shellHarbor) && harbor.rank == 1, "shell harbor starts independently at rank 1")
         check(harbor.collectionEntries.first(where: { $0.world == .shellHarbor })?.story == nil
               && FocusWorld.shellHarbor.story == nil, "shell harbor has no story in its collection or results")
-        check(harbor.availableSounds == [.music, .water, .harborSplash, .birds, .harborHorn, .harborWaves]
+        check(harbor.availableSounds == [.water, .harborSplash, .birds, .harborHorn, .harborWaves]
               && harbor.isSoundUnlocked(.water) && !harbor.isSoundUnlocked(.birds),
               "shell harbor starts with water and excludes unrelated ambience")
         for target in 2...5 {
@@ -360,7 +347,7 @@ import Foundation
         #endif
         let workshop = FocusStore(persistenceURL: root.appendingPathComponent("ember-workshop.json"), startTimer: false)
         check(workshop.useWorld(.emberWorkshop) && workshop.rank == 1, "ember workshop starts separately")
-        check(workshop.availableSounds == [.music, .embers, .bellows, .hammer, .grinder, .clockwork]
+        check(workshop.availableSounds == [.embers, .bellows, .hammer, .grinder, .clockwork]
               && workshop.isSoundUnlocked(.embers) && !workshop.isSoundUnlocked(.bellows), "ember sound unlocks begin at the fire")
         workshop.setConfirmation(.everySession)
         for target in 2...5 {

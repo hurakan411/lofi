@@ -3,6 +3,8 @@
 "{0}時間{1}分" = "{0} hr {1} min";
 "{0}時間" = "{0} hr";
 "{0}分" = "{0} min";
+"次のアップデートをお待ちください。" = "Stay tuned for the next update.";
+"Coming soon。次のアップデートをお待ちください。" = "Coming soon. Stay tuned for the next update.";
 "山あいの観測小屋" = "The Mountain Observatory";
 "月明かりの地図室" = "The Moonlit Map Room";
 "森の薬草室" = "The Forest Herb Room";
@@ -311,7 +313,6 @@
 "世界の操作を表示・非表示" = "Show or hide world controls";
 "物語を読む" = "Read the Story";
 "作業を終了すると、この世界に切り替えられます" = "End your current session to switch to this world.";
-"デバッグ用のサンプル" = "Debug Sample";
 "話の選択" = "Chapter Selection";
 "ランク{0}で解禁" = "Unlocks at Rank {0}";
 "ランク{0}を表示" = "Show Rank {0}";
@@ -369,14 +370,14 @@
 "最初から試す" = "Start Over";
 "オフにすると、実際の解禁進行を確認できます。" = "Turn off to see the actual unlock progression.";
 "全世界・全ランクをプレビュー" = "Preview All Worlds and Ranks";
-"一覧の確認用に5つの世界を表示します。記録や育成には影響しません。" = "Shows five sample worlds to preview the collection. This does not affect history or growth.";
-"サンプルコレクション" = "Sample Worlds";
 "設定" = "Settings";
 "記録・育成・解禁状態・音の設定・サンプル表示・進行中の作業を初期化します。この操作は取り消せません。" = "This resets session history, growth, unlocks, audio settings, samples, and any active session. It cannot be undone.";
 "削除して最初から" = "Delete and Start Over";
 "キャンセル" = "Cancel";
 "データをすべて削除しますか？" = "Delete all data?";
 "アプリについて" = "About";
+"お問い合わせ・ご要望" = "Contact & Feedback";
+"開発者のThreadsを開く" = "Open the developer’s Threads profile";
 "はじめかたとガイド" = "Getting Started and Guides";
 "他のアプリを使っているときや、画面をロックしたときも音を流す" = "Keep playing audio while using other apps or when the screen is locked.";
 "バックグラウンド再生" = "Background Playback";
@@ -397,6 +398,7 @@
 "お知らせ" = "Timer Alert";
 "環境音" = "Ambient Sounds";
 "BGM" = "Music";
+"BGMなし" = "No music";
 "言語" = "Language";
 "{0}{1}" = "{0} {1}";
 "作業画面" = "Focus Screen";
@@ -404,3 +406,5 @@
 "水しぶき" = "Fish splash";
 "汽笛" = "Boat horn";
 "波音" = "Ocean waves";
+"デフォルト設定に戻す" = "Reset to Defaults";
+"このランクの音量を初期値に戻します。" = "This restores the default volumes for this rank.";
