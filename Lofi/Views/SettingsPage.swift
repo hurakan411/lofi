@@ -1,4 +1,24 @@
+import FamilyControls
 import SwiftUI
+
+private struct AppLockPicker: ViewModifier {
+    @Binding var isPresented: Bool
+    @Binding var selection: FamilyActivitySelection
+
+    func body(content: Content) -> some View {
+        let header = L10n.text("ロックするアプリを個別に選択してください。")
+        if #available(iOS 26.2, *) {
+            content.familyActivityPicker(
+                title: L10n.text("ロックするアプリを選ぶ"),
+                headerText: header,
+                isPresented: $isPresented,
+                selection: $selection
+            )
+        } else {
+            content.familyActivityPicker(headerText: header, isPresented: $isPresented, selection: $selection)
+        }
+    }
+}
 
 private enum SettingsDestination: String, Identifiable {
     case guide, privacy, pomodoroDefaults, countdownDefaults
@@ -48,6 +68,11 @@ struct SettingsPage: View {
     let onReplayGuide: (GuideReplayPage) -> Void
     let onDeleteAllData: () -> Void
     @State private var showResetConfirmation = false
+    @State private var appLockSelection = FamilyActivitySelection()
+    @State private var showsAppLockPicker = false
+    @State private var requestingAppLockPermission = false
+    @State private var showsAppLockPermissionError = false
+    @State private var appLockAuthorized = false
     #if DEBUG
     @State private var showsOnboarding = false
     @State private var developerExpanded = false
@@ -84,6 +109,7 @@ struct SettingsPage: View {
                     }
                     .modifier(SettingsCard())
                 }
+                appLockSettings
                 VStack(alignment: .leading, spacing: 12) {
                     sectionTitle(L10n.text("画面"))
                     Toggle(isOn: Binding(get: { store.keepScreenAwake }, set: { store.setKeepScreenAwake($0) })) {
@@ -155,6 +181,18 @@ struct SettingsPage: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .onReceive(AuthorizationCenter.shared.$authorizationStatus) { status in
+            appLockAuthorized = status == .approved
+        }
+        .modifier(AppLockPicker(isPresented: $showsAppLockPicker, selection: $appLockSelection))
+        .onChange(of: showsAppLockPicker) { wasShowing, isShowing in
+            if wasShowing && !isShowing { saveAppLockSelection() }
+        }
+        .alert(L10n.text("スクリーンタイムを許可できませんでした"), isPresented: $showsAppLockPermissionError) {
+            Button(L10n.text("閉じる"), role: .cancel) {}
+        } message: {
+            Text(L10n.text("iPhoneまたはiPadの設定で、Lofiのスクリーンタイムへのアクセスを確認してください。"))
+        }
         .foregroundStyle(Palette.text)
         .blur(radius: destination == nil ? 0 : 10)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: destination)
@@ -188,6 +226,81 @@ struct SettingsPage: View {
             Button(L10n.text("削除して最初から"), role: .destructive, action: onDeleteAllData)
         } message: {
             Text(L10n.text("作業記録、世界の進捗、設定、進行中の作業、アプリ内のバックアップを削除します。この操作は取り消せません。"))
+        }
+    }
+
+    private var appLockSettings: some View {
+        let count = FocusAppLock.selection(from: store.data.appLockSelection).applicationTokens.count
+        return VStack(alignment: .leading, spacing: 12) {
+            sectionTitle(L10n.text("作業中のアプリロック"))
+            VStack(spacing: 0) {
+                Button(action: showAppLockPicker) {
+                    HStack {
+                        Label(L10n.text("ロックするアプリを選ぶ"), systemImage: "lock")
+                            .font(.system(size: 16, weight: .semibold))
+                        Spacer(minLength: 8)
+                        if appLockAuthorized && count > 0 {
+                            Text(L10n.text("{0}個", count)).foregroundStyle(Palette.muted)
+                        }
+                        Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Palette.muted)
+                    }
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 54)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(requestingAppLockPermission)
+                .accessibilityIdentifier("settings_appLockPicker")
+
+                if count > 0 {
+                    separator
+                    Button {
+                        appLockSelection = FamilyActivitySelection()
+                        store.setAppLockSelection(nil)
+                    } label: {
+                        Text(L10n.text("アプリロックをオフにする"))
+                            .foregroundStyle(Palette.accent)
+                            .padding(.horizontal, 18)
+                            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .modifier(SettingsCard())
+            Text(L10n.text("3つのタイマーで共通です。一時停止・休憩・終了で解除します。解除されない場合はLofiを開いてください。"))
+                .font(.footnote)
+                .foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func showAppLockPicker() {
+        requestingAppLockPermission = true
+        Task { @MainActor in
+            defer { requestingAppLockPermission = false }
+            let wasAuthorized = AuthorizationCenter.shared.authorizationStatus == .approved
+            do {
+                if !wasAuthorized {
+                    try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
+                }
+                appLockSelection = wasAuthorized
+                    ? FocusAppLock.selection(from: store.data.appLockSelection) : FamilyActivitySelection()
+                showsAppLockPicker = true
+            } catch {
+                showsAppLockPermissionError = true
+            }
+        }
+    }
+
+    private func saveAppLockSelection() {
+        guard AuthorizationCenter.shared.authorizationStatus == .approved else { return }
+        appLockSelection.categoryTokens.removeAll()
+        appLockSelection.webDomainTokens.removeAll()
+        if appLockSelection.applicationTokens.isEmpty {
+            store.setAppLockSelection(nil)
+        } else if let bytes = try? JSONEncoder().encode(appLockSelection) {
+            store.setAppLockSelection(bytes)
         }
     }
 

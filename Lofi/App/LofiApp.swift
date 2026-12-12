@@ -2,9 +2,11 @@ import SwiftUI
 
 @main
 struct LofiApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppLanguage.preferenceKey) private var language: AppLanguage = .system
     @State private var tab: MainTab = .work
     @StateObject private var timerNotifications = FocusTimerNotifications()
+    @StateObject private var appLock = FocusAppLock()
     #if DEBUG
     @StateObject private var store = FocusStore(debugUnlockAllRanks: true)
     #else
@@ -27,10 +29,22 @@ struct LofiApp: App {
                     ContentView(store: store, tab: $tab, timerNotifications: timerNotifications)
                 }
             }
+                .onChange(of: scenePhase, initial: true) { _, phase in
+                    if phase == .active || phase == .background { updateAppLock(force: phase == .active) }
+                }
+                .onChange(of: store.now) { _, _ in updateAppLock() }
+                .onChange(of: store.data.session) { _, _ in updateAppLock() }
+                .onChange(of: store.data.appLockSelection) { _, _ in updateAppLock() }
+                .onChange(of: store.needsStorageRecovery) { _, _ in updateAppLock() }
                 .id(resolved)
                 .environment(\.locale, Locale(identifier: resolved.rawValue))
                 .tint(Palette.accent)
         }
+    }
+
+    private func updateAppLock(force: Bool = false) {
+        appLock.update(session: store.needsStorageRecovery ? nil : store.data.session,
+                       selection: store.data.appLockSelection, force: force)
     }
 }
 

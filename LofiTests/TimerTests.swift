@@ -41,7 +41,8 @@ final class TimerTests: XCTestCase {
         s.mode = .pomodoro
         s.timerSettings=FocusTimerSettings(focusMinutes:1,shortBreakMinutes:1,longBreakMinutes:2)
         XCTAssertEqual(s.timerEvents(at:start,limit:8).map(\.after),[60,120,180,240,300,360,420,540])
-        XCTAssertTrue(s.timerEvents(at:start,limit:8)[6].body.contains("2分"))
+        XCTAssertEqual(s.timerEvents(at:start,limit:8)[6].body,
+                       L10n.text("{0}分休憩しましょう。休憩時間は育成に含まれません。", 2))
         XCTAssertEqual(s.timerEvents(at:start.addingTimeInterval(480),limit:2).map(\.after),[60,120])
         s.pause(at:start.addingTimeInterval(480))
         XCTAssertTrue(s.timerEvents(at:start.addingTimeInterval(900)).isEmpty)
@@ -50,6 +51,42 @@ final class TimerTests: XCTestCase {
         s.resumedAt=start.addingTimeInterval(900)
         s.accumulated=0
         XCTAssertEqual(s.timerEvents(at:start.addingTimeInterval(950)).first?.after,1450)
+    }
+    @MainActor func testAppLockFollowsShortCountdownAndPomodoroBreaks() {
+        var session = FocusSession(now: start, interval: 1800)
+        XCTAssertTrue(FocusAppLock.transitions(for: session, at: start).isEmpty)
+        session.mode = .countdown
+        session.timerSettings = FocusTimerSettings(focusMinutes: 1, shortBreakMinutes: 1, countdownMinutes: 5)
+        let end = start.addingTimeInterval(300)
+        XCTAssertEqual(FocusAppLock.transitions(for: session, at: start), [end])
+        let countdown = FocusAppLockPlan(applications: [], initiallyLocked: true, transitions: [end])
+        XCTAssertTrue(countdown.isLocked(at: end.addingTimeInterval(-1)))
+        XCTAssertFalse(countdown.isLocked(at: end))
+
+        session.mode = .pomodoro
+        let transitions = FocusAppLock.transitions(for: session, at: start)
+        let pomodoro = FocusAppLockPlan(applications: [], initiallyLocked: true, transitions: transitions)
+        XCTAssertTrue(pomodoro.isLocked(at: start))
+        XCTAssertFalse(pomodoro.isLocked(at: start.addingTimeInterval(60)))
+        XCTAssertTrue(pomodoro.isLocked(at: start.addingTimeInterval(120)))
+        XCTAssertEqual(transitions.last.map { session.reading(at: $0).period.isBreak }, true)
+        XCTAssertFalse(pomodoro.isLocked(at: start.addingTimeInterval(3600)))
+    }
+
+    @MainActor func testAppLockMonitoringWindowKeepsShortDeadlineAcrossMidnight() throws {
+        let calendar = Calendar.current
+        let midnight = calendar.startOfDay(for: Date())
+        let tomorrow = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: midnight))
+        let end = tomorrow.addingTimeInterval(5 * 60)
+        let schedule = FocusAppLock.monitoringSchedule(endingAt: end, calendar: calendar)
+        XCTAssertEqual(calendar.date(from: schedule.intervalStart), end.addingTimeInterval(-16 * 60))
+        XCTAssertEqual(calendar.date(from: schedule.intervalEnd), end)
+
+        let soon = Date(timeIntervalSince1970: ceil(Date().timeIntervalSince1970) + 60)
+        let currentSchedule = FocusAppLock.monitoringSchedule(endingAt: soon, calendar: calendar)
+        let currentInterval = try XCTUnwrap(currentSchedule.nextInterval)
+        XCTAssertEqual(currentInterval.end, soon)
+        XCTAssertEqual(currentInterval.duration, 16 * 60)
     }
     @MainActor func testCountdownPausesCompletesOnceAndCapsLateRestoration() {
         let url=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("state.json")

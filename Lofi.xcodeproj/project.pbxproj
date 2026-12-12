@@ -38,6 +38,7 @@
 		4950AB3F25E110F18ED9C149 /* shrine-wind-chime.wav in Resources */ = {isa = PBXBuildFile; fileRef = 53C6DEB656F71465042DABE6 /* shrine-wind-chime.wav */; };
 		4C66CA548FADCF0B24BC71C4 /* FocusStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F29BC7F800DADBE47879D18A /* FocusStore.swift */; };
 		4E91B8EFE33C1CB3D8C38653 /* harbor-boat-horn.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0F38F954512BBE77D2E477BD /* harbor-boat-horn.wav */; };
+		53D764BC6D07B4B99EEBE927 /* FocusAppLockPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39BB1F284A2AFE36EB80BCA9 /* FocusAppLockPlan.swift */; };
 		58E665334336C405D43C8A93 /* fire.wav in Resources */ = {isa = PBXBuildFile; fileRef = B13841158110ECAC2A3076B5 /* fire.wav */; };
 		59A1D513C75C1968ACB266B3 /* shell-harbor-rank-1.gif in Resources */ = {isa = PBXBuildFile; fileRef = 090918C71D3035F9B457A267 /* shell-harbor-rank-1.gif */; };
 		59B0BC2C68C2B7B01E88F33F /* water.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0718BBA1DBB29E31D7B35021 /* water.wav */; };
@@ -53,6 +54,7 @@
 		6D1DA9DDDE96B3C6BD823EB9 /* shell-harbor-rank-2.gif in Resources */ = {isa = PBXBuildFile; fileRef = 95AE919AD1D89FB34DAC4697 /* shell-harbor-rank-2.gif */; };
 		6D60FA118D665FA1A95D1B4D /* freesound_community-fluorescent-lamp-flickering-17625.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = F9A6145BC9AB65BCC8809700 /* freesound_community-fluorescent-lamp-flickering-17625.mp3 */; };
 		6E81B30FF3E1608A53AA0907 /* freesound_community-water-stream-looped-74059.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 0950C1E9B9EA37DBE1387FC0 /* freesound_community-water-stream-looped-74059.mp3 */; };
+		6E43E729066300F4ED723CF7 /* FocusAppLockPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39BB1F284A2AFE36EB80BCA9 /* FocusAppLockPlan.swift */; };
 		7261FA3D3E6285E5EFD08E54 /* freesound_community-train-pass-by-l-r-60744.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = D8F7FA5B8D33E0BE2F0DF6A0 /* freesound_community-train-pass-by-l-r-60744.mp3 */; };
 		7272F94B78E542CDB77410F5 /* rooftop-lofi-tech-loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = BAEE88B6A2502ECF7F9CAA08 /* rooftop-lofi-tech-loop.wav */; };
 		76474C43D345DA00A52B68DC /* pages.wav in Resources */ = {isa = PBXBuildFile; fileRef = 4E8E63C771F910D2B627C344 /* pages.wav */; };
@@ -61,6 +63,7 @@
 		7A9021E98BBFBCDD38F4CFC9 /* SettingsArtwork.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DBABBC031CFB5E30EFA32B07 /* SettingsArtwork.xcassets */; };
 		7C43967A12099DEE576E62B6 /* SoundscapePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EA493D83FB886ABF194524A /* SoundscapePlayer.swift */; };
 		7CADD0E6B91B700EE0B67F9A /* shell-harbor-rank-3.gif in Resources */ = {isa = PBXBuildFile; fileRef = 7D4DC09A32106195AB86E09C /* shell-harbor-rank-3.gif */; };
+		7E187FB3B69E858AC2155C7C /* FocusAppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AA47A4BA0A3310EB82E5705 /* FocusAppLock.swift */; };
 		7F4E4E1177F4B31CF85EFEAF /* festival-flute.wav in Resources */ = {isa = PBXBuildFile; fileRef = A7036D802E2C224DFF5FEF20 /* festival-flute.wav */; };
 		7F9B03084A3B49038D04C4AC /* NowPlayingHitAreaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 401144BE9AED452EB186074E /* NowPlayingHitAreaTests.swift */; };
 		826C66119E2F97D38070A7CB /* EmberWorkshopTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7824B71764068C40B5D0B196 /* EmberWorkshopTests.swift */; };
@@ -77,6 +80,7 @@
 		9593BF82A348EEF683EC889A /* LofiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E4D4D9DDCEA7A4F4895A5CA /* LofiApp.swift */; };
 		9938E07CB37371BC67F2C942 /* aquarium-night-rank-2.gif in Resources */ = {isa = PBXBuildFile; fileRef = 73CDFB4807EBFA218431AF12 /* aquarium-night-rank-2.gif */; };
 		9A073BF3276A815E1EB27838 /* embers.wav in Resources */ = {isa = PBXBuildFile; fileRef = 6AABA80A011F0A3D406AA903 /* embers.wav */; };
+		9E4049B37012FA433BCEBD84 /* FocusAppLockMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F72F25ACF6DEE1724C23EE05 /* FocusAppLockMonitor.swift */; };
 		A850F313280562E5C2C7A63B /* NowPlayingPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50B2AA1C5562D083BE233B2 /* NowPlayingPanel.swift */; };
 		AD95FE6D6685C4A1A8D9A261 /* ember-workshop-rank-4.gif in Resources */ = {isa = PBXBuildFile; fileRef = E88D148330F394CE9FE76E87 /* ember-workshop-rank-4.gif */; };
 		B2DE4AD7EA78A60C3E71D621 /* aquarium-deep.wav in Resources */ = {isa = PBXBuildFile; fileRef = F3823DCA8E74C141FB7D37A6 /* aquarium-deep.wav */; };
@@ -105,6 +109,7 @@
 		DC9006EA95C0F466C8881ABD /* festival-kettle.wav in Resources */ = {isa = PBXBuildFile; fileRef = D7E0E317D958BB414530C298 /* festival-kettle.wav */; };
 		DE4695555B2E837DEF600D37 /* shrine-rank-5.gif in Resources */ = {isa = PBXBuildFile; fileRef = 2466BBA9B81128944D1E7537 /* shrine-rank-5.gif */; };
 		E00B1E9CAFF5458D0D3B88FE /* freesound_community-birds-chirping-ambiance-26052.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 5BB1A1AFD514C6EF11057B8B /* freesound_community-birds-chirping-ambiance-26052.mp3 */; };
+		DFE53CA71D2A277B24FD498F /* LofiAppLockMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D9EF2D0D591E6C3D7B2B352D /* LofiAppLockMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E0224402611AE0A81D336E6B /* ShellHarborTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61678A58A54AF5ABAAEC4FFE /* ShellHarborTests.swift */; };
 		E64D77BF1D7577FC14F0B68A /* AquariumTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D50B8A46F3D495D8E9D9FC2C /* AquariumTests.swift */; };
 		E884F4E6EE7D737C0FB3A546 /* aquarium-writing.wav in Resources */ = {isa = PBXBuildFile; fileRef = EF15E3944F115242EC483B3D /* aquarium-writing.wav */; };
@@ -112,9 +117,36 @@
 		F45A794142E43531A8F80E29 /* freesound_community-slower-mechanical-keyboard-typing-19960.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 71AB2A4F15A40DE5A1378313 /* freesound_community-slower-mechanical-keyboard-typing-19960.mp3 */; };
 		F6DFFF9E04AAE67C4565B620 /* MusicSpectrum.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BD89BEB7D309F3EDDD19BC5 /* MusicSpectrum.swift */; };
 		FBF318F288A029AFD802F67D /* ScreenGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03D6D286D17933FCF573F173 /* ScreenGuide.swift */; };
+		4DFBD7F1139DC555642B5474 /* bayside-record-shop-rank-1.gif in Resources */ = {isa = PBXBuildFile; fileRef = DBA6E9773B0FC2E818485815 /* bayside-record-shop-rank-1.gif */; };
+		3280335AD297845DC99DFC54 /* bayside-record-shop-rank-2.gif in Resources */ = {isa = PBXBuildFile; fileRef = 9128D675E8731A6B722759C4 /* bayside-record-shop-rank-2.gif */; };
+		74D4240A2F0DB88D2731530C /* bayside-record-shop-rank-3.gif in Resources */ = {isa = PBXBuildFile; fileRef = AC0FE38FA80A37E7CFD87503 /* bayside-record-shop-rank-3.gif */; };
+		FAA60DDE102BDA96264518E5 /* bayside-record-shop-rank-4.gif in Resources */ = {isa = PBXBuildFile; fileRef = 73C0A2D5C19DAB308DD4B427 /* bayside-record-shop-rank-4.gif */; };
+		23B183F72E59C6C4A75F9731 /* bayside-record-shop-rank-5.gif in Resources */ = {isa = PBXBuildFile; fileRef = 7BC5114693069CD747979BA0 /* bayside-record-shop-rank-5.gif */; };
+		8B840988E558B21DE62F81A0 /* higurashi-ramune-rank-1.gif in Resources */ = {isa = PBXBuildFile; fileRef = 2CA0A50CFA55FED11BFB56EC /* higurashi-ramune-rank-1.gif */; };
+		E5B326AE0A2C08378EEAE8E8 /* higurashi-ramune-rank-2.gif in Resources */ = {isa = PBXBuildFile; fileRef = 039A05C7E11C1EC6E32A86D7 /* higurashi-ramune-rank-2.gif */; };
+		004C865CFC75FB0CF54FFCA3 /* higurashi-ramune-rank-3.gif in Resources */ = {isa = PBXBuildFile; fileRef = 586CAE4B9A301CD63FCC960A /* higurashi-ramune-rank-3.gif */; };
+		46B7013E6F3B4844F62DA357 /* higurashi-ramune-rank-4.gif in Resources */ = {isa = PBXBuildFile; fileRef = D65F3EDAE7BC7033701D60CB /* higurashi-ramune-rank-4.gif */; };
+		3A0FB8C29562A8A6A7EEA46A /* higurashi-ramune-rank-5.gif in Resources */ = {isa = PBXBuildFile; fileRef = 2708DA787FC1D354E5249D3B /* higurashi-ramune-rank-5.gif */; };
+		A83D729CE0C763E0ADF69BD9 /* mathematics-lab-rank-1.gif in Resources */ = {isa = PBXBuildFile; fileRef = C63485EA350FEA1603BA4F59 /* mathematics-lab-rank-1.gif */; };
+		6B9B652D4EE80B6CC0EED098 /* mathematics-lab-rank-2.gif in Resources */ = {isa = PBXBuildFile; fileRef = BC7603A73C73AC82DC40A334 /* mathematics-lab-rank-2.gif */; };
+		5393C574175EF9BAAE096184 /* mathematics-lab-rank-3.gif in Resources */ = {isa = PBXBuildFile; fileRef = 5E82C3610ED369E122824CDC /* mathematics-lab-rank-3.gif */; };
+		5BDA7C8DD0254AC6CBE45D01 /* mathematics-lab-rank-4.gif in Resources */ = {isa = PBXBuildFile; fileRef = 2CC9CCA437C2DD5158A52CCB /* mathematics-lab-rank-4.gif */; };
+		854DBF0CD170522FE8CDE8F0 /* mathematics-lab-rank-5.gif in Resources */ = {isa = PBXBuildFile; fileRef = D8BB52DBF1A394C60BD92954 /* mathematics-lab-rank-5.gif */; };
+		1D3D3AB5D4D8CABD922B0EB6 /* rainy-train-rank-1.gif in Resources */ = {isa = PBXBuildFile; fileRef = FB4A495BEF235069A08F1089 /* rainy-train-rank-1.gif */; };
+		1CFBA42E8D8488834D3D3CE4 /* rainy-train-rank-2.gif in Resources */ = {isa = PBXBuildFile; fileRef = FCE498F1950CF5FED4227B77 /* rainy-train-rank-2.gif */; };
+		94C043C3773AEE982780E8FC /* rainy-train-rank-3.gif in Resources */ = {isa = PBXBuildFile; fileRef = 70A470B70FD8AA977AAC06D5 /* rainy-train-rank-3.gif */; };
+		D96F35E3B3ED6EDBA95452DD /* rainy-train-rank-4.gif in Resources */ = {isa = PBXBuildFile; fileRef = 140C4CBCCDA2A66CFDC2AAC6 /* rainy-train-rank-4.gif */; };
+		DD70F076C3BBA0FFA164FDF0 /* rainy-train-rank-5.gif in Resources */ = {isa = PBXBuildFile; fileRef = 589045A13698B25D969B3A7C /* rainy-train-rank-5.gif */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		00FFEF36816734C6A859CD51 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7E7980A253D2B5FEC5B3DD50 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4573FB6981B52CEE65598E01;
+			remoteInfo = LofiAppLockMonitor;
+		};
 		09A352067312278434E9D07C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 7E7980A253D2B5FEC5B3DD50 /* Project object */;
@@ -130,6 +162,20 @@
 			remoteInfo = Lofi;
 		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		014422325C1919558B952DD8 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				DFE53CA71D2A277B24FD498F /* LofiAppLockMonitor.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		03D6D286D17933FCF573F173 /* ScreenGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenGuide.swift; sourceTree = "<group>"; };
@@ -161,6 +207,7 @@
 		358829EF13F000A292B7639C /* birds.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = birds.wav; sourceTree = "<group>"; };
 		378A8A0F24489B47CCF47E2A /* timer-chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "timer-chime.wav"; sourceTree = "<group>"; };
 		3818F256F7E5CF9F30E282B5 /* aquarium-bubbles.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "aquarium-bubbles.wav"; sourceTree = "<group>"; };
+		39BB1F284A2AFE36EB80BCA9 /* FocusAppLockPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusAppLockPlan.swift; sourceTree = "<group>"; };
 		3D04CD294D6BA49B37C4FACD /* aquarium-night-rank-4.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "aquarium-night-rank-4.gif"; sourceTree = "<group>"; };
 		401144BE9AED452EB186074E /* NowPlayingHitAreaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingHitAreaTests.swift; sourceTree = "<group>"; };
 		40C3DBAD7FAAB5E4656786D7 /* ember-workshop-rank-1.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "ember-workshop-rank-1.gif"; sourceTree = "<group>"; };
@@ -169,6 +216,7 @@
 		453C71B3CD411D8D1643950D /* ember-workshop-rank-3.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "ember-workshop-rank-3.gif"; sourceTree = "<group>"; };
 		45C6492634CD6B088A673186 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		499460FEADE86BFD7ADAEA9B /* StartModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartModeTests.swift; sourceTree = "<group>"; };
+		4AA47A4BA0A3310EB82E5705 /* FocusAppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusAppLock.swift; sourceTree = "<group>"; };
 		4AC01BBDC84C842429A6DCDE /* FocusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusTests.swift; sourceTree = "<group>"; };
 		4AC3EA58B59765F176D5DB2F /* grinder.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = grinder.wav; sourceTree = "<group>"; };
 		4E8E63C771F910D2B627C344 /* pages.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = pages.wav; sourceTree = "<group>"; };
@@ -180,6 +228,7 @@
 		58D3534669815F71DBCF4178 /* shrine-birds-calm-173695.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "shrine-birds-calm-173695.wav"; sourceTree = "<group>"; };
 		5A82D0A5947A7D45B97693BA /* rain.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = rain.wav; sourceTree = "<group>"; };
 		5BB1A1AFD514C6EF11057B8B /* freesound_community-birds-chirping-ambiance-26052.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "freesound_community-birds-chirping-ambiance-26052.mp3"; sourceTree = "<group>"; };
+		5D3230B0A5C35C9778A6B182 /* Lofi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Lofi.entitlements; sourceTree = "<group>"; };
 		61678A58A54AF5ABAAEC4FFE /* ShellHarborTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellHarborTests.swift; sourceTree = "<group>"; };
 		6240BE902CCE79D99FB669A2 /* ember-workshop-rank-5.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "ember-workshop-rank-5.gif"; sourceTree = "<group>"; };
 		626B88AF875CEE2A5792C717 /* aquarium-pump.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "aquarium-pump.wav"; sourceTree = "<group>"; };
@@ -228,6 +277,7 @@
 		D50B8A46F3D495D8E9D9FC2C /* AquariumTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AquariumTests.swift; sourceTree = "<group>"; };
 		D7E0E317D958BB414530C298 /* festival-kettle.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "festival-kettle.wav"; sourceTree = "<group>"; };
 		D8F7FA5B8D33E0BE2F0DF6A0 /* freesound_community-train-pass-by-l-r-60744.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "freesound_community-train-pass-by-l-r-60744.mp3"; sourceTree = "<group>"; };
+		D9EF2D0D591E6C3D7B2B352D /* LofiAppLockMonitor.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = LofiAppLockMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		DBABBC031CFB5E30EFA32B07 /* SettingsArtwork.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = SettingsArtwork.xcassets; sourceTree = "<group>"; };
 		E50612FF4CAE1D4C5B0F3A42 /* wind.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = wind.wav; sourceTree = "<group>"; };
 		E7C8BAAD9C960F0D4612D8B8 /* Lofi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lofi.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -237,10 +287,31 @@
 		EF15E3944F115242EC483B3D /* aquarium-writing.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "aquarium-writing.wav"; sourceTree = "<group>"; };
 		F29BC7F800DADBE47879D18A /* FocusStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusStore.swift; sourceTree = "<group>"; };
 		F3823DCA8E74C141FB7D37A6 /* aquarium-deep.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "aquarium-deep.wav"; sourceTree = "<group>"; };
+		F72F25ACF6DEE1724C23EE05 /* FocusAppLockMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusAppLockMonitor.swift; sourceTree = "<group>"; };
 		F9A6145BC9AB65BCC8809700 /* freesound_community-fluorescent-lamp-flickering-17625.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "freesound_community-fluorescent-lamp-flickering-17625.mp3"; sourceTree = "<group>"; };
 		FA6E7AB8EEB62F4B51F245D4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		FE3D84D34642E2713532F864 /* shrine-rank-2.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "shrine-rank-2.gif"; sourceTree = "<group>"; };
 		FF04CCF89E6713B17F3DD36A /* brush.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = brush.wav; sourceTree = "<group>"; };
+		DBA6E9773B0FC2E818485815 /* bayside-record-shop-rank-1.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "bayside-record-shop-rank-1.gif"; sourceTree = "<group>"; };
+		9128D675E8731A6B722759C4 /* bayside-record-shop-rank-2.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "bayside-record-shop-rank-2.gif"; sourceTree = "<group>"; };
+		AC0FE38FA80A37E7CFD87503 /* bayside-record-shop-rank-3.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "bayside-record-shop-rank-3.gif"; sourceTree = "<group>"; };
+		73C0A2D5C19DAB308DD4B427 /* bayside-record-shop-rank-4.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "bayside-record-shop-rank-4.gif"; sourceTree = "<group>"; };
+		7BC5114693069CD747979BA0 /* bayside-record-shop-rank-5.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "bayside-record-shop-rank-5.gif"; sourceTree = "<group>"; };
+		2CA0A50CFA55FED11BFB56EC /* higurashi-ramune-rank-1.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "higurashi-ramune-rank-1.gif"; sourceTree = "<group>"; };
+		039A05C7E11C1EC6E32A86D7 /* higurashi-ramune-rank-2.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "higurashi-ramune-rank-2.gif"; sourceTree = "<group>"; };
+		586CAE4B9A301CD63FCC960A /* higurashi-ramune-rank-3.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "higurashi-ramune-rank-3.gif"; sourceTree = "<group>"; };
+		D65F3EDAE7BC7033701D60CB /* higurashi-ramune-rank-4.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "higurashi-ramune-rank-4.gif"; sourceTree = "<group>"; };
+		2708DA787FC1D354E5249D3B /* higurashi-ramune-rank-5.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "higurashi-ramune-rank-5.gif"; sourceTree = "<group>"; };
+		C63485EA350FEA1603BA4F59 /* mathematics-lab-rank-1.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "mathematics-lab-rank-1.gif"; sourceTree = "<group>"; };
+		BC7603A73C73AC82DC40A334 /* mathematics-lab-rank-2.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "mathematics-lab-rank-2.gif"; sourceTree = "<group>"; };
+		5E82C3610ED369E122824CDC /* mathematics-lab-rank-3.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "mathematics-lab-rank-3.gif"; sourceTree = "<group>"; };
+		2CC9CCA437C2DD5158A52CCB /* mathematics-lab-rank-4.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "mathematics-lab-rank-4.gif"; sourceTree = "<group>"; };
+		D8BB52DBF1A394C60BD92954 /* mathematics-lab-rank-5.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "mathematics-lab-rank-5.gif"; sourceTree = "<group>"; };
+		FB4A495BEF235069A08F1089 /* rainy-train-rank-1.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "rainy-train-rank-1.gif"; sourceTree = "<group>"; };
+		FCE498F1950CF5FED4227B77 /* rainy-train-rank-2.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "rainy-train-rank-2.gif"; sourceTree = "<group>"; };
+		70A470B70FD8AA977AAC06D5 /* rainy-train-rank-3.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "rainy-train-rank-3.gif"; sourceTree = "<group>"; };
+		140C4CBCCDA2A66CFDC2AAC6 /* rainy-train-rank-4.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "rainy-train-rank-4.gif"; sourceTree = "<group>"; };
+		589045A13698B25D969B3A7C /* rainy-train-rank-5.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "rainy-train-rank-5.gif"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -254,6 +325,15 @@
 			);
 			name = Resources;
 			path = Lofi/Resources;
+			sourceTree = "<group>";
+		};
+		050AAA160C125D7FD5C0939E /* LofiAppLockMonitor */ = {
+			isa = PBXGroup;
+			children = (
+				F72F25ACF6DEE1724C23EE05 /* FocusAppLockMonitor.swift */,
+			);
+			name = LofiAppLockMonitor;
+			path = LofiAppLockMonitor;
 			sourceTree = "<group>";
 		};
 		09871E61108DCDC488B01D49 /* Scenes */ = {
@@ -274,6 +354,26 @@
 				C8C439CDF88D791EEF633EC9 /* festival-karakuri-rank-3.gif */,
 				03D762B9FA1A376F58FDC62B /* festival-karakuri-rank-4.gif */,
 				6D560C67C9AE8936502E65BB /* festival-karakuri-rank-5.gif */,
+				DBA6E9773B0FC2E818485815 /* bayside-record-shop-rank-1.gif */,
+				9128D675E8731A6B722759C4 /* bayside-record-shop-rank-2.gif */,
+				AC0FE38FA80A37E7CFD87503 /* bayside-record-shop-rank-3.gif */,
+				73C0A2D5C19DAB308DD4B427 /* bayside-record-shop-rank-4.gif */,
+				7BC5114693069CD747979BA0 /* bayside-record-shop-rank-5.gif */,
+				2CA0A50CFA55FED11BFB56EC /* higurashi-ramune-rank-1.gif */,
+				039A05C7E11C1EC6E32A86D7 /* higurashi-ramune-rank-2.gif */,
+				586CAE4B9A301CD63FCC960A /* higurashi-ramune-rank-3.gif */,
+				D65F3EDAE7BC7033701D60CB /* higurashi-ramune-rank-4.gif */,
+				2708DA787FC1D354E5249D3B /* higurashi-ramune-rank-5.gif */,
+				C63485EA350FEA1603BA4F59 /* mathematics-lab-rank-1.gif */,
+				BC7603A73C73AC82DC40A334 /* mathematics-lab-rank-2.gif */,
+				5E82C3610ED369E122824CDC /* mathematics-lab-rank-3.gif */,
+				2CC9CCA437C2DD5158A52CCB /* mathematics-lab-rank-4.gif */,
+				D8BB52DBF1A394C60BD92954 /* mathematics-lab-rank-5.gif */,
+				FB4A495BEF235069A08F1089 /* rainy-train-rank-1.gif */,
+				FCE498F1950CF5FED4227B77 /* rainy-train-rank-2.gif */,
+				70A470B70FD8AA977AAC06D5 /* rainy-train-rank-3.gif */,
+				140C4CBCCDA2A66CFDC2AAC6 /* rainy-train-rank-4.gif */,
+				589045A13698B25D969B3A7C /* rainy-train-rank-5.gif */,
 				193D0A5BC6C5624E4724E2E9 /* rooftop-rank-1.gif */,
 				6B8333B4E4EB5720AD26A0EC /* rooftop-rank-2.gif */,
 				C75DB9E35D44CF57CA5B7322 /* rooftop-rank-3.gif */,
@@ -309,6 +409,8 @@
 			isa = PBXGroup;
 			children = (
 				42EB336D51FD5696A56AC01A /* AnimatedGIFView.swift */,
+				4AA47A4BA0A3310EB82E5705 /* FocusAppLock.swift */,
+				39BB1F284A2AFE36EB80BCA9 /* FocusAppLockPlan.swift */,
 				F29BC7F800DADBE47879D18A /* FocusStore.swift */,
 				9F6B4A2A3A579E0B0E320FA3 /* FocusTimerNotifications.swift */,
 				6BD89BEB7D309F3EDDD19BC5 /* MusicSpectrum.swift */,
@@ -321,6 +423,7 @@
 			isa = PBXGroup;
 			children = (
 				FA6E7AB8EEB62F4B51F245D4 /* Info.plist */,
+				5D3230B0A5C35C9778A6B182 /* Lofi.entitlements */,
 				EFA88AD73ACCE30B1FFF4FC9 /* App */,
 				E3FFA94E7CE9A9C38DCFEEB5 /* Models */,
 				24521FC6F360566A9E5EB55D /* Services */,
@@ -404,6 +507,7 @@
 			isa = PBXGroup;
 			children = (
 				2EDAFE466CB3E57727691D96 /* Lofi */,
+				050AAA160C125D7FD5C0939E /* LofiAppLockMonitor */,
 				4538382729E1BF157C5CBA2B /* LofiTests */,
 				1605CB08C45E65032815A384 /* LofiUITests */,
 				00918E6674DD58F2EF76B870 /* Resources */,
@@ -442,6 +546,7 @@
 			isa = PBXGroup;
 			children = (
 				E7C8BAAD9C960F0D4612D8B8 /* Lofi.app */,
+				D9EF2D0D591E6C3D7B2B352D /* LofiAppLockMonitor.appex */,
 				86586EA51E3B1EE2067A84E2 /* LofiTests.xctest */,
 				160FBE15081D727466E2337E /* LofiUITests.xctest */,
 			);
@@ -477,16 +582,35 @@
 			productReference = 86586EA51E3B1EE2067A84E2 /* LofiTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		4573FB6981B52CEE65598E01 /* LofiAppLockMonitor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 36D9A6FF47D9B4DD68BB4DDD /* Build configuration list for PBXNativeTarget "LofiAppLockMonitor" */;
+			buildPhases = (
+				4D49ECC69CEBAB539FB00FCB /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LofiAppLockMonitor;
+			packageProductDependencies = (
+			);
+			productName = LofiAppLockMonitor;
+			productReference = D9EF2D0D591E6C3D7B2B352D /* LofiAppLockMonitor.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		6CA55022CD2D66C405BE53A3 /* Lofi */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = F1B346333D18D304AD83B704 /* Build configuration list for PBXNativeTarget "Lofi" */;
 			buildPhases = (
 				48F331E7CC7DA9562EE5F25E /* Sources */,
 				E2E26EBA58CB683344551E28 /* Resources */,
+				014422325C1919558B952DD8 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B97685E38817BF5A51B2504B /* PBXTargetDependency */,
 			);
 			name = Lofi;
 			packageProductDependencies = (
@@ -525,6 +649,9 @@
 					1796A5B399708C28E8772869 = {
 						DevelopmentTeam = "";
 					};
+					4573FB6981B52CEE65598E01 = {
+						DevelopmentTeam = 9927M765H2;
+					};
 					B3C0DB0F0346853D00C673F7 = {
 						DevelopmentTeam = "";
 						TestTargetID = 6CA55022CD2D66C405BE53A3;
@@ -546,6 +673,7 @@
 			projectRoot = "";
 			targets = (
 				6CA55022CD2D66C405BE53A3 /* Lofi */,
+				4573FB6981B52CEE65598E01 /* LofiAppLockMonitor */,
 				1796A5B399708C28E8772869 /* LofiTests */,
 				B3C0DB0F0346853D00C673F7 /* LofiUITests */,
 			);
@@ -604,6 +732,26 @@
 				C32DABC913070AF407C2EE9B /* shrine-sakura-loop.wav in Resources */,
 				76474C43D345DA00A52B68DC /* pages.wav in Resources */,
 				CDC16ABEBFD6459E4A516227 /* rain.wav in Resources */,
+				4DFBD7F1139DC555642B5474 /* bayside-record-shop-rank-1.gif in Resources */,
+				3280335AD297845DC99DFC54 /* bayside-record-shop-rank-2.gif in Resources */,
+				74D4240A2F0DB88D2731530C /* bayside-record-shop-rank-3.gif in Resources */,
+				FAA60DDE102BDA96264518E5 /* bayside-record-shop-rank-4.gif in Resources */,
+				23B183F72E59C6C4A75F9731 /* bayside-record-shop-rank-5.gif in Resources */,
+				8B840988E558B21DE62F81A0 /* higurashi-ramune-rank-1.gif in Resources */,
+				E5B326AE0A2C08378EEAE8E8 /* higurashi-ramune-rank-2.gif in Resources */,
+				004C865CFC75FB0CF54FFCA3 /* higurashi-ramune-rank-3.gif in Resources */,
+				46B7013E6F3B4844F62DA357 /* higurashi-ramune-rank-4.gif in Resources */,
+				3A0FB8C29562A8A6A7EEA46A /* higurashi-ramune-rank-5.gif in Resources */,
+				A83D729CE0C763E0ADF69BD9 /* mathematics-lab-rank-1.gif in Resources */,
+				6B9B652D4EE80B6CC0EED098 /* mathematics-lab-rank-2.gif in Resources */,
+				5393C574175EF9BAAE096184 /* mathematics-lab-rank-3.gif in Resources */,
+				5BDA7C8DD0254AC6CBE45D01 /* mathematics-lab-rank-4.gif in Resources */,
+				854DBF0CD170522FE8CDE8F0 /* mathematics-lab-rank-5.gif in Resources */,
+				1D3D3AB5D4D8CABD922B0EB6 /* rainy-train-rank-1.gif in Resources */,
+				1CFBA42E8D8488834D3D3CE4 /* rainy-train-rank-2.gif in Resources */,
+				94C043C3773AEE982780E8FC /* rainy-train-rank-3.gif in Resources */,
+				D96F35E3B3ED6EDBA95452DD /* rainy-train-rank-4.gif in Resources */,
+				DD70F076C3BBA0FFA164FDF0 /* rainy-train-rank-5.gif in Resources */,
 				14E46735CC9AF03434833C97 /* rooftop-rank-1.gif in Resources */,
 				D33C5806A14973CD3327EB51 /* rooftop-rank-2.gif in Resources */,
 				B515E8587AE23BFCFEBBB52D /* rooftop-rank-3.gif in Resources */,
@@ -660,6 +808,8 @@
 				888FE10DB2665310E0D9A535 /* CollectionStory.swift in Sources */,
 				9277EC628159828A111B03E7 /* CollectionStorySheet.swift in Sources */,
 				C12BE49B6FDB733D3E76FEBB /* ContentView.swift in Sources */,
+				7E187FB3B69E858AC2155C7C /* FocusAppLock.swift in Sources */,
+				53D764BC6D07B4B99EEBE927 /* FocusAppLockPlan.swift in Sources */,
 				198B565A4354C62C02083FC9 /* FocusModels.swift in Sources */,
 				4C66CA548FADCF0B24BC71C4 /* FocusStore.swift in Sources */,
 				62E88C7D7C6B0EFA4C0593FB /* FocusTimerNotifications.swift in Sources */,
@@ -674,6 +824,15 @@
 				7C43967A12099DEE576E62B6 /* SoundscapePlayer.swift in Sources */,
 				D702146D5145B1DC18D39974 /* StartModeControl.swift in Sources */,
 				1FF023E37E9E936FA95444BB /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D49ECC69CEBAB539FB00FCB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9E4049B37012FA433BCEBD84 /* FocusAppLockMonitor.swift in Sources */,
+				6E43E729066300F4ED723CF7 /* FocusAppLockPlan.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -696,6 +855,11 @@
 			isa = PBXTargetDependency;
 			target = 6CA55022CD2D66C405BE53A3 /* Lofi */;
 			targetProxy = 09A352067312278434E9D07C /* PBXContainerItemProxy */;
+		};
+		B97685E38817BF5A51B2504B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4573FB6981B52CEE65598E01 /* LofiAppLockMonitor */;
+			targetProxy = 00FFEF36816734C6A859CD51 /* PBXContainerItemProxy */;
 		};
 		D6294CAEDA4A12F21058105C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -737,6 +901,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Lofi/Lofi.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_TEAM = 9927M765H2;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -832,6 +997,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Lofi/Lofi.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_TEAM = 9927M765H2;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -950,6 +1116,27 @@
 			};
 			name = Release;
 		};
+		DA88FC16CEC450E45FEAD8E4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = LofiAppLockMonitor/LofiAppLockMonitor.entitlements;
+				DEVELOPMENT_TEAM = 9927M765H2;
+				INFOPLIST_FILE = LofiAppLockMonitor/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hashinokuchi.lofi.applockmonitor;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		E7DD33404FC8A32C0F016F6E /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -967,6 +1154,27 @@
 			};
 			name = Debug;
 		};
+		FD46429941161122B0C844EF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = LofiAppLockMonitor/LofiAppLockMonitor.entitlements;
+				DEVELOPMENT_TEAM = 9927M765H2;
+				INFOPLIST_FILE = LofiAppLockMonitor/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hashinokuchi.lofi.applockmonitor;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -975,6 +1183,15 @@
 			buildConfigurations = (
 				A43739FEA6ACE04ED357679F /* Debug */,
 				828E62FC153CBD8FDD08B22D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		36D9A6FF47D9B4DD68BB4DDD /* Build configuration list for PBXNativeTarget "LofiAppLockMonitor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DA88FC16CEC450E45FEAD8E4 /* Debug */,
+				FD46429941161122B0C844EF /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

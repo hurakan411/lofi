@@ -184,6 +184,9 @@ final class FocusStore: ObservableObject {
         }
         #endif
         needsStorageRecovery = false
+        if bytes != nil {
+            unlockWorldsForCompletedCatalog()
+        }
         #if !DEBUG
         if data.session?.phase == .review && data.pendingWorkCompletion == nil {
             commit(deducting: 0)
@@ -291,6 +294,12 @@ final class FocusStore: ObservableObject {
     }
     var timerSettings: FocusTimerSettings { (data.timerPreferences ?? FocusTimerSettings()).bounded }
     var keepScreenAwake: Bool { data.keepScreenAwake ?? false }
+
+    func setAppLockSelection(_ selection: Data?) {
+        guard !needsStorageRecovery else { return }
+        data.appLockSelection = selection
+        persist()
+    }
 
     func setKeepScreenAwake(_ enabled: Bool) {
         data.keepScreenAwake = enabled
@@ -518,12 +527,25 @@ final class FocusStore: ObservableObject {
         return .secondWorldRankTwo
     }
 
-    private func unlockNextWorlds(in data: inout AppData) -> [FocusWorld] {
+    private func unlockWorldsForCompletedCatalog() {
+        let previousWorlds: [FocusWorld] = [.rooftop, .shrine, .shellHarbor, .emberWorkshop, .festival, .aquarium]
+        let unlocked = Set(data.unlockedWorldIDs ?? [])
+        guard previousWorlds.allSatisfy({ unlocked.contains($0.rawValue) && data.rank(for: $0) == 5 }) else { return }
+
+        let newWorlds: [FocusWorld] = [.rainyTrain, .mathematics, .higurashi, .baysideRecordShop]
+        guard newWorlds.contains(where: { !unlocked.contains($0.rawValue) }) else { return }
+        var updated = data
+        _ = unlockNextWorlds(in: &updated, from: newWorlds, limit: newWorlds.count)
+        if save(updated) { data = updated }
+    }
+
+    private func unlockNextWorlds(in data: inout AppData, from candidates: [FocusWorld] = FocusWorld.allCases,
+                                  limit: Int = 2) -> [FocusWorld] {
         let unlocked = Set(data.unlockedWorldIDs ?? [FocusWorld.rooftop.rawValue])
-        let newlyUnlocked = FocusWorld.allCases
+        let newlyUnlocked = candidates
             .filter { !unlocked.contains($0.rawValue) }
             .shuffled()
-            .prefix(2)
+            .prefix(limit)
         let result = Array(newlyUnlocked)
         guard !result.isEmpty else { return [] }
         if data.unlockedWorldIDs == nil { data.unlockedWorldIDs = [FocusWorld.rooftop.rawValue] }

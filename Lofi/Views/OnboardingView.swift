@@ -15,7 +15,7 @@ struct OnboardingView: View {
     @State private var firstWorld: FocusWorld?
 
     private enum Mood: CaseIterable, Identifiable {
-        case night, nostalgic, waterside
+        case night, nostalgic, quiet
 
         var id: Self { self }
 
@@ -23,15 +23,15 @@ struct OnboardingView: View {
             switch self {
             case .night: L10n.text("暗がりに灯りがともる場所")
             case .nostalgic: L10n.text("どこか懐かしい、和の風景")
-            case .waterside: L10n.text("水のある、静かな場所")
+            case .quiet: L10n.text("静かに観察できる場所")
             }
         }
 
         var worlds: [FocusWorld] {
             switch self {
-            case .night: [.rooftop, .emberWorkshop]
-            case .nostalgic: [.shrine, .festival]
-            case .waterside: [.aquarium, .shellHarbor]
+            case .night: [.rooftop, .emberWorkshop, .rainyTrain, .baysideRecordShop]
+            case .nostalgic: [.shrine, .festival, .higurashi]
+            case .quiet: [.aquarium, .shellHarbor, .mathematics]
             }
         }
     }
@@ -126,7 +126,7 @@ struct OnboardingView: View {
                     }
                     option(L10n.text("おまかせ"), selected: randomMood) { chooseMood(nil) }
                 } else {
-                    heading(L10n.text("どちらの風景が気になる？"))
+                    heading(L10n.text("どの風景が気になる？"))
                     ForEach(mood?.worlds ?? []) { world in
                         option(description(for: world), selected: answer == world) {
                             chooseWorld(world)
@@ -274,6 +274,10 @@ struct OnboardingView: View {
         case .festival: L10n.text("提灯がともり、人が集まり始める夕暮れ")
         case .aquarium: L10n.text("青い光が揺れる、薄暗い室内")
         case .shellHarbor: L10n.text("明るい場所にある、小さな水辺")
+        case .rainyTrain: L10n.text("雨の音が聞こえる、夜の車窓")
+        case .mathematics: L10n.text("黒板に数式を書く、小さな研究室")
+        case .higurashi: L10n.text("ひぐらしが鳴く、夏の夕暮れ")
+        case .baysideRecordShop: L10n.text("夕暮れの海沿いに灯る、小さなレコード店")
         }
     }
 }

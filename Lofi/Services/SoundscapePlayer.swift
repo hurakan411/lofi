@@ -70,9 +70,10 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
         let nextHarborRank = world == .shellHarbor ? rank : nil
         if harborRank != nextHarborRank { updateHarborTime(nil) }
         harborRank = nextHarborRank
+        let sounds = world.sounds
         for sound in SoundKind.allCases {
             let volume = Float(mix.volumes[sound.rawValue] ?? sound.fallbackVolume)
-            let shouldPlay = world.sounds.contains(sound) && rank >= world.unlockRank(for: sound)
+            let shouldPlay = sounds.contains(sound) && rank >= world.unlockRank(for: sound)
                 && (mix.enabled[sound.rawValue] ?? true) && (sound != .music || volume > 0)
             if shouldPlay {
                 guard let url = sound.resourceURL(for: world) else {
@@ -89,7 +90,7 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
                     sources[sound] = SpectrumAudioSource(url: url)
                 }
                 let player = players[sound]!
-                if sound == .pages { keyboardVolume = volume; continue }
+                if world == .rooftop && sound == .pages { keyboardVolume = volume; continue }
                 if sound == .rooftopTrain { trainVolume = volume; continue }
                 if sound == .harborSplash { player.volume = volume; continue }
                 if !player.isPlaying {
@@ -135,7 +136,7 @@ final class SoundscapePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate 
 
     private func applyRooftopTiming() {
         let milliseconds = rooftopTime.map { Int(($0 * 1_000).rounded()) }
-        if let keyboard = players[.pages] {
+        if rooftopRank != nil, let keyboard = players[.pages] {
             // Ranks 2–5 share the same twenty-second foreground animation.
             let stretch = milliseconds.map { (3_400..<6_200).contains($0 % 20_000) } ?? false
             if keyboardVolume > 0, !stretch {

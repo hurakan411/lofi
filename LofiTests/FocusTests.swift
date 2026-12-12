@@ -4,7 +4,7 @@ import AVFoundation
 @testable import Lofi
 
 final class FocusTests: XCTestCase {
-    @MainActor func testNewWorldPreviewRequiresAllSixCollections() throws {
+    @MainActor func testNewWorldPreviewRequiresAllCollections() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let worldIDs = FocusWorld.allCases.map(\.id)
         var data = AppData()
@@ -15,6 +15,74 @@ final class FocusTests: XCTestCase {
             XCTAssertEqual(store.collectionEntries.map(\.id), data.unlockedWorldIDs)
             XCTAssertEqual(store.showsNewWorldPreview, count == worldIDs.count)
         }
+    }
+
+    func testNewWorldsBundleAllRanksAndTemporaryContent() throws {
+        let bundle = Bundle(for: FocusStore.self)
+        for world in [FocusWorld.rainyTrain, .mathematics, .higurashi, .baysideRecordShop] {
+            let story = try XCTUnwrap(world.story)
+            let effects = world.sounds.filter { $0 != .music }
+            XCTAssertEqual(story.world, world)
+            XCTAssertEqual(effects.count, 5)
+            XCTAssertEqual(effects.map { world.unlockRank(for: $0) }, Array(1...5))
+            XCTAssertEqual(world.unlockRank(for: .music), 5)
+            for sound in world.sounds {
+                let url = try XCTUnwrap(sound.resourceURL(for: world, in: bundle), world.id)
+                XCTAssertGreaterThan(try AVAudioPlayer(contentsOf: url).duration, 0)
+            }
+            for rank in 1...5 {
+                let resource = world.resource(for: rank)
+                let url = try XCTUnwrap(bundle.url(forResource: resource, withExtension: "gif"), resource)
+                let source = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil))
+                XCTAssertGreaterThan(CGImageSourceGetCount(source), 1)
+                let frame = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
+                XCTAssertEqual(CGSize(width: frame.width, height: frame.height), world.artworkSize(for: rank))
+                XCTAssertFalse(try XCTUnwrap(story.chapter(at: rank, unlockedRank: rank)).text.isEmpty)
+                XCTAssertNil(story.chapter(at: rank, unlockedRank: rank - 1))
+            }
+        }
+    }
+
+    @MainActor func testMathematicsKeyboardPlaysOutsideRooftopTiming() throws {
+        let audio = SoundscapePlayer()
+        var mix = SoundMix()
+        mix.enabled = Dictionary(uniqueKeysWithValues: SoundKind.allCases.map { ($0.rawValue, $0 == .pages) })
+        defer { audio.stopAll() }
+
+        try audio.update(mix: mix, rank: 3, world: .mathematics)
+        XCTAssertEqual(audio.playingSounds, [])
+        try audio.update(mix: mix, rank: 4, world: .mathematics)
+        XCTAssertEqual(audio.playingSounds, [.pages])
+        try audio.update(mix: mix, rank: 1, world: .rooftop)
+        XCTAssertEqual(audio.playingSounds, [])
+    }
+
+    @MainActor func testCompletedOldCatalogCanUnlockNewWorlds() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("state.json")
+        let previous: [FocusWorld] = [.rooftop, .shrine, .shellHarbor, .emberWorkshop, .festival, .aquarium]
+        let added: [FocusWorld] = [.rainyTrain, .mathematics, .higurashi, .baysideRecordShop]
+        var data = AppData()
+        data.completedOnboarding = true
+        data.unlockedWorldIDs = previous.map(\.id)
+        for world in previous {
+            let threshold = data.growthSchedule(for: world).threshold(for: 5)
+            data.update(world) { $0.growthSeconds = threshold }
+        }
+        try JSONEncoder().encode(data).write(to: url)
+
+        let store = FocusStore(persistenceURL: url, startTimer: false)
+        XCTAssertEqual(store.collectionEntries.count, previous.count + added.count)
+        for world in added {
+            XCTAssertTrue(store.isWorldUnlocked(world))
+            XCTAssertEqual(store.unlockedRank(for: world), 1)
+            XCTAssertTrue(store.collectionEntries.first { $0.world == world }?.isNew == true)
+        }
+        let restored = FocusStore(persistenceURL: url, startTimer: false)
+        XCTAssertEqual(restored.data.unlockedWorldIDs, store.data.unlockedWorldIDs)
+        XCTAssertEqual(Set(restored.data.newlyUnlockedWorldIDs ?? []), Set(added.map(\.id)))
     }
 
     @MainActor func testResetAudioSettingsUsesTheCollectionWorldAndRank() {

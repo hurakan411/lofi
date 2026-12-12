@@ -81,7 +81,7 @@ struct CollectionStorySheet: View {
 
     private var scenery: some View {
         GeometryReader { geometry in
-            let native = story.world.artworkSize
+            let native = story.world.artworkSize(for: selectedRank)
             let scale = max(geometry.size.width / native.width, geometry.size.height / native.height)
             ZStack {
                 Palette.background

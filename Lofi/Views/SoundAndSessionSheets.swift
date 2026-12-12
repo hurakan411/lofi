@@ -132,7 +132,7 @@ struct SoundsSheet: View {
         let unlocked = store.isSoundUnlocked(sound)
         return HStack(spacing: 8) {
             soundButton(sound)
-            Text(unlocked ? sound.title : L10n.text("未解禁"))
+            Text(unlocked ? store.audioWorld.soundTitle(for: sound) : L10n.text("未解禁"))
                 .font(.system(size: 13))
                 .foregroundStyle(Palette.text.opacity(unlocked ? 0.9 : 0.30))
                 .lineLimit(1).minimumScaleFactor(0.85)
@@ -147,7 +147,7 @@ struct SoundsSheet: View {
         let unlocked = store.isSoundUnlocked(sound)
         let enabled = unlocked && store.soundEnabled(sound)
         return Button { store.toggleSound(sound) } label: {
-            Image(systemName: unlocked ? sound.icon : "lock")
+            Image(systemName: unlocked ? store.audioWorld.soundIcon(for: sound) : "lock")
                 .font(.system(size: sound == .music ? 21 : 18, weight: .light))
                 .foregroundStyle(enabled ? Palette.accent : Palette.text.opacity(unlocked ? 0.42 : 0.20))
                 .frame(width: 44, height: 44)
@@ -155,7 +155,7 @@ struct SoundsSheet: View {
         }
         .buttonStyle(.plain)
         .disabled(!unlocked)
-        .accessibilityLabel(unlocked ? L10n.text("{0}のオン・オフ", sound.title) : L10n.text("ランク{0}で見つかる音", store.audioWorld.unlockRank(for: sound)))
+        .accessibilityLabel(unlocked ? L10n.text("{0}のオン・オフ", store.audioWorld.soundTitle(for: sound)) : L10n.text("ランク{0}で見つかる音", store.audioWorld.unlockRank(for: sound)))
         .accessibilityValue(unlocked ? (enabled ? L10n.text("オン") : L10n.text("オフ")) : L10n.text("未解禁"))
         .accessibilityIdentifier("toggleSound_\(sound.rawValue)")
     }
@@ -168,7 +168,7 @@ struct SoundsSheet: View {
                            set: { store.setVolume($0, for: sound) }),
             isEnabled: unlocked,
             isActive: enabled,
-            label: unlocked ? L10n.text("{0}の音量", sound.title) : L10n.text("未解禁の音量")
+            label: unlocked ? L10n.text("{0}の音量", store.audioWorld.soundTitle(for: sound)) : L10n.text("未解禁の音量")
         )
         .accessibilityIdentifier("soundVolume_\(sound.rawValue)")
     }

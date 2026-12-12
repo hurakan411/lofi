@@ -18,6 +18,54 @@ struct CollectionStory: Equatable {
         return chapters.first { $0.rank == rank }
     }
 
+    static var rainyTrain: CollectionStory {
+        provisional(.rainyTrain, title: "雨のあいだの数ページ", scenes: [
+            ("窓の雨", "窓を打ったしずくが合流して、ガラスの端へ流れていく。"),
+            ("しおりの先", "女の子がページをめくった。乗ってから、もう三枚も読んでいる。"),
+            ("となりの寝息", "となりの猫が一度だけあくびをして、また丸くなった。"),
+            ("揺れる車内", "吊り革が揺れる。女の子は本の続きを読みながら、次の駅を待った。"),
+            ("街の灯り", "窓の外にネオンが流れ始めた。女の子は本を閉じ、しばらく街を眺めた。"),
+        ])
+    }
+
+    static var mathematics: CollectionStory {
+        provisional(.mathematics, title: "式のつづき", scenes: [
+            ("黒板の左上", "少年は黒板の左上に最初の式を書いた。チョークの粉が袖に落ちた。"),
+            ("色が変わるまで", "フラスコをひと振りする。液体の色が変わり、少年はさっきの式を見直した。"),
+            ("上の階へ", "階段を上がった少年は、別の黒板を前に足を止めた。試したい式がひとつ増えた。"),
+            ("波形を見比べる", "PCに出た波形と黒板の式を見比べて、少年はもう一度だけ条件を変えた。"),
+            ("測定台の答え", "リフトが試料を上の測定台へ運ぶ。結果が出ると、少年は最初の式の横に小さく丸をつけた。"),
+        ])
+    }
+
+    static var higurashi: CollectionStory {
+        provisional(.higurashi, title: "夕暮れに冷えるもの", scenes: [
+            ("岩の上の瓶", "夕暮れの光がビー玉を透かす。岩の上のラムネ瓶には、小さな泡が上がっていた。"),
+            ("木桶の水", "竹筒から水が注がれ、木桶に細かな波紋が広がった。ラムネの瓶は縁に斜めに寄りかかっている。"),
+            ("岩間の冷やし場", "岩の間から落ちる水の向こうに、西瓜が浮かんでいる。乾いた板の上には、冷えたラムネが一本。"),
+            ("橋の上の風鈴", "太鼓橋の上を風が通り、風鈴が一度鳴った。橋の下では小魚が水の光を横切る。"),
+            ("岩窟の縁側", "縁側で古い扇風機が首を振る。水の音が奥へ遠のくような静けさの中で、ひぐらしがまた鳴き始めた。"),
+        ])
+    }
+
+    static var baysideRecordShop: CollectionStory {
+        provisional(.baysideRecordShop, title: "海沿いの帰り道", scenes: [
+            ("扉のベル", "店の扉が風に押され、ベルが鳴った。ガラス越しに、昨日も見かけたレコードが並んでいる。"),
+            ("カーブの先", "車が二台、店の前を通り過ぎた。赤いテールランプは、カーブの先で見えなくなった。"),
+            ("電柱の見張り番", "窓の向こうに人影が現れた。電柱のカラスも、同じ方を見て首をかしげた。"),
+            ("防波堤の灯り", "波が堤防に当たり、湾に船の灯りが伸びる。屋上の少年はその光を目で追った。"),
+            ("空を横切る音", "白い飛行機が夕焼けを横切った。通りが静かになると、店のベルがもう一度鳴った。"),
+        ])
+    }
+
+    private static func provisional(_ world: FocusWorld, title: String,
+                                    scenes: [(title: String, text: String)]) -> CollectionStory {
+        CollectionStory(world: world, title: L10n.text("{0}（仮）", L10n.text(title)),
+                        chapters: scenes.enumerated().map { index, scene in
+                            Chapter(rank: index + 1, title: L10n.text(scene.title), text: L10n.text(scene.text))
+                        })
+    }
+
     static var aquarium: CollectionStory { CollectionStory(world: .aquarium, title: L10n.text("夜勤のもうひとり"), chapters: [
         .init(rank: 1, title: L10n.text("終わるまで、そこにいるの？"), text: L10n.text("story.aquarium.1.body", fallback: """
         ノートに一行書くたび、足元で羽がぱたぱた動く。

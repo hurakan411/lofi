@@ -30,6 +30,13 @@ targets:
         CFBundleLocalizations: [en, ja]
         UIBackgroundModes: [audio]
         UILaunchScreen: {}
+    entitlements:
+      path: Lofi/Lofi.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.com.hashinokuchi.lofi.applock]
+    dependencies:
+      - target: LofiAppLockMonitor
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -42,6 +49,33 @@ targets:
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: 'UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: 'UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+  LofiAppLockMonitor:
+    type: app-extension
+    platform: iOS
+    sources:
+      - LofiAppLockMonitor/FocusAppLockMonitor.swift
+      - Lofi/Services/FocusAppLockPlan.swift
+    info:
+      path: LofiAppLockMonitor/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FocusAppLockMonitor
+    entitlements:
+      path: LofiAppLockMonitor/LofiAppLockMonitor.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.com.hashinokuchi.lofi.applock]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hashinokuchi.lofi.applockmonitor
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        TARGETED_DEVICE_FAMILY: '1,2'
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
   LofiTests:

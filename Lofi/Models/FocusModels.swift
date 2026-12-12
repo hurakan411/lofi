@@ -284,6 +284,11 @@ struct SoundMix: Codable, Equatable {
     ]
 
     fileprivate static func volumeDefaults(for world: FocusWorld, rank: Int) -> [SoundKind: Double] {
+        if let effects = world.provisionalEffects {
+            var defaults = Dictionary(uniqueKeysWithValues: effects.map { ($0.sound, $0.volume) })
+            defaults[.music] = 0.22
+            return defaults
+        }
         var defaults = rankedVolumeDefaults[world]?[rank] ?? [:]
         defaults[.music] = rankedVolumeDefaults[world]?[5]?[.music]
         return defaults
@@ -321,9 +326,12 @@ enum SoundKind: String, CaseIterable, Identifiable {
             guard let track = world.musicTrack else { return nil }
             return bundle.url(forResource: track.resource, withExtension: "wav")
         }
-        if world == .shrine {
+        if world == .shrine || world == .higurashi {
             switch self {
             case .water:
+                if world == .higurashi {
+                    return resourceURL(for: .shellHarbor, in: bundle)
+                }
                 return bundle.url(forResource: "freesound_community-054558_water-dripping-40569", withExtension: "mp3")
             case .brush:
                 return bundle.url(forResource: "753283__vrymaa__paintbrush-hairbrush-soft-brush", withExtension: "wav")
@@ -405,6 +413,7 @@ struct AppData: Codable {
     var activeWorldID: String?
     var worlds: [String: WorldProgress]?
     var timerPreferences: FocusTimerSettings?
+    var appLockSelection: Data?
     var keepScreenAwake: Bool?
     var backgroundPlayback: Bool?
     // Missing values in older saves preserve the worlds already in use.
@@ -578,9 +587,24 @@ enum FocusWorld: String, Codable, CaseIterable, Identifiable {
     case emberWorkshop = "ember-workshop"
     case festival = "festival-karakuri"
     case aquarium = "aquarium-night"
+    case rainyTrain = "rainy-train"
+    case mathematics = "mathematics-lab"
+    case higurashi = "higurashi-ramune"
+    case baysideRecordShop = "bayside-record-shop"
     var id: String { rawValue }
     var title: String {
-        switch self { case .rooftop: RooftopWorld.title; case .shrine: L10n.text("幾重の社"); case .shellHarbor: L10n.text("貝殻の小さな海"); case .emberWorkshop: L10n.text("からくり時計塔"); case .festival: L10n.text("宵祭りの小さな社"); case .aquarium: L10n.text("閉館後の水族館") }
+        switch self {
+        case .rooftop: RooftopWorld.title
+        case .shrine: L10n.text("幾重の社")
+        case .shellHarbor: L10n.text("貝殻の小さな海")
+        case .emberWorkshop: L10n.text("からくり時計塔")
+        case .festival: L10n.text("宵祭りの小さな社")
+        case .aquarium: L10n.text("閉館後の水族館")
+        case .rainyTrain: L10n.text("雨の夜を走る電車")
+        case .mathematics: L10n.text("黒板の研究室")
+        case .higurashi: L10n.text("ひぐらしの冷やし場")
+        case .baysideRecordShop: L10n.text("夕凪のレコード店")
+        }
     }
     func name(at rank: Int) -> String {
         let earlierNames: [String]
@@ -591,6 +615,10 @@ enum FocusWorld: String, Codable, CaseIterable, Identifiable {
         case .emberWorkshop: earlierNames = ["消えない火種", "レンガの小さな炉", "鉄を打つ音", "歯車の修理場"]
         case .festival: earlierNames = ["台の上の太鼓", "太鼓を叩く狐", "橋の向こうの笛", "湯気と提灯"]
         case .aquarium: earlierNames = ["灯りの下の作業机", "配管のそばの机", "気泡の向こうの魚", "クラゲの光る通路"]
+        case .rainyTrain: earlierNames = ["雨が打つ窓", "窓辺の読書", "眠る猫と座席", "揺れる吊り革"]
+        case .mathematics: earlierNames = ["最初の数式", "フラスコの実験", "二階の黒板", "解析の机"]
+        case .higurashi: earlierNames = ["石の上のラムネ", "木桶の冷やし場", "岩間の冷やし場", "風鈴の橋"]
+        case .baysideRecordShop: earlierNames = ["通りのレコード店", "カーブを曲がる車", "電柱のカラス", "波の向こうの灯り"]
         }
         let rank = min(5, max(1, rank))
         if rank <= earlierNames.count { return L10n.text(earlierNames[rank - 1]) }
@@ -603,9 +631,13 @@ enum FocusWorld: String, Codable, CaseIterable, Identifiable {
         case .shrine: ("Sakura", "shrine-sakura-loop")
         case .aquarium: ("286 Almost Light", "aquarium-almost-light-loop")
         case .shellHarbor, .emberWorkshop, .festival: nil
+        case .rainyTrain: (L10n.text("Lofi Tech（仮）"), "rooftop-lofi-tech-loop")
+        case .mathematics: (L10n.text("286 Almost Light（仮）"), "aquarium-almost-light-loop")
+        case .higurashi: (L10n.text("Sakura（仮）"), "shrine-sakura-loop")
+        case .baysideRecordShop: (L10n.text("Lofi Tech（仮）"), "rooftop-lofi-tech-loop")
         }
     }
-    var usesLightCanvas: Bool { self == .shellHarbor }
+    var usesLightCanvas: Bool { self == .shellHarbor || self == .mathematics }
     var artworkSize: CGSize {
         switch self {
         case .rooftop: RooftopWorld.artworkSize
@@ -614,17 +646,24 @@ enum FocusWorld: String, Codable, CaseIterable, Identifiable {
         case .emberWorkshop: CGSize(width: 512, height: 768)
         case .festival: CGSize(width: 640, height: 960)
         case .aquarium: CGSize(width: 576, height: 1120)
+        case .rainyTrain: CGSize(width: 420, height: 912)
+        case .mathematics: CGSize(width: 560, height: 1213)
+        case .higurashi: CGSize(width: 706, height: 1254)
+        case .baysideRecordShop: CGSize(width: 420, height: 910)
         }
     }
     func artworkSize(for rank: Int) -> CGSize {
         if self == .festival && rank == 1 { return CGSize(width: 512, height: 768) }
+        if self == .mathematics && (3...5).contains(rank) {
+            return CGSize(width: 560, height: rank == 3 ? 1214 : 1212)
+        }
         return self == .emberWorkshop && (3...4).contains(rank) ? CGSize(width: 600, height: 656) : artworkSize
     }
     var artwork: CollectionEntry.Artwork {
-        switch self { case .rooftop: .rooftop; case .shrine: .shrine; case .shellHarbor: .shellHarbor; case .emberWorkshop: .emberWorkshop; case .festival: .festival; case .aquarium: .aquarium }
+        switch self { case .rooftop: .rooftop; case .shrine: .shrine; case .shellHarbor: .shellHarbor; case .emberWorkshop: .emberWorkshop; case .festival: .festival; case .aquarium: .aquarium; case .rainyTrain: .rainyTrain; case .mathematics: .mathematics; case .higurashi: .higurashi; case .baysideRecordShop: .baysideRecordShop }
     }
     var resourcePrefix: String {
-        switch self { case .rooftop: "rooftop"; case .shrine: "shrine"; case .shellHarbor: "shell-harbor"; case .emberWorkshop: "ember-workshop"; case .festival: "festival-karakuri"; case .aquarium: "aquarium-night" }
+        switch self { case .rooftop: "rooftop"; case .shrine: "shrine"; default: rawValue }
     }
     func resource(for rank: Int) -> String {
         "\(resourcePrefix)-rank-\(min(5, max(1, rank)))"
@@ -637,19 +676,71 @@ enum FocusWorld: String, Codable, CaseIterable, Identifiable {
         case .emberWorkshop: [.embers, .bellows, .hammer, .grinder, .clockwork]
         case .festival: [.festivalWind, .festivalDrum, .festivalFlute, .festivalKettle, .festivalCrowd]
         case .aquarium: [.aquariumWriting, .aquariumPump, .aquariumSmallTank, .aquariumBubbles, .aquariumDeep]
+        case .rainyTrain, .mathematics, .higurashi, .baysideRecordShop: provisionalEffects?.map(\.sound) ?? []
         }
         return musicTrack == nil ? effects : [.music] + effects
     }
     func unlockRank(for sound: SoundKind) -> Int {
-        self == .shellHarbor && sound == .birds ? 3 : sound.unlockRank
+        if let index = provisionalEffects?.firstIndex(where: { $0.sound == sound }) { return index + 1 }
+        return self == .shellHarbor && sound == .birds ? 3 : sound.unlockRank
+    }
+    func soundTitle(for sound: SoundKind) -> String {
+        provisionalEffects?.first(where: { $0.sound == sound }).map { L10n.text($0.title) } ?? sound.title
+    }
+    func soundIcon(for sound: SoundKind) -> String {
+        provisionalEffects?.first(where: { $0.sound == sound })?.icon ?? sound.icon
+    }
+    fileprivate var provisionalEffects: [(sound: SoundKind, title: String, icon: String, volume: Double)]? {
+        // The labels describe the intended sound design. The sound IDs point to temporary recordings.
+        switch self {
+        case .rainyTrain: [
+            (.rain, "窓を打つ雨", "cloud.rain", 0.42),
+            (.aquariumPump, "車輪の走行音", "tram", 0.19),
+            (.aquariumWriting, "ページをめくる音", "book", 0.16),
+            (.wind, "猫の寝息", "cat", 0.10),
+            (.aquariumDeep, "車内の響き", "waveform", 0.14),
+        ]
+        case .mathematics: [
+            (.brush, "黒板のチョーク", "pencil.tip", 0.32),
+            (.aquariumBubbles, "フラスコの気泡", "bubbles.and.sparkles", 0.22),
+            (.wind, "研究室の空気", "wind", 0.12),
+            (.pages, "実験用PCのキーボード", "keyboard", 0.18),
+            (.clockwork, "試料リフト", "arrow.up.arrow.down", 0.16),
+        ]
+        case .higurashi: [
+            (.birds, "ひぐらし", "leaf", 0.38),
+            (.water, "竹筒の水音", "water.waves", 0.24),
+            (.hammer, "ラムネ瓶を置く音", "mug", 0.10),
+            (.bell, "風鈴", "bell", 0.18),
+            (.aquariumPump, "扇風機", "fan", 0.14),
+        ]
+        case .baysideRecordShop: [
+            (.bell, "ドアベル", "bell", 0.16),
+            (.rooftopCar, "車が通る音", "car", 0.19),
+            (.birds, "カラスの鳴き声", "bird", 0.12),
+            (.harborWaves, "打ち寄せる波", "water.waves", 0.24),
+            (.aquariumPump, "飛行機の通過音", "airplane", 0.10),
+        ]
+        default: nil
+        }
     }
     var story: CollectionStory? {
-        switch self { case .rooftop: .rooftop; case .shrine: .shrine; case .aquarium: .aquarium; case .shellHarbor, .emberWorkshop, .festival: nil }
+        switch self {
+        case .rooftop: .rooftop
+        case .shrine: .shrine
+        case .aquarium: .aquarium
+        case .rainyTrain: .rainyTrain
+        case .mathematics: .mathematics
+        case .higurashi: .higurashi
+        case .baysideRecordShop: .baysideRecordShop
+        case .shellHarbor, .emberWorkshop, .festival: nil
+        }
     }
     func accessibilityDescription(rank: Int) -> String {
         switch self {
         case .rooftop: rank == 1 ? L10n.text("暗闇に小さな灯りが浮かぶ世界") : rank < 4 ? L10n.text("屋上で女の子が作業する世界") : L10n.text("ネオンの街を見下ろす屋上の世界")
         case .shrine: rank == 1 ? L10n.text("水面に紅葉が浮かぶ世界") : rank == 2 ? L10n.text("狐の面をつけた女の子が筆で仕事をする世界") : rank == 3 ? L10n.text("狐がくつろぐ参道と小さな社務所") : rank == 4 ? L10n.text("鳥居と社殿を紅葉が舞う世界") : L10n.text("空へ重なる神秘的な神社の世界")
+        case .rainyTrain, .mathematics, .higurashi, .baysideRecordShop: name(at: rank)
         case .aquarium:
             switch min(5, max(1, rank)) {
             case 1: L10n.text("女性がノートに書き、足元のペンギンが見上げる作業机")
@@ -732,6 +823,10 @@ struct CollectionEntry: Identifiable, Equatable {
         case emberWorkshop
         case festival
         case aquarium
+        case rainyTrain
+        case mathematics
+        case higurashi
+        case baysideRecordShop
 
         var size: CGSize {
             switch self {
@@ -741,6 +836,10 @@ struct CollectionEntry: Identifiable, Equatable {
             case .emberWorkshop: FocusWorld.emberWorkshop.artworkSize
             case .festival: FocusWorld.festival.artworkSize
             case .aquarium: FocusWorld.aquarium.artworkSize
+            case .rainyTrain: FocusWorld.rainyTrain.artworkSize
+            case .mathematics: FocusWorld.mathematics.artworkSize
+            case .higurashi: FocusWorld.higurashi.artworkSize
+            case .baysideRecordShop: FocusWorld.baysideRecordShop.artworkSize
             }
         }
     }
